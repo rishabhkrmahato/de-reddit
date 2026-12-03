@@ -1,5 +1,5 @@
 /*
- * de-reddit v3 | quick-nuke.js (Standalone Mode — No Data Export Required)
+ * de-reddit v3.1 | quick-nuke.js (Standalone Mode — No Data Export Required)
  * ------------------------------------------------------------------------
  * Best for accounts with under ~1,000 comments and ~1,000 posts.
  * If you have MORE than 1,000 items, use index.html with your Reddit Data Export .zip
@@ -193,6 +193,7 @@
     setStatus('Stopping cleanly (progress saved)...');
   };
   btnRow.append(pauseBtn, stopBtn);
+  const finishControls = () => { pauseBtn.disabled = true; stopBtn.disabled = true; btnRow.style.display = 'none'; };
 
   hud.append(hudTitle, barWrap, hudStatus, hudStats, btnRow);
 
@@ -253,8 +254,8 @@
       if (checkMe.is_suspended) {
         return { ok: false, fatal: true, reason: 'HTTP 403 (account suspended)' };
       }
-      if (consec403 >= 5) {
-        return { ok: false, fatal: true, reason: '5 consecutive HTTP 403 errors — stopping for safety' };
+      if (consec403 >= 15) {
+        return { ok: false, fatal: true, reason: '15 consecutive HTTP 403 errors — stopping for safety' };
       }
       return { ok: false, fatal: false, alreadyGone: true, reason: 'HTTP 403 (private/banned/quarantined sub — skipped)' };
     }
@@ -307,6 +308,7 @@
   }
 
   // 5. Resilient profile collector (with retries, stop support & 1,000-item cap warning)
+  let listingFailed = false;
   async function collectListing(type) {
     const list = [];
     let after = null;
@@ -359,6 +361,7 @@
     }
 
     if (truncated) {
+      listingFailed = true;
       console.warn('[de-reddit] Listing pagination for ' + type + ' ended early due to a network/HTTP error.');
     }
     if (list.length >= 950) {
@@ -379,18 +382,22 @@
   }
 
   if (stopped) {
+    finishControls();
     setStatus('Stopped before processing.');
     return;
   }
   if (!queue.length) {
-    setStatus(ignoredMedia > 0
-      ? 'No editable items found (' + ignoredMedia + ' media/link posts left for Pass 2 Delete).'
-      : 'No visible comments or posts found on profile.');
-    console.log('[de-reddit] Nothing to process.', { ignoredMedia });
+    finishControls();
+    setStatus(listingFailed
+      ? 'Failed to fetch profile listings — check Console for details.'
+      : (ignoredMedia > 0
+        ? 'No editable items found (' + ignoredMedia + ' media/link posts left for Pass 2 Delete).'
+        : 'No visible comments or posts found on profile.'));
+    console.log('[de-reddit] Nothing to process.', { ignoredMedia, listingFailed });
     return;
   }
 
-  let okCount = 0, skipCount = 0, resumedCount = 0;
+  let okCount = 0, skipCount = 0, resumedCount = 0, fatalReason = null;
   const actionsPerItem = MODE === 'overwrite_and_delete' ? 2 : 1;
 
   const updateHudMeta = (idx) => {
@@ -433,7 +440,7 @@
       const r = await apiPost('/api/editusertext', { thing_id: item.id, text });
       if (r.aborted) break;
       if (r.fatal) {
-        setStatus('STOPPED: ' + r.reason);
+        fatalReason = r.reason;
         console.error('[de-reddit] Fatal error:', r.reason);
         break;
       }
@@ -461,7 +468,7 @@
       const r = await apiPost('/api/del', { id: item.id });
       if (r.aborted) break;
       if (r.fatal) {
-        setStatus('STOPPED: ' + r.reason);
+        fatalReason = r.reason;
         console.error('[de-reddit] Fatal error:', r.reason);
         break;
       }
@@ -485,8 +492,15 @@
     updateHudMeta(i);
   }
 
-  setStatus(stopped
-    ? 'Stopped cleanly — progress saved. Paste again anytime to resume.'
-    : (DRY_RUN ? 'Dry run complete! Set DRY_RUN = false to execute live.' : 'Finished! Refresh your profile to verify.'));
-  console.log('[de-reddit] Summary:', { mode: MODE, dryRun: DRY_RUN, total: queue.length, ignoredMedia, okCount, skipCount, resumedCount });
+  finishControls();
+  if (fatalReason) {
+    barFill.style.background = '#ef4444';
+    pctSpan.style.color = '#ef4444';
+    setStatus('STOPPED: ' + fatalReason);
+  } else {
+    setStatus(stopped
+      ? 'Stopped cleanly — progress saved. Paste again anytime to resume.'
+      : (DRY_RUN ? 'Dry run complete! Set DRY_RUN = false to execute live.' : 'Finished! Refresh your profile to verify.'));
+  }
+  console.log('[de-reddit] Summary:', { mode: MODE, dryRun: DRY_RUN, total: queue.length, ignoredMedia, okCount, skipCount, resumedCount, fatalReason });
 })();

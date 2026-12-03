@@ -1419,7 +1419,7 @@
           {
             label: 'Words Donated',
             val: s.totalWords.toLocaleString(),
-            sub: `~${gatsbyRatio}× The Great Gatsby · ${s.avgCommentWords}w avg`
+            sub: `~${gatsbyRatio}× The Great Gatsby${s.commentsCount > 0 ? ` · ${s.avgCommentWords}w/comment avg` : (s.postsCount > 0 ? ` · ${(s.totalWords / s.postsCount).toFixed(1)}w/post avg` : '')}`
           },
           {
             label: 'Active Days',
@@ -1604,18 +1604,20 @@
         const skippedMediaCount = (incPosts && mode === 'overwrite_only') ? state.mediaPostIds.length : 0;
 
         const headerNote = isCsv
-          ? `// de-reddit v3 | Data Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (mode === 'overwrite_only' ? state.textPostIds.length : (state.textPostIds.length + state.mediaPostIds.length)) : 0} posts)`
-          : `// de-reddit v3 | Quick Profile Mode (<1,000 items, no export required)`;
+          ? `// de-reddit v3.1 | Data Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (mode === 'overwrite_only' ? state.textPostIds.length : (state.textPostIds.length + state.mediaPostIds.length)) : 0} posts)`
+          : `// de-reddit v3.1 | Quick Profile Mode (<1,000 items, no export required)`;
 
         const queueBuilder = isCsv
           ? `  const splitIds = (s) => (s ? s.split(',').filter(Boolean) : []);
+  const listingFailed = false;
   const ignoredMedia = ${skippedMediaCount};
   const queue = [
     ...splitIds(${JSON.stringify(cStr)}).map((id) => ({ id: 't1_' + id, canEdit: true })),
     ...splitIds(${JSON.stringify(tpStr)}).map((id) => ({ id: 't3_' + id, canEdit: true })),
     ...splitIds(${JSON.stringify(mpStr)}).map((id) => ({ id: 't3_' + id, canEdit: false }))
   ];`
-          : `  async function collectListing(type) {
+          : `  let listingFailed = false;
+  async function collectListing(type) {
     const list = [];
     let after = null;
     let truncated = false;
@@ -1646,7 +1648,7 @@
       if (!after) break;
       await sleep(700);
     }
-    if (truncated) console.warn('[de-reddit] Listing pagination for ' + type + ' ended early due to a network/HTTP error.');
+    if (truncated) { listingFailed = true; console.warn('[de-reddit] Listing pagination for ' + type + ' ended early due to a network/HTTP error.'); }
     if (list.length >= 950) console.warn('[de-reddit] Hit Reddit ~1,000-item listing cap on ' + type + '. Use Data Export Mode for older items.');
     return list;
   }
@@ -1791,6 +1793,7 @@
   };
   stopBtn.onclick = () => { runToken.abort(); setStatus('Stopping cleanly (progress saved)...'); };
   btnRow.append(pauseBtn, stopBtn);
+  const finishControls = () => { pauseBtn.disabled = true; stopBtn.disabled = true; btnRow.style.display = 'none'; };
   hud.append(topRow, bWrap, hudStatus, hudStats, btnRow);
 
   if (doneSet.size > 0 && !DRY_RUN) {
@@ -1807,12 +1810,15 @@
 
 ${queueBuilder}
 
-  if (stopped) { setStatus('Stopped before processing.'); return; }
+  if (stopped) { finishControls(); setStatus('Stopped before processing.'); return; }
   if (!queue.length) {
-    setStatus(ignoredMedia > 0
-      ? 'No editable items to overwrite (' + ignoredMedia + ' media/link posts left for Pass 2 Delete).'
-      : 'Queue is empty — nothing to process.');
-    console.log('[de-reddit] Empty queue.', { ignoredMedia });
+    finishControls();
+    setStatus(listingFailed
+      ? 'Failed to fetch profile listings — check Console for details.'
+      : (ignoredMedia > 0
+        ? 'No editable items to overwrite (' + ignoredMedia + ' media/link posts left for Pass 2 Delete).'
+        : 'Queue is empty — nothing to process.'));
+    console.log('[de-reddit] Empty queue.', { ignoredMedia, listingFailed });
     return;
   }
 
@@ -1839,7 +1845,7 @@ ${queueBuilder}
       const checkMe = await fetchMe();
       if (!checkMe?.name) return { ok: false, fatal: true, reason: 'HTTP 403 (logged out — refresh & log in)' };
       if (checkMe.is_suspended) return { ok: false, fatal: true, reason: 'HTTP 403 (account suspended)' };
-      if (consec403 >= 5) return { ok: false, fatal: true, reason: '5 consecutive HTTP 403 errors — stopping for safety' };
+      if (consec403 >= 15) return { ok: false, fatal: true, reason: '15 consecutive HTTP 403 errors — stopping for safety' };
       return { ok: false, fatal: false, alreadyGone: true, reason: 'HTTP 403 (private/banned/quarantined sub — skipped)' };
     }
     consec403 = 0;
@@ -1872,7 +1878,7 @@ ${queueBuilder}
     return { ok: res.ok, fatal: false, transient: !res.ok, reason: res.ok ? 'ok' : ('HTTP ' + res.status) };
   }
 
-  let okCount = 0, skipCount = 0, resumedCount = 0;
+  let okCount = 0, skipCount = 0, resumedCount = 0, fatalReason = null;
   const actionsPerItem = MODE === 'overwrite_and_delete' ? 2 : 1;
   const updateStats = (idx) => {
     const rem = Math.max(0, queue.length - (idx + 1));
@@ -1904,7 +1910,7 @@ ${queueBuilder}
       setStatus('[' + (i + 1) + '/' + queue.length + '] Overwriting ' + item.id + '...');
       const r = await apiPost('/api/editusertext', { thing_id: item.id, text });
       if (r.aborted) break;
-      if (r.fatal) { setStatus('STOPPED: ' + r.reason); console.error('[de-reddit]', r.reason); break; }
+      if (r.fatal) { fatalReason = r.reason; console.error('[de-reddit]', r.reason); break; }
       if (!r.ok) {
         console.warn('[de-reddit] Edit skipped:', item.id, r.reason);
         if (r.alreadyGone) { skipDelete = true; countedSkip = true; }
@@ -1918,7 +1924,7 @@ ${queueBuilder}
       setStatus('[' + (i + 1) + '/' + queue.length + '] Deleting ' + item.id + '...');
       const r = await apiPost('/api/del', { id: item.id });
       if (r.aborted) break;
-      if (r.fatal) { setStatus('STOPPED: ' + r.reason); console.error('[de-reddit]', r.reason); break; }
+      if (r.fatal) { fatalReason = r.reason; console.error('[de-reddit]', r.reason); break; }
       if (!r.ok) {
         console.warn('[de-reddit] Delete skipped:', item.id, r.reason);
         countedSkip = true;
@@ -1933,10 +1939,17 @@ ${queueBuilder}
     updateStats(i);
   }
 
-  setStatus(stopped
-    ? 'Stopped cleanly — progress saved. Paste again anytime to resume.'
-    : (DRY_RUN ? 'Dry run done! Switch to Run Live in de-reddit to execute.' : 'Done! Refresh your profile to verify.'));
-  console.log('[de-reddit] Finished:', { mode: MODE, dryRun: DRY_RUN, total: queue.length, ignoredMedia, okCount, skipCount, resumedCount });
+  finishControls();
+  if (fatalReason) {
+    bFill.style.background = '#ef4444';
+    pSpan.style.color = '#ef4444';
+    setStatus('STOPPED: ' + fatalReason);
+  } else {
+    setStatus(stopped
+      ? 'Stopped cleanly — progress saved. Paste again anytime to resume.'
+      : (DRY_RUN ? 'Dry run done! Switch to Run Live in de-reddit to execute.' : 'Done! Refresh your profile to verify.'));
+  }
+  console.log('[de-reddit] Finished:', { mode: MODE, dryRun: DRY_RUN, total: queue.length, ignoredMedia, okCount, skipCount, resumedCount, fatalReason });
 })();`;
       }
 
