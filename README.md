@@ -26,8 +26,8 @@ So I built `de-reddit`—a zero-bloat, zero-tracking local web tool + field guid
 ## Quick Start (3 Steps)
 
 > **Run live (PWA ready):** [`https://drrkm.pages.dev/io/de-reddit`](https://drrkm.pages.dev/io/de-reddit) *(also at [`rishabhkrmahato.github.io/de-reddit`](https://rishabhkrmahato.github.io/de-reddit/))*  
-> **Or run 100% offline:** Download this repo and double-click `index.html` in Edge, Chrome, or Firefox.  
-> **Desktop recommended:** You can check your stats and checklist on mobile, but the actual wipe script requires a desktop browser console (Edge, Chrome, or Firefox on PC/Mac/Linux).
+> **Or run 100% offline:** Download this repo and double-click `index.html` in any modern browser.  
+> **Desktop recommended:** You can check your stats and exit checklist on mobile, but the actual wipe script requires a desktop browser DevTools console (Chrome, Edge, Firefox, Brave, Vivaldi, Safari, etc.).
 
 1. **Request your Reddit Data Export**  
    Go to `https://www.reddit.com/settings/data-request` → select **Other** + **Full date range** → download the `.zip` archive once Reddit delivers it.  
@@ -39,8 +39,8 @@ So I built `de-reddit`—a zero-bloat, zero-tracking local web tool + field guid
    * **Nerd Mode:** Unlocks full charts, delay tuning, custom overwrite text, Single-Pass / Quick Mode, live code inspection, `.js` download, and checkpoint controls.
 
 3. **Paste into `old.reddit.com` DevTools Console**  
-   Log into **`https://old.reddit.com`** in Edge, Chrome, or Firefox → press **`F12`** → **Console** *(type `allow pasting` if prompted)* → paste the copied script and press Enter.  
-   A small floating HUD appears in the bottom-right corner with **Pause / Resume**, **Stop**, automatic `429` rate-limit cooldowns, and `localStorage` checkpoints so you can safely close the tab and resume later.
+   Log into **`https://old.reddit.com`** in your desktop browser → press **`F12`** → **Console** *(type `allow pasting` if prompted)* → paste the copied script and press Enter.  
+   * **Running in the background:** For large histories (30–90 min), keep `old.reddit.com` in its **own separate, un-minimized window** and temporarily set PC sleep to **Never** so browser tab sleeping doesn't throttle timers. You can freely work in other windows or watch TV—progress checkpoints locally after every item so you can Pause/Stop and resume anytime.
 
 ---
 
@@ -91,16 +91,12 @@ So I built `de-reddit`—a zero-bloat, zero-tracking local web tool + field guid
 ### 2. Security, Recovery Keys & Inbox
 - [ ] Remove the old Reddit entry from your **Authenticator app**.
 - [ ] Delete any saved **Reddit 2FA recovery / backup codes** from Google Drive, local notes, or cloud storage (and empty Trash).
-- [ ] Remove saved Reddit credentials from your **password managers** (Edge Wallet, Google Password Manager, Firefox `about:logins`, Bitwarden, etc.).
+- [ ] Remove saved Reddit credentials from your **password managers** (browser password wallet, Google Password Manager, Bitwarden, etc.).
 - [ ] **Bulk-delete Reddit emails in Gmail (Desktop):** Search `from:(reddit.com OR redditmail.com)` → switch sort from **Most relevant** to **Most recent** → tick **Select All** → click **"Select all conversations that match this search"** → Trash → **Empty Trash now**.
 
 ### 3. Wipe Browser & Mobile Traces
-*(Search for both `reddit` and `redd.it`.)*
-- [ ] **Microsoft Edge (PC):** Clear site data at `edge://settings/siteData`; search `reddit` in `edge://history` → Page Down to load all → `Ctrl+A` → Delete.
-- [ ] **Google Chrome (PC):** Clear site data at `chrome://settings/content/all`; search and delete `reddit` in `chrome://history`.
-- [ ] **Mozilla Firefox (PC):** Press `Ctrl+Shift+H` → search `reddit.com` → right-click → **Forget About This Site** (repeat for `redd.it`).
-- [ ] **Chrome (Android):** `⋮ → Settings → Site settings → All sites / Data stored` → clear `reddit` and `redd.it`; confirm history cleared.
-- [ ] **Reddit Mobile App (if installed):** App Info → Storage → **Clear storage**, then uninstall.
+- [ ] **Desktop browser(s):** Clear site data/cookies and browsing history for both `reddit` and `redd.it`. *(Chromium — Chrome/Edge/Brave/Vivaldi: Site Data & History · Firefox/Zen: `Ctrl+Shift+H` → Forget About This Site · Safari: Settings → Privacy → Manage Website Data).*
+- [ ] **Mobile browser & Reddit app (if used):** Clear `reddit` & `redd.it` in your phone browser's site data settings; if the Reddit app is installed, clear app storage before uninstalling.
 
 ### 4. Optional Clean Restart Rules
 - [ ] If you ever create a minimal read/tech account later, wait until any old suspension has ended, clear browser cookies first, avoid commercial VPN IPs during signup (they trigger shadowbans), sign up with **Email + Password** instead of Google Sign-In so you pick your own handle, and immediately turn off all email notifications under **Settings → Emails**.
@@ -111,7 +107,7 @@ So I built `de-reddit`—a zero-bloat, zero-tracking local web tool + field guid
 
 ## Zero-Maintenance Note
 
-This repository is intentionally built with **zero dependencies, zero backend servers, and zero Developer API keys**, talking directly to Reddit's long-standing legacy session endpoints (`/api/editusertext` and `/api/del`). It is published as a finished, self-contained tool—not an actively maintained SaaS product. If Reddit changes an endpoint down the road or you want to add new features, feel free to **fork it under the MIT License** and make it yours.
+This repository is intentionally built with **zero dependencies, zero backend servers, and zero Developer API keys**, talking directly to Reddit's long-standing legacy session endpoints (`/api/editusertext` and `/api/del`). It is published as a finished, self-contained tool—not an actively maintained SaaS product. If Reddit changes an endpoint down the road or you want to add new features, feel free to **fork it under the [MIT License](./LICENSE)** and make it yours.
 
 ---
 

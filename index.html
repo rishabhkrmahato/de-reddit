@@ -28,6 +28,7 @@
       --code-bg: #11131a;
       --code-text: #e2e8f0;
       --shadow: 0 2px 10px rgba(15, 16, 22, 0.05);
+      --hero-shadow: 0 10px 30px rgba(15, 16, 22, 0.08);
       --radius: 14px;
     }
     [data-theme="dark"] {
@@ -48,6 +49,7 @@
       --code-bg: #0b0c11;
       --code-text: #e2e8f0;
       --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      --hero-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
     }
 
     * { box-sizing: border-box; }
@@ -60,22 +62,27 @@
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    a.muted-link { color: var(--muted); font-weight: inherit; }
+    a.muted-link:hover { color: var(--text); text-decoration: underline; }
 
     .wrap { max-width: 980px; margin: 0 auto; padding: 20px 18px 64px; }
 
-    /* Header */
+    /* Header (tightly aligned 2-row lockup across desktop & mobile) */
     header {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+      gap: 14px; flex-wrap: wrap; margin-bottom: 20px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img { width: 38px; height: 38px; border-radius: 10px; display: block; }
-    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.15; }
-    .brand-sub { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; display: block; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+    .brand-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.25; }
+
     .pill {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
-      background: var(--ok-soft); color: var(--ok);
+      padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+      line-height: 1.35; background: var(--ok-soft); color: var(--ok);
     }
     .pill.warn { background: var(--warn-soft); color: var(--warn); }
     .pill.danger { background: var(--danger-soft); color: var(--danger); }
@@ -117,6 +124,7 @@
     button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
     button.ghost:hover { background: var(--surface-2); color: var(--text); }
     button.sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
+    button.xs { padding: 2px 8px; font-size: 0.73rem; border-radius: 6px; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
     /* Step Tabs */
@@ -137,24 +145,46 @@
     .panel.active { display: block; animation: fadeIn 0.18s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-    /* Cards & Layout */
+    /* Cards, Hero Cards & Side-Character Sections */
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 18px 20px;
       box-shadow: var(--shadow); margin-bottom: 16px;
     }
-    .card h2 { margin: 0 0 6px; font-size: 1.05rem; letter-spacing: -0.01em; }
+    .hero-card {
+      padding: 22px 24px;
+      border-top: 2px solid var(--accent);
+      box-shadow: var(--hero-shadow);
+      margin-bottom: 22px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.08rem; letter-spacing: -0.01em; }
     .card h3 { margin: 0 0 8px; font-size: 0.94rem; }
     .muted { color: var(--muted); font-size: 0.86rem; }
     .small { font-size: 0.8rem; }
 
+    /* Side-character sections: visibly readable, visually quiet so Hero Card leads */
+    .side-section {
+      padding: 18px 4px 4px;
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .side-heading {
+      margin: 0 0 3px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+    .side-sub { margin: 0 0 12px; font-size: 0.8rem; color: var(--muted); opacity: 0.88; }
+
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px; }
     @media (max-width: 780px) {
       .grid-4 { grid-template-columns: repeat(2, 1fr); }
       .grid-3, .grid-2 { grid-template-columns: 1fr; }
       .tabs { grid-template-columns: 1fr; }
+      .hero-card { padding: 18px 16px; }
     }
 
     .kpi {
@@ -195,29 +225,30 @@
     .choice-title { font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .choice-desc { font-size: 0.8rem; color: var(--muted); font-weight: 400; margin-top: 4px; line-height: 1.4; }
 
-    /* Visual step list (Always visible Run Steps) */
-    .steps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    /* Visual step list (Always visible, subtle side-character styling) */
+    .steps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 720px) { .steps-grid { grid-template-columns: 1fr; } }
     .step-box {
-      display: flex; gap: 11px; align-items: flex-start;
-      padding: 12px 13px; border-radius: 11px;
-      background: var(--surface-2); border: 1px solid var(--border);
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 11px 12px; border-radius: 10px;
+      background: transparent; border: 1px solid var(--border);
     }
     .step-num {
-      width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0;
-      background: var(--accent); color: #fff; font-weight: 800; font-size: 0.78rem;
+      width: 22px; height: 22px; border-radius: 999px; flex-shrink: 0;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--muted); font-weight: 700; font-size: 0.74rem;
       display: flex; align-items: center; justify-content: center; margin-top: 1px;
     }
-    .step-body { font-size: 0.84rem; line-height: 1.45; }
+    .step-body { font-size: 0.81rem; line-height: 1.45; color: var(--muted); }
     .step-body strong { color: var(--text); }
 
-    /* Baby Explain cards */
+    /* Baby Explain cards (subtle side-character styling) */
     .explain-item {
-      padding: 13px 14px; border-radius: 11px;
-      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 11px 13px; border-radius: 10px;
+      background: transparent; border: 1px solid var(--border);
     }
-    .explain-item h4 { margin: 0 0 5px; font-size: 0.88rem; color: var(--text); }
-    .explain-item p { margin: 0; font-size: 0.81rem; color: var(--muted); line-height: 1.48; }
+    .explain-item h4 { margin: 0 0 4px; font-size: 0.83rem; color: var(--text); font-weight: 600; }
+    .explain-item p { margin: 0; font-size: 0.79rem; color: var(--muted); line-height: 1.48; }
 
     /* Bars & Charts */
     .stat-list { list-style: none; padding: 0; margin: 0; }
@@ -271,30 +302,36 @@
     .mode-switch button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 
     /* Checklist */
-    .progress-wrap { display: flex; align-items: center; gap: 12px; margin: 10px 0 16px; }
+    .progress-wrap { display: flex; align-items: center; gap: 12px; margin: 10px 0 18px; }
     .progress-bar { flex: 1; height: 9px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
     .progress-fill { height: 100%; background: var(--ok); width: 0%; transition: width 0.2s ease; }
     .cl-group { margin-bottom: 18px; }
-    .cl-group h3 { font-size: 0.86rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 8px; }
+    .cl-group:last-child { margin-bottom: 0; }
+    .cl-group h3 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 8px; }
     .cl-item {
       display: flex; align-items: flex-start; gap: 11px; padding: 10px 12px;
       border: 1px solid var(--border); border-radius: 10px; margin-bottom: 7px;
-      background: var(--surface); transition: opacity 0.15s ease, background 0.15s ease;
+      background: var(--surface-2); transition: opacity 0.15s ease, background 0.15s ease;
+      cursor: pointer;
     }
-    .cl-item.done { opacity: 0.62; background: var(--surface-2); }
+    .cl-item.done { opacity: 0.6; }
     .cl-item.done .cl-title { text-decoration: line-through; }
     .cl-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--ok); cursor: pointer; flex-shrink: 0; }
+    .cl-body { flex: 1; min-width: 0; }
+    .cl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .cl-title { font-weight: 600; font-size: 0.88rem; }
-    .cl-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .cl-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
     code.inline {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.78rem; padding: 1px 6px; border-radius: 5px;
       background: var(--surface-2); border: 1px solid var(--border);
     }
 
-    details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; background: var(--surface-2); }
-    details summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; }
-    details ul { margin: 10px 0 4px; padding-left: 18px; font-size: 0.84rem; color: var(--muted); }
+    details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; background: transparent; }
+    details summary { cursor: pointer; font-weight: 600; font-size: 0.85rem; color: var(--muted); }
+    details[open] summary { color: var(--text); }
+    details ul { margin: 10px 0 4px; padding-left: 18px; font-size: 0.82rem; color: var(--muted); }
     details li { margin-bottom: 6px; }
     details strong { color: var(--text); }
 
@@ -303,12 +340,12 @@
     .hidden { display: none !important; }
 
     footer {
-      text-align: center; margin-top: 36px; padding-top: 18px;
+      text-align: center; margin-top: 38px; padding-top: 18px;
       border-top: 1px solid var(--border);
       font-size: 0.8rem; color: var(--muted);
       display: flex; flex-direction: column; gap: 5px; align-items: center;
     }
-    footer a { font-weight: 600; }
+    footer .brand-links a { font-weight: 600; }
   </style>
 </head>
 <body>
@@ -316,12 +353,12 @@
     <header>
       <div class="brand">
         <img src="./icons/favicon.svg" alt="de-reddit icon" />
-        <div>
-          <h1>de-reddit</h1>
-          <div class="brand-sub">
+        <div class="brand-text">
+          <div class="brand-top">
+            <h1>de-reddit</h1>
             <span class="pill">100% Local · Zero Tracking</span>
-            <span>Audit, scrub &amp; exit cleanly</span>
           </div>
+          <div class="brand-sub">Audit, scrub &amp; exit cleanly</div>
         </div>
       </div>
       <div class="header-actions">
@@ -342,7 +379,7 @@
 
     <!-- ==================== TAB 1: AUDIT ==================== -->
     <section id="tab-audit" class="panel active">
-      <div class="card">
+      <div class="card hero-card">
         <div class="dropzone" id="dropzone">
           <h2 style="margin-bottom:4px;">Drop your Reddit Data Export <code class="inline">.zip</code> here</h2>
           <p class="muted" style="margin:0;">
@@ -431,19 +468,19 @@
           <div style="flex:1; min-width:220px;">
             <h3 style="margin:0 0 4px; color: var(--text);">On your phone? Switch to a PC for the actual wipe</h3>
             <p class="small" style="margin:0; color: var(--text); opacity:0.9;">
-              Good news: you can inspect your stats and exit checklist right here. Bad news: phone browsers don't have a real DevTools console to run the wipe. Open this link on your laptop or PC (Edge, Chrome, or Firefox) when you're ready to pull the trigger.
+              Good news: you can inspect your stats and exit checklist right here. Bad news: phone browsers don't have a real DevTools console to run the wipe. Open this link on a desktop browser when you're ready to pull the trigger.
             </p>
           </div>
           <button class="sm primary" id="copyPcLinkBtn" style="flex-shrink:0;">Copy Link for PC</button>
         </div>
       </div>
 
-      <!-- Main Wipe Card -->
-      <div class="card">
+      <!-- HERO CARD: Wipe Script Generator -->
+      <div class="card hero-card">
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <h2>Generate Your Wipe Script</h2>
-            <p class="muted" style="margin:0;" id="wipeSubtitle">Recommended defaults are pre-selected. Just pick your pass, copy, and paste into <code class="inline">old.reddit.com</code>.</p>
+            <p class="muted" style="margin:0;" id="wipeSubtitle">Safest defaults are pre-selected. Pick your pass, copy, and paste into <code class="inline">old.reddit.com</code>.</p>
           </div>
           <span id="desktopBadge" class="pill hidden">Desktop browser ready</span>
         </div>
@@ -472,7 +509,7 @@
             </div>
           </div>
 
-          <div style="margin-bottom:14px;">
+          <div style="margin-bottom:12px;">
             <div class="small muted" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:6px;">2. Safety check</div>
             <div class="mode-switch" style="margin-bottom:0;">
               <button type="button" id="guidedDryBtn" class="active">Test First (Dry Run · Safe)</button>
@@ -538,10 +575,10 @@
           </div>
         </div>
 
-        <!-- Shared runtime summary + Copy action bar -->
-        <div id="runtimeBox" class="alert-box ok" style="margin-top:12px;"></div>
+        <!-- Runtime summary (auto-hidden when empty in CSV mode to prevent duplicate warnings) -->
+        <div id="runtimeBox" class="alert-box ok hidden" style="margin-top:12px;"></div>
 
-        <div class="row-between" style="margin:14px 0 10px;">
+        <div class="row-between" style="margin:16px 0 6px;">
           <div class="row-gap">
             <span id="safetyBadge" class="pill warn">DRY RUN · SAFE PREVIEW</span>
             <span class="muted small" id="scriptSizeBadge"></span>
@@ -554,15 +591,15 @@
           </div>
         </div>
 
-        <div id="codeWrap" class="hidden">
+        <div id="codeWrap" class="hidden" style="margin-top:10px;">
           <textarea id="scriptOut" class="code-out" readonly spellcheck="false"></textarea>
         </div>
       </div>
 
-      <!-- ALWAYS VISIBLE: How to run in browser -->
-      <div class="card">
-        <h2>How to Run This in Edge, Chrome, or Firefox</h2>
-        <p class="muted small" style="margin:0;">Follow these 4 steps on your PC once you've clicked <strong>Copy Wipe Script</strong> above:</p>
+      <!-- SIDE-CHARACTER SECTION 1: Always-visible universal run instructions -->
+      <div class="side-section">
+        <h3 class="side-heading">How to Run This in Your Desktop Browser</h3>
+        <p class="side-sub">Works in any desktop browser (Chrome, Edge, Firefox, Brave, Vivaldi, Safari, etc.) once you click <strong>Copy Wipe Script</strong> above.</p>
         <div class="steps-grid">
           <div class="step-box">
             <div class="step-num">1</div>
@@ -575,30 +612,30 @@
             <div class="step-num">2</div>
             <div class="step-body">
               <strong>Open the Browser Console</strong><br />
-              Press <code class="inline">F12</code> and click the <strong>Console</strong> tab. If your browser blocks pasting, type <code class="inline">allow pasting</code> and press Enter.
+              Press <code class="inline">F12</code> (or <code class="inline">Cmd+Option+J</code> on Mac) and open the <strong>Console</strong> tab. If prompted, type <code class="inline">allow pasting</code> and hit Enter.
             </div>
           </div>
           <div class="step-box">
             <div class="step-num">3</div>
             <div class="step-body">
               <strong>Paste &amp; Press Enter</strong><br />
-              Paste the script and hit Enter. Run <strong>Dry Run</strong> once first to verify your login &amp; count, then switch to <strong>Run Live</strong>, copy again, and run.
+              Run <strong>Dry Run</strong> once first to verify your login &amp; count, then switch to <strong>Run Live</strong>, copy again, and paste.
             </div>
           </div>
           <div class="step-box">
             <div class="step-num">4</div>
             <div class="step-body">
-              <strong>Pause or Resume Anytime</strong><br />
-              A floating HUD appears in the bottom-right corner with <strong>Pause</strong> &amp; <strong>Stop</strong>. Progress saves locally after every item so you can safely close the tab and resume later.
+              <strong>Run in the Background or Pause Anytime</strong><br />
+              Keep <code class="inline">old.reddit.com</code> in its own un-minimized window (with PC sleep off for long runs) so browser tab sleeping doesn't throttle it. Progress saves after every item—Stop and resume anytime.
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ALWAYS VISIBLE: Baby Explain / Trust Card -->
-      <div class="card">
-        <h2>Wait — How Does This Actually Work? (And Is It Safe?)</h2>
-        <p class="muted small" style="margin:0 0 12px;">Plain-English explanation for anyone curious (or understandably cautious) before pasting code into a browser:</p>
+      <!-- SIDE-CHARACTER SECTION 2: Plain-English safety explanation -->
+      <div class="side-section">
+        <h3 class="side-heading">Wait — How Does This Actually Work? (And Is It Safe?)</h3>
+        <p class="side-sub">Plain-English breakdown for anyone curious or cautious before pasting code into a browser console.</p>
         <div class="grid-3">
           <div class="explain-item">
             <h4>1. Think of a polite robot finger</h4>
@@ -615,7 +652,7 @@
         </div>
       </div>
 
-      <div class="row-between" style="margin-top:8px;">
+      <div class="row-between" style="margin-top:22px;">
         <span class="muted small">Finished Pass 1 &amp; Pass 2 on old.reddit.com?</span>
         <button class="primary lg" id="goChecklistBottomBtn">Next: Final Exit Checklist →</button>
       </div>
@@ -623,16 +660,13 @@
 
     <!-- ==================== TAB 3: EXIT CHECKLIST ==================== -->
     <section id="tab-checklist" class="panel">
-      <div class="card">
+      <div class="card hero-card">
         <div class="row-between">
           <div>
             <h2>Complete De-Reddit Exit Checklist</h2>
             <p class="muted" style="margin:0;">Saved locally in your browser so you can tick through at your own pace.</p>
           </div>
-          <div class="row-gap">
-            <button class="sm" id="copyGmailQueryBtn">Copy Gmail Wipe Query</button>
-            <button class="sm ghost" id="resetChecklistBtn">Reset Checklist</button>
-          </div>
+          <button class="sm ghost" id="resetChecklistBtn">Reset Checklist</button>
         </div>
 
         <div class="progress-wrap">
@@ -641,8 +675,11 @@
         </div>
 
         <div id="checklistRoot"></div>
+      </div>
 
-        <details style="margin-top:16px;">
+      <!-- SIDE-CHARACTER SECTION: Field Guide -->
+      <div class="side-section" style="margin-top:8px;">
+        <details>
           <summary>Quick Field Guide: Things Reddit Won't Tell You</summary>
           <ul>
             <li><strong>Temporary bans lock edits &amp; deletes:</strong> Wait until the suspension expires before scrubbing and deleting, or your text stays online forever.</li>
@@ -655,8 +692,11 @@
     </section>
 
     <footer>
-      <div>de-reddit · 100% local · Zero servers, zero API keys, MIT License</div>
       <div>
+        de-reddit · 100% local · Zero servers, zero API keys ·
+        <a class="muted-link" href="https://github.com/rishabhkrmahato/de-reddit/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </div>
+      <div class="brand-links">
         Built by <a href="https://drrkm.pages.dev" target="_blank" rel="noopener noreferrer">rishabhkrm</a>
         &nbsp;·&nbsp;
         <a href="https://github.com/rishabhkrmahato/de-reddit" target="_blank" rel="noopener noreferrer">Inspect Source on GitHub</a>
@@ -750,12 +790,10 @@
         uiGuidedBtn.classList.toggle('active', !isNerd);
         uiNerdBtn.classList.toggle('active', isNerd);
 
-        // Audit deep section
         toggleDeepAuditBtn.classList.toggle('hidden', isNerd);
         deepAuditWrap.classList.toggle('hidden', !isNerd && !guidedShowDeepAudit);
         toggleDeepAuditBtn.textContent = guidedShowDeepAudit ? 'Hide full breakdown & charts' : 'Show full breakdown & charts';
 
-        // Wipe tab controls
         guidedControls.classList.toggle('hidden', isNerd);
         nerdControls.classList.toggle('hidden', !isNerd);
         peekScriptBtn.classList.toggle('hidden', isNerd);
@@ -766,9 +804,8 @@
 
         wipeSubtitle.textContent = isNerd
           ? 'Full control mode — customize source, delay, overwrite text, targets, and inspect raw JavaScript.'
-          : 'Safest defaults are pre-selected (2.2s delay, random gibberish). Just pick your pass, copy, and paste into old.reddit.com.';
+          : 'Safest defaults are pre-selected (2.2s delay, random gibberish). Pick your pass, copy, and paste into old.reddit.com.';
 
-        // In Guided mode, enforce safest recommended defaults without altering Pass 1/2 or Dry Run
         if (!isNerd) {
           state.sourceMode = 'csv';
           if (strategySel.value === 'overwrite_and_delete') strategySel.value = 'overwrite_only';
@@ -825,7 +862,6 @@
         const len = bytes.length;
         if (len < 22) throw new Error('Not a valid ZIP archive.');
 
-        // Locate End of Central Directory (signature 0x06054b50) scanning backwards
         const minPos = Math.max(0, len - 65557);
         let eocd = -1;
         for (let i = len - 22; i >= minPos; i--) {
@@ -1427,7 +1463,6 @@
       const chkDryRun = document.getElementById('chkDryRun');
       const scriptOut = document.getElementById('scriptOut');
 
-      // Guided widgets wired directly to underlying inputs
       const pass1Card = document.getElementById('pass1Card');
       const pass2Card = document.getElementById('pass2Card');
       const guidedDryBtn = document.getElementById('guidedDryBtn');
@@ -1711,7 +1746,6 @@ ${queueBuilder}
         srcCsvBtn.classList.toggle('active', state.sourceMode === 'csv');
         srcQuickBtn.classList.toggle('active', state.sourceMode === 'quick');
 
-        // Sync Guided pass & dry-run visuals
         pass1Card.classList.toggle('selected', strategySel.value !== 'delete_only');
         pass2Card.classList.toggle('selected', strategySel.value === 'delete_only');
         guidedDryBtn.classList.toggle('active', chkDryRun.checked);
@@ -1741,14 +1775,19 @@ ${queueBuilder}
           if (mode === 'overwrite_only') ops = cCnt + tpCnt;
           else if (mode === 'delete_only') ops = cCnt + tpCnt + mpCnt;
           else ops = (cCnt + tpCnt) * 2 + mpCnt;
-          const mins = Math.max(1, Math.round((ops * delaySec) / 60));
-          runtimeBox.className = ops > 0 ? 'alert-box ok' : 'alert-box warn';
-          runtimeBox.textContent = ops > 0
-            ? `Estimated live run: ${ops.toLocaleString()} actions (~${mins} min at ${delaySec}s/action). Keep your browser awake — progress auto-saves every item so you can Pause/Resume anytime.`
-            : 'Load your export .zip (or comments.csv / posts.csv) to populate your wipe queue.';
+
+          if (ops > 0) {
+            const mins = Math.max(1, Math.round((ops * delaySec) / 60));
+            runtimeBox.className = 'alert-box ok';
+            runtimeBox.textContent = `Estimated live run: ${ops.toLocaleString()} actions (~${mins} min at ${delaySec}s/action). Keep your browser awake in its own un-minimized window — progress auto-saves every item so you can Pause/Resume anytime.`;
+            runtimeBox.classList.remove('hidden');
+          } else {
+            runtimeBox.classList.add('hidden');
+          }
         } else {
           runtimeBox.className = 'alert-box ok';
           runtimeBox.textContent = 'Quick Mode fetches your live profile listings on old.reddit.com (up to ~1,000 comments + ~1,000 posts). Ideal if you do not have a Data Export ZIP.';
+          runtimeBox.classList.remove('hidden');
         }
 
         const badge = document.getElementById('safetyBadge');
@@ -1793,7 +1832,9 @@ ${queueBuilder}
       });
 
       // ==================== TAB 3: EXIT CHECKLIST ====================
-      const CL_KEY = 'dereddit_checklist_v1';
+      const CL_KEY = 'dereddit_checklist_v2';
+      const DEFAULT_CHECKED = { c1: true };
+
       const CHECKLIST_DATA = [
         {
           group: '1. Prepare & Scrub History',
@@ -1818,28 +1859,53 @@ ${queueBuilder}
           items: [
             { id: 'c9', title: 'Remove the old Reddit entry from your Authenticator app', sub: 'Delete it only after confirming account deletion succeeded.' },
             { id: 'c10', title: 'Delete saved Reddit 2FA recovery / backup codes from cloud storage', sub: 'Search Google Drive, OneDrive, iCloud, or local notes for Reddit backup codes, delete them, and empty Trash.' },
-            { id: 'c11', title: 'Remove saved Reddit logins from password managers', sub: 'Check Edge Wallet (edge://wallet/passwords), Google Password Manager, Firefox (about:logins), or Bitwarden.' },
-            { id: 'c12', title: 'Bulk-delete all Reddit emails in Gmail (Desktop)', sub: 'Search from:(reddit.com OR redditmail.com) → switch sort to Most recent → Select All → Select all matching → Trash → Empty Trash now.' }
+            { id: 'c11', title: 'Remove saved Reddit logins from password managers', sub: 'Check your browser password manager, Google Password Manager, Bitwarden, or Apple Passwords.' },
+            {
+              id: 'c12',
+              title: 'Bulk-delete all Reddit emails in Gmail (Desktop)',
+              sub: 'Search from:(reddit.com OR redditmail.com) → switch sort to Most recent → Select All → Select all matching → Trash → Empty Trash now.',
+              copyBtn: { label: 'Copy query', value: 'from:(reddit.com OR redditmail.com)', okLabel: 'Copied!' }
+            }
           ]
         },
         {
           group: '4. Wipe Browser & Mobile Traces',
           items: [
-            { id: 'c13', title: 'Microsoft Edge (PC)', sub: 'Clear reddit & redd.it in edge://settings/siteData; search reddit in edge://history (Page Down → Ctrl+A → Delete).' },
-            { id: 'c14', title: 'Google Chrome (PC)', sub: 'Clear reddit & redd.it in chrome://settings/content/all; search & delete reddit in chrome://history.' },
-            { id: 'c15', title: 'Mozilla Firefox (PC)', sub: 'Press Ctrl+Shift+H → search reddit.com → right-click → Forget About This Site (repeat for redd.it).' },
-            { id: 'c16', title: 'Chrome (Android) & Reddit Mobile App', sub: 'Chrome: ⋮ → Settings → Site settings → Data stored → clear reddit & redd.it. App: App Info → Clear storage → Uninstall.' }
+            {
+              id: 'c13',
+              title: 'Clear Reddit site data & history in your desktop browser(s)',
+              sub: 'Search for both reddit and redd.it. Chromium (Chrome / Edge / Brave / Vivaldi): Site Data & History · Firefox / Zen: Ctrl+Shift+H → Forget About This Site · Safari: Settings → Privacy → Manage Website Data.'
+            },
+            {
+              id: 'c14',
+              title: 'Clear mobile browser data & uninstall the Reddit app (if used)',
+              sub: 'Clear reddit & redd.it in your phone browser site settings. If the Reddit mobile app is installed, go to App Info → Clear storage before uninstalling.'
+            }
           ]
         },
         {
           group: '5. Optional Fresh-Start Guardrails',
           items: [
-            { id: 'c17', title: 'If you ever create a minimal account later', sub: 'Wait until any prior suspension ended, clear cookies, avoid commercial VPN IPs at signup, register with Email + Password (not Google Sign-In), and disable all email notifications under Settings → Emails.' }
+            {
+              id: 'c15',
+              title: 'If you ever create a minimal account later',
+              sub: 'Wait until any prior suspension ended, clear cookies, avoid commercial VPN IPs at signup, register with Email + Password (not Google Sign-In), and disable all email notifications under Settings → Emails.'
+            }
           ]
         }
       ];
 
-      let checkedMap = JSON.parse(localStorage.getItem(CL_KEY) || '{}');
+      function loadChecklist() {
+        try {
+          const raw = localStorage.getItem(CL_KEY);
+          if (raw === null) return { ...DEFAULT_CHECKED };
+          return JSON.parse(raw) || { ...DEFAULT_CHECKED };
+        } catch {
+          return { ...DEFAULT_CHECKED };
+        }
+      }
+
+      let checkedMap = loadChecklist();
       function saveChecklist() {
         try { localStorage.setItem(CL_KEY, JSON.stringify(checkedMap)); } catch {}
       }
@@ -1868,11 +1934,28 @@ ${queueBuilder}
               saveChecklist();
               renderChecklist();
             });
-            const txt = document.createElement('div');
-            const t = document.createElement('div'); t.className = 'cl-title'; t.textContent = it.title;
+
+            const body = document.createElement('div'); body.className = 'cl-body';
+            const head = document.createElement('div'); head.className = 'cl-head';
+            const t = document.createElement('span'); t.className = 'cl-title'; t.textContent = it.title;
+            head.appendChild(t);
+
+            if (it.copyBtn) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'xs';
+              btn.textContent = it.copyBtn.label;
+              btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                copyText(it.copyBtn.value, btn, it.copyBtn.okLabel);
+              });
+              head.appendChild(btn);
+            }
+
             const s = document.createElement('div'); s.className = 'cl-sub'; s.textContent = it.sub;
-            txt.append(t, s);
-            row.append(cb, txt);
+            body.append(head, s);
+            row.append(cb, body);
             g.appendChild(row);
           }
           root.appendChild(g);
@@ -1884,13 +1967,10 @@ ${queueBuilder}
       }
 
       document.getElementById('resetChecklistBtn').addEventListener('click', () => {
-        checkedMap = {};
+        checkedMap = { ...DEFAULT_CHECKED };
         saveChecklist();
         renderChecklist();
       });
-      document.getElementById('copyGmailQueryBtn').addEventListener('click', () =>
-        copyText('from:(reddit.com OR redditmail.com)', document.getElementById('copyGmailQueryBtn'), 'Copied Query!')
-      );
 
       // Initial render
       renderChecklist();
