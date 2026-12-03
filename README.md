@@ -1,7 +1,7 @@
 # de-reddit
 
 **Audit your Reddit Data Export, overwrite & delete your entire history past the 1,000-item cap, and walk away cleanly.**  
-100% client-side · Zero API keys · Zero subscriptions · Works offline or as a PWA.
+100% client-side · Zero API keys · Zero subscriptions · Works live, offline, or as a PWA.
 
 ![Client-Side Only](https://img.shields.io/badge/Privacy-100%25%20Local-16a34a?style=flat-square)
 ![Zero API Keys](https://img.shields.io/badge/Reddit%20API%20Keys-None%20Needed-ff4500?style=flat-square)
@@ -19,37 +19,36 @@ After nearly two years, **55,000+ votes**, **2,000+ comments**, and a **600+ day
 1. **Deleting a Reddit account does not delete your words**—it just replaces your username with `[deleted]` and leaves everything online forever.
 2. Most free open-source scrubbers broke after Reddit locked down self-serve Developer API keys, pushing people toward paid monthly subscriptions just to wipe an account once.
 
-So I built `de-reddit`—a zero-bloat, zero-tracking local web tool + field guide so anyone in the same spot can see how much time they spent, scrub every single comment and post, and close the chapter cleanly.
+So I built `de-reddit`—a zero-bloat, zero-tracking local web tool + field guide so anyone in the same spot can drop their export `.zip`, see how much time they spent, scrub every single comment and post, and close the chapter cleanly.
 
 ---
 
 ## Quick Start (3 Steps)
 
-> **Run live (GitHub Pages / PWA):** `https://rishabhkrmahato.github.io/de-reddit/` *(enable GitHub Pages on `main`)*  
-> **Or run 100% offline:** Download this repo and double-click `index.html` in Edge, Chrome, or Firefox.
+> **Run live (PWA ready):** [`https://drrkm.pages.dev/io/de-reddit`](https://drrkm.pages.dev/io/de-reddit) *(also at [`rishabhkrmahato.github.io/de-reddit`](https://rishabhkrmahato.github.io/de-reddit/))*  
+> **Or run 100% offline:** Download this repo and double-click `index.html` in Edge, Chrome, or Firefox.  
+> **Desktop recommended:** You can check your stats and checklist on mobile, but the actual wipe script requires a desktop browser console (Edge, Chrome, or Firefox on PC/Mac/Linux).
 
 1. **Request your Reddit Data Export**  
-   Go to `https://www.reddit.com/settings/data-request` → select **Other** + **Full date range** → download and unzip the archive once Reddit delivers it.  
-   *(Have fewer than 1,000 comments and don't want to wait? Use [`quick-nuke.js`](./quick-nuke.js) or the built-in Quick Mode inside `index.html`.)*
+   Go to `https://www.reddit.com/settings/data-request` → select **Other** + **Full date range** → download the `.zip` archive once Reddit delivers it.  
+   *(Have fewer than 1,000 comments and don't want to wait? Switch to **Nerd Mode → Quick Mode** inside the app, or use [`quick-nuke.js`](./quick-nuke.js).)*
 
-2. **Open `index.html` → Audit & Generate**  
-   Drop your unzipped export folder (or just `comments.csv` and `posts.csv`) into the **Audit** tab for an offline reality check, then switch to **Nuke Generator** to build your personalized console script.
-   * **Recommended:** Run **Pass 1 (`Overwrite Only`)**, wait **6–24 hours** so Reddit's caches settle, then run **Pass 2 (`Delete Only`)**.
+2. **Drop the `.zip` straight into `de-reddit`**  
+   No manual unzipping needed—drop Reddit's original `.zip` directly onto Step 1 (folder and individual CSV drops also work as fallback).
+   * **Guided Mode (Default):** Clean Next → Next → Next flow using the safest recommended defaults (Two-Pass: **Pass 1 Overwrite with random gibberish**, wait 6–24h, **Pass 2 Delete**).
+   * **Nerd Mode:** Unlocks full charts, delay tuning, custom overwrite text, Single-Pass / Quick Mode, live code inspection, `.js` download, and checkpoint controls.
 
 3. **Paste into `old.reddit.com` DevTools Console**  
-   Log into **`https://old.reddit.com`** in Edge, Chrome, or Firefox → press **`F12`** → **Console** *(type `allow pasting` if prompted)* → paste the generated script and press Enter.  
-   A small floating HUD appears in the bottom-right corner with **Pause / Resume**, **Stop**, automatic `429` rate-limit cooldowns, and `localStorage` checkpoints so you can safely resume if you close the tab.
+   Log into **`https://old.reddit.com`** in Edge, Chrome, or Firefox → press **`F12`** → **Console** *(type `allow pasting` if prompted)* → paste the copied script and press Enter.  
+   A small floating HUD appears in the bottom-right corner with **Pause / Resume**, **Stop**, automatic `429` rate-limit cooldowns, and `localStorage` checkpoints so you can safely close the tab and resume later.
 
 ---
 
-## What It Includes
+## How It Works (Plain English)
 
-| Component | What it does |
-| :--- | :--- |
-| **Audit ("Reality Check")** | Parses your export CSVs locally in the browser—shows total votes, upvote ratio, words donated, late-night ("vampire") hours, saved-post count, monthly activity spikes, and flags linked phone/Google logins. |
-| **Nuke Generator** | Extracts every comment (`t1_`) and post (`t3_`) ID from `comments.csv` and `posts.csv` to bypass Reddit's 1,000-item profile listing cap. Supports random gibberish, `[purged]`, or your own custom text, with Dry Run mode on by default. |
-| **Exit Checklist** | Interactive local checklist saved in `localStorage` for unlinking logins, removing 2FA & cloud recovery codes, bulk-deleting Gmail alerts, and clearing browser/app traces. |
-| **`quick-nuke.js`** | Standalone copy-paste console script for smaller accounts (<1,000 items) without waiting for a Data Export ZIP. |
+* **The Robot Finger Analogy:** Imagine opening your profile and clicking *Edit → type random words → Save → Delete* 2,000 times by hand. That is literally all the generated script does—it acts like a polite auto-clicker pressing Reddit's own Edit and Delete buttons for you at a slow human pace while you watch.
+* **Zero Servers, Zero Passwords:** Your `.zip` is unpacked inside your browser's temporary memory using the browser's built-in `DecompressionStream` API. Nothing is ever uploaded, and this page never asks for your Reddit password.
+* **Why Browsers Show a Paste Warning:** Modern browsers warn everyone before pasting code into DevTools (`allow pasting`) to protect people from unreadable scam scripts. Every line generated here is plain, unminified JavaScript you can inspect yourself—or paste into any AI to audit—before running.
 
 ---
 
@@ -81,7 +80,7 @@ So I built `de-reddit`—a zero-bloat, zero-tracking local web tool + field guid
 <summary><strong>Click to expand the full cleanup checklist (also interactive inside the app)</strong></summary>
 
 ### 1. Scrub & Delete Account
-- [ ] Download and unzip your Reddit Data Export (`reddit.com/settings/data-request`).
+- [ ] Download your Reddit Data Export `.zip` (`reddit.com/settings/data-request`).
 - [ ] Confirm no temporary suspension is active.
 - [ ] Run **Pass 1 (`Overwrite Only`)** on `old.reddit.com`, wait 6–24 hours, then run **Pass 2 (`Delete Only`)**.
 - [ ] Check `chat_history.csv` and redact any sensitive DMs before deleting.
@@ -113,3 +112,7 @@ So I built `de-reddit`—a zero-bloat, zero-tracking local web tool + field guid
 ## Zero-Maintenance Note
 
 This repository is intentionally built with **zero dependencies, zero backend servers, and zero Developer API keys**, talking directly to Reddit's long-standing legacy session endpoints (`/api/editusertext` and `/api/del`). It is published as a finished, self-contained tool—not an actively maintained SaaS product. If Reddit changes an endpoint down the road or you want to add new features, feel free to **fork it under the MIT License** and make it yours.
+
+---
+
+Built by [rishabhkrm](https://drrkm.pages.dev) · [Inspect Source](https://github.com/rishabhkrmahato/de-reddit)

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'de-reddit-v1';
+const CACHE_NAME = 'de-reddit-v2';
 const ASSETS = [
   './',
   './index.html',

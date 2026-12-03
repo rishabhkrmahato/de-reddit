@@ -58,6 +58,8 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
 
     .wrap { max-width: 980px; margin: 0 auto; padding: 20px 18px 64px; }
 
@@ -79,7 +81,22 @@
     .pill.danger { background: var(--danger-soft); color: var(--danger); }
     .pill.accent { background: var(--accent-soft); color: var(--accent); }
 
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Segmented mode toggle (Guided / Nerd) */
+    .seg-toggle {
+      display: inline-flex; align-items: center;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px; gap: 2px;
+    }
+    .seg-toggle button {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 11px; font-size: 0.78rem; font-weight: 700; border-radius: 7px;
+    }
+    .seg-toggle button:hover { background: transparent; color: var(--text); }
+    .seg-toggle button.active {
+      background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+    }
 
     /* Buttons */
     button, .btn {
@@ -96,12 +113,13 @@
       background: var(--accent); color: #fff; border-color: transparent;
     }
     button.primary:hover { filter: brightness(1.06); background: var(--accent); }
+    button.lg { padding: 11px 20px; font-size: 0.94rem; border-radius: 11px; }
     button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
     button.ghost:hover { background: var(--surface-2); color: var(--text); }
     button.sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Tabs */
+    /* Step Tabs */
     .tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       background: var(--surface-2); padding: 5px; border-radius: 13px;
@@ -131,10 +149,11 @@
     .small { font-size: 0.8rem; }
 
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px; }
     @media (max-width: 780px) {
       .grid-4 { grid-template-columns: repeat(2, 1fr); }
-      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
       .tabs { grid-template-columns: 1fr; }
     }
 
@@ -142,7 +161,7 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 15px 16px; box-shadow: var(--shadow);
     }
-    .kpi-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
     .kpi-val { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 2px; }
     .kpi-sub { font-size: 0.78rem; color: var(--muted); }
 
@@ -160,6 +179,45 @@
       background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
+
+    /* Guided pass cards */
+    .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0 14px; }
+    @media (max-width: 680px) { .choice-grid { grid-template-columns: 1fr; } }
+    .choice-card {
+      text-align: left; display: block; width: 100%;
+      padding: 13px 15px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--surface-2);
+      color: var(--text); cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .choice-card:hover { background: var(--surface-2); border-color: var(--muted); }
+    .choice-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .choice-title { font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .choice-desc { font-size: 0.8rem; color: var(--muted); font-weight: 400; margin-top: 4px; line-height: 1.4; }
+
+    /* Visual step list (Always visible Run Steps) */
+    .steps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    @media (max-width: 720px) { .steps-grid { grid-template-columns: 1fr; } }
+    .step-box {
+      display: flex; gap: 11px; align-items: flex-start;
+      padding: 12px 13px; border-radius: 11px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0;
+      background: var(--accent); color: #fff; font-weight: 800; font-size: 0.78rem;
+      display: flex; align-items: center; justify-content: center; margin-top: 1px;
+    }
+    .step-body { font-size: 0.84rem; line-height: 1.45; }
+    .step-body strong { color: var(--text); }
+
+    /* Baby Explain cards */
+    .explain-item {
+      padding: 13px 14px; border-radius: 11px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .explain-item h4 { margin: 0 0 5px; font-size: 0.88rem; color: var(--text); }
+    .explain-item p { margin: 0; font-size: 0.81rem; color: var(--muted); line-height: 1.48; }
 
     /* Bars & Charts */
     .stat-list { list-style: none; padding: 0; margin: 0; }
@@ -185,6 +243,7 @@
     .alert-box.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245, 158, 11, 0.25); }
     .alert-box.ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(34, 197, 94, 0.25); }
     .alert-box.danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.25); }
+    .alert-box.info { background: var(--surface-2); color: var(--text); border-color: var(--border); }
 
     /* Form Controls */
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
@@ -197,7 +256,7 @@
     }
     textarea.code-out {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem; line-height: 1.45; min-height: 250px; resize: vertical;
+      font-size: 0.78rem; line-height: 1.45; min-height: 240px; resize: vertical;
       background: var(--code-bg); color: var(--code-text); border-color: #2a2e40;
     }
     .checks { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 6px; }
@@ -206,7 +265,7 @@
 
     .mode-switch {
       display: inline-flex; background: var(--surface-2); padding: 4px; border-radius: 10px;
-      border: 1px solid var(--border); gap: 4px; margin-bottom: 14px;
+      border: 1px solid var(--border); gap: 4px; margin-bottom: 14px; flex-wrap: wrap;
     }
     .mode-switch button { border: none; background: transparent; color: var(--muted); padding: 6px 12px; font-size: 0.82rem; border-radius: 7px; }
     .mode-switch button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
@@ -242,7 +301,14 @@
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .row-gap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .hidden { display: none !important; }
-    footer { text-align: center; margin-top: 32px; font-size: 0.78rem; color: var(--muted); }
+
+    footer {
+      text-align: center; margin-top: 36px; padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem; color: var(--muted);
+      display: flex; flex-direction: column; gap: 5px; align-items: center;
+    }
+    footer a { font-weight: 600; }
   </style>
 </head>
 <body>
@@ -259,6 +325,10 @@
         </div>
       </div>
       <div class="header-actions">
+        <div class="seg-toggle" role="group" aria-label="Interface Mode">
+          <button id="uiGuidedBtn" class="active" title="Clean step-by-step flow with safest recommended defaults">Guided</button>
+          <button id="uiNerdBtn" title="Unlock all knobs, full charts, Quick Mode, custom text &amp; live code">Nerd</button>
+        </div>
         <button id="installBtn" class="sm hidden" title="Install as an offline desktop/mobile app">Install App</button>
         <button id="themeBtn" class="sm" title="Switch Light / Dark theme">Theme</button>
       </div>
@@ -266,7 +336,7 @@
 
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="audit" role="tab">1. Audit (Reality Check)</button>
-      <button class="tab-btn" data-tab="nuke" role="tab">2. Nuke Generator</button>
+      <button class="tab-btn" data-tab="nuke" role="tab">2. Wipe Script</button>
       <button class="tab-btn" data-tab="checklist" role="tab">3. Exit Checklist</button>
     </nav>
 
@@ -274,154 +344,280 @@
     <section id="tab-audit" class="panel active">
       <div class="card">
         <div class="dropzone" id="dropzone">
-          <h2 style="margin-bottom:4px;">Drop your unzipped Reddit Data Export folder here</h2>
+          <h2 style="margin-bottom:4px;">Drop your Reddit Data Export <code class="inline">.zip</code> here</h2>
           <p class="muted" style="margin:0;">
-            Or pick your folder / CSV files below. Everything parses offline inside this browser tab — zero data ever leaves your device.
+            No manual unzipping needed — drop the original archive straight from Reddit (or drop an unzipped folder / CSVs). Everything stays offline inside this tab.
           </p>
           <div class="dropzone-actions">
-            <button class="primary" id="pickFolderBtn">Select Export Folder</button>
-            <button id="pickFilesBtn">Select CSV Files</button>
+            <button class="primary" id="pickZipBtn">Select Export .zip</button>
+            <button id="pickFolderBtn">Select Folder</button>
+            <button id="pickFilesBtn">Select CSVs</button>
+            <input type="file" id="zipInput" accept=".zip,application/zip,application/x-zip-compressed" class="hidden" />
             <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden" />
-            <input type="file" id="filesInput" accept=".csv" multiple class="hidden" />
+            <input type="file" id="filesInput" accept=".csv,.zip" multiple class="hidden" />
           </div>
           <p class="muted small" style="margin:12px 0 0;">
-            Need your export? Request it free at <code class="inline">reddit.com/settings/data-request</code> (choose <strong>Other</strong> + <strong>Full date range</strong>).
+            Don't have your export yet? Request it free at <code class="inline">reddit.com/settings/data-request</code> (choose <strong>Other</strong> + <strong>Full date range</strong>).
           </p>
         </div>
+
+        <div id="zipStatusBox" class="alert-box hidden" style="margin-top:12px;margin-bottom:0;"></div>
+
         <div id="loadedFilesWrap" class="hidden">
           <div class="row-between" style="margin-top:14px;">
             <span class="small muted" id="loadedSummaryText"></span>
             <div class="row-gap">
-              <button class="sm" id="copyStatsBtn">Copy Privacy-Safe Stats</button>
-              <button class="sm primary" id="goNukeBtn">Proceed to Nuke Generator →</button>
+              <button class="sm" id="toggleDeepAuditBtn">Show full breakdown &amp; charts</button>
+              <button class="sm primary" id="goNukeBtn">Next: Prepare Wipe →</button>
               <button class="sm ghost" id="clearDataBtn">Clear</button>
             </div>
           </div>
-          <div class="file-chips" id="fileChips"></div>
         </div>
       </div>
 
       <div id="auditResults" class="hidden">
         <div class="grid-4" id="kpiGrid"></div>
 
-        <div class="grid-2">
-          <div class="card" style="margin-bottom:0;">
-            <h3>Habits &amp; Reality Check</h3>
-            <ul class="stat-list" id="habitsList"></ul>
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Pre-Delete Alerts</h3>
+          <div id="alertsWrap"></div>
+        </div>
+
+        <!-- Deep breakdown (tucked away in Guided mode, open by default in Nerd mode) -->
+        <div id="deepAuditWrap">
+          <div class="grid-2">
+            <div class="card" style="margin-bottom:0;">
+              <div class="row-between" style="margin-bottom:8px;">
+                <h3 style="margin:0;">Habits &amp; Reality Check</h3>
+                <button class="sm" id="copyStatsBtn">Copy Privacy-Safe Stats</button>
+              </div>
+              <ul class="stat-list" id="habitsList"></ul>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <h3>Monthly Comment Timeline</h3>
+              <div class="timeline" id="monthlyChart"></div>
+            </div>
           </div>
-          <div class="card" style="margin-bottom:0;">
-            <h3>Pre-Delete Alerts</h3>
-            <div id="alertsWrap"></div>
+
+          <div class="grid-2">
+            <div class="card" style="margin-bottom:0;">
+              <h3>Time of Day <span class="muted small">(Your local timezone)</span></h3>
+              <div id="todChart"></div>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <h3>Days of Week</h3>
+              <div id="dowChart"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:4px;">Parsed Export Files</h3>
+            <div class="file-chips" id="fileChips"></div>
           </div>
         </div>
 
-        <div class="grid-2" style="margin-top:16px;">
-          <div class="card" style="margin-bottom:0;">
-            <h3>Time of Day <span class="muted small">(Your local timezone)</span></h3>
-            <div id="todChart"></div>
-            <h3 style="margin-top:16px;">Days of Week</h3>
-            <div id="dowChart"></div>
-          </div>
-          <div class="card" style="margin-bottom:0;">
-            <h3>Monthly Comment Timeline</h3>
-            <div class="timeline" id="monthlyChart"></div>
-          </div>
+        <div class="row-between" style="margin-top:8px;">
+          <span class="muted small">Ready to scrub your history past Reddit's 1,000-item cap?</span>
+          <button class="primary lg" id="goNukeBottomBtn">Next: Prepare Wipe Script →</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: NUKE GENERATOR ==================== -->
+    <!-- ==================== TAB 2: WIPE SCRIPT ==================== -->
     <section id="tab-nuke" class="panel">
+      <!-- Subtle creative mobile nudge (shown only on mobile/narrow devices) -->
+      <div id="mobileNotice" class="card hidden" style="border-color: var(--warn); background: var(--warn-soft);">
+        <div class="row-between" style="align-items:flex-start;">
+          <div style="flex:1; min-width:220px;">
+            <h3 style="margin:0 0 4px; color: var(--text);">On your phone? Switch to a PC for the actual wipe</h3>
+            <p class="small" style="margin:0; color: var(--text); opacity:0.9;">
+              Good news: you can inspect your stats and exit checklist right here. Bad news: phone browsers don't have a real DevTools console to run the wipe. Open this link on your laptop or PC (Edge, Chrome, or Firefox) when you're ready to pull the trigger.
+            </p>
+          </div>
+          <button class="sm primary" id="copyPcLinkBtn" style="flex-shrink:0;">Copy Link for PC</button>
+        </div>
+      </div>
+
+      <!-- Main Wipe Card -->
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;">
           <div>
-            <h2>Script Generator for <code class="inline">old.reddit.com</code></h2>
-            <p class="muted" style="margin:0;">Runs inside your logged-in browser session (Edge, Chrome, or Firefox) — no Reddit Developer API keys, no subscriptions.</p>
+            <h2>Generate Your Wipe Script</h2>
+            <p class="muted" style="margin:0;" id="wipeSubtitle">Recommended defaults are pre-selected. Just pick your pass, copy, and paste into <code class="inline">old.reddit.com</code>.</p>
           </div>
+          <span id="desktopBadge" class="pill hidden">Desktop browser ready</span>
         </div>
 
-        <div class="mode-switch">
-          <button id="srcCsvBtn" class="active">Data Export CSV Mode (Unlimited)</button>
-          <button id="srcQuickBtn">Quick Mode (&lt;1,000 items · No Export)</button>
-        </div>
+        <!-- ===== GUIDED MODE CONTROLS ===== -->
+        <div id="guidedControls">
+          <div id="guidedSourceBox" class="alert-box warn"></div>
 
-        <div id="csvSourceStatus" class="alert-box warn">
-          No <code class="inline">comments.csv</code> or <code class="inline">posts.csv</code> loaded yet. Load your export folder in the <strong>Audit</strong> tab or drop those CSV files here:
-          <button class="sm" id="nukePickFilesBtn" style="margin-left:8px;">Load comments.csv / posts.csv</button>
-        </div>
-
-        <div class="form-grid" style="margin-top:12px;">
-          <div class="field">
-            <label for="strategySel">Wipe Strategy</label>
-            <select id="strategySel">
-              <option value="overwrite_only" selected>Two-Pass · Pass 1: Overwrite Only (Recommended first)</option>
-              <option value="delete_only">Two-Pass · Pass 2: Delete Only (Run 6–24h after Pass 1)</option>
-              <option value="overwrite_and_delete">Single-Pass: Overwrite + Delete Immediately</option>
-            </select>
+          <div style="margin-top:14px;">
+            <div class="small muted" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">1. Pick your pass</div>
+            <div class="choice-grid">
+              <button type="button" class="choice-card selected" id="pass1Card">
+                <div class="choice-title">
+                  <span>Pass 1: Overwrite Everything</span>
+                  <span class="pill accent">Run First</span>
+                </div>
+                <div class="choice-desc">Replaces every comment &amp; text post with random gibberish at a safe human pace (2.2s delay).</div>
+              </button>
+              <button type="button" class="choice-card" id="pass2Card">
+                <div class="choice-title">
+                  <span>Pass 2: Delete Everything</span>
+                  <span class="pill">6–24h Later</span>
+                </div>
+                <div class="choice-desc">Deletes all comments, posts &amp; crossposts after Reddit's caches have absorbed your Pass 1 edits.</div>
+              </button>
+            </div>
           </div>
 
-          <div class="field">
-            <label for="delaySel">Base Delay Between Actions (+ random jitter)</label>
-            <select id="delaySel">
-              <option value="1800">1.8 seconds (Faster — slightly higher 429 risk)</option>
-              <option value="2200" selected>2.2 seconds (Recommended balance)</option>
-              <option value="3000">3.0 seconds (Gentle / conservative)</option>
-              <option value="4000">4.0 seconds (Ultra-safe)</option>
-            </select>
-          </div>
-
-          <div class="field" id="styleField">
-            <label for="styleSel">Overwrite Text Style</label>
-            <select id="styleSel">
-              <option value="gibberish" selected>Random Gibberish (Unique random words per item)</option>
-              <option value="generic">Generic Placeholder ([purged])</option>
-              <option value="custom">Custom Text (Type your own below)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Targets &amp; Safety</label>
-            <div class="checks">
-              <label class="check-label"><input type="checkbox" id="chkComments" checked /> Comments</label>
-              <label class="check-label"><input type="checkbox" id="chkPosts" checked /> Posts / Crossposts</label>
-              <label class="check-label"><input type="checkbox" id="chkDryRun" checked /> <strong>Dry Run (Safe preview)</strong></label>
+          <div style="margin-bottom:14px;">
+            <div class="small muted" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:6px;">2. Safety check</div>
+            <div class="mode-switch" style="margin-bottom:0;">
+              <button type="button" id="guidedDryBtn" class="active">Test First (Dry Run · Safe)</button>
+              <button type="button" id="guidedLiveBtn">Run Live (Modifies Account)</button>
             </div>
           </div>
         </div>
 
-        <div class="field hidden" id="customTextWrap" style="margin-top:12px;">
-          <label for="customText">Custom Overwrite Text</label>
-          <input type="text" id="customText" value="[purged]" maxlength="400" placeholder="Enter your custom replacement text..." />
-          <p class="muted small" style="margin:5px 0 0;">
-            Privacy tip: Avoid using an exact unique paragraph that you also publish under your real name elsewhere. Keep it concise to reduce spam-filter flags.
-          </p>
+        <!-- ===== NERD MODE CONTROLS ===== -->
+        <div id="nerdControls" class="hidden">
+          <div class="mode-switch">
+            <button id="srcCsvBtn" class="active">Data Export Mode (Unlimited)</button>
+            <button id="srcQuickBtn">Quick Mode (&lt;1,000 items · No Export)</button>
+          </div>
+
+          <div id="csvSourceStatus" class="alert-box warn"></div>
+
+          <div class="form-grid" style="margin-top:12px;">
+            <div class="field">
+              <label for="strategySel">Wipe Strategy</label>
+              <select id="strategySel">
+                <option value="overwrite_only" selected>Two-Pass · Pass 1: Overwrite Only (Recommended first)</option>
+                <option value="delete_only">Two-Pass · Pass 2: Delete Only (Run 6–24h after Pass 1)</option>
+                <option value="overwrite_and_delete">Single-Pass: Overwrite + Delete Immediately</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="delaySel">Base Delay Between Actions (+ random jitter)</label>
+              <select id="delaySel">
+                <option value="1800">1.8 seconds (Faster — slightly higher 429 risk)</option>
+                <option value="2200" selected>2.2 seconds (Recommended balance)</option>
+                <option value="3000">3.0 seconds (Gentle / conservative)</option>
+                <option value="4000">4.0 seconds (Ultra-safe)</option>
+              </select>
+            </div>
+
+            <div class="field" id="styleField">
+              <label for="styleSel">Overwrite Text Style</label>
+              <select id="styleSel">
+                <option value="gibberish" selected>Random Gibberish (Unique random words per item)</option>
+                <option value="generic">Generic Placeholder ([purged])</option>
+                <option value="custom">Custom Text (Type your own below)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Targets &amp; Safety</label>
+              <div class="checks">
+                <label class="check-label"><input type="checkbox" id="chkComments" checked /> Comments</label>
+                <label class="check-label"><input type="checkbox" id="chkPosts" checked /> Posts / Crossposts</label>
+                <label class="check-label"><input type="checkbox" id="chkDryRun" checked /> <strong>Dry Run (Safe preview)</strong></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field hidden" id="customTextWrap" style="margin-top:12px;">
+            <label for="customText">Custom Overwrite Text</label>
+            <input type="text" id="customText" value="[purged]" maxlength="400" placeholder="Enter your custom replacement text..." />
+            <p class="muted small" style="margin:5px 0 0;">
+              Privacy tip: Avoid using an exact unique sentence that you also publish under your real name elsewhere. Keep it concise to reduce spam-filter flags.
+            </p>
+          </div>
         </div>
 
-        <div id="runtimeBox" class="alert-box ok" style="margin-top:14px;"></div>
+        <!-- Shared runtime summary + Copy action bar -->
+        <div id="runtimeBox" class="alert-box ok" style="margin-top:12px;"></div>
 
-        <div class="row-between" style="margin:14px 0 8px;">
+        <div class="row-between" style="margin:14px 0 10px;">
           <div class="row-gap">
             <span id="safetyBadge" class="pill warn">DRY RUN · SAFE PREVIEW</span>
             <span class="muted small" id="scriptSizeBadge"></span>
           </div>
           <div class="row-gap">
-            <button class="primary" id="copyScriptBtn">Copy Script</button>
-            <button id="downloadScriptBtn">Download .js</button>
-            <button class="sm ghost" id="copyResetBtn" title="Copy one-liner to clear saved localStorage checkpoints on old.reddit.com">Copy Checkpoint Reset</button>
+            <button class="primary lg" id="copyScriptBtn">Copy Wipe Script</button>
+            <button class="sm" id="peekScriptBtn">Peek at script</button>
+            <button class="sm hidden" id="downloadScriptBtn">Download .js</button>
+            <button class="sm ghost hidden" id="copyResetBtn" title="Copy one-liner to clear saved localStorage checkpoints on old.reddit.com">Copy Checkpoint Reset</button>
           </div>
         </div>
 
-        <textarea id="scriptOut" class="code-out" readonly spellcheck="false"></textarea>
+        <div id="codeWrap" class="hidden">
+          <textarea id="scriptOut" class="code-out" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
 
-        <details style="margin-top:14px;">
-          <summary>How to run this script in Edge, Chrome, or Firefox (4 steps)</summary>
-          <ul>
-            <li><strong>Step 1:</strong> Log into your Reddit account at <code class="inline">https://old.reddit.com</code> (not <code class="inline">www.reddit.com</code>). Make sure no temporary ban banner is active.</li>
-            <li><strong>Step 2:</strong> Press <code class="inline">F12</code> and click the <strong>Console</strong> tab. If your browser blocks pasting, type <code class="inline">allow pasting</code> and press Enter.</li>
-            <li><strong>Step 3:</strong> Paste the script above and press Enter. Keep <strong>Dry Run</strong> on for your first test to confirm counts and session login, then uncheck Dry Run, copy again, and run live.</li>
-            <li><strong>Step 4:</strong> A floating progress HUD appears in the bottom-right corner with <strong>Pause / Resume</strong> and <strong>Stop</strong>. Progress auto-saves in <code class="inline">localStorage</code> (separately for Overwrite vs. Delete), so if you close the tab you can paste again anytime to resume where you left off.</li>
-          </ul>
-        </details>
+      <!-- ALWAYS VISIBLE: How to run in browser -->
+      <div class="card">
+        <h2>How to Run This in Edge, Chrome, or Firefox</h2>
+        <p class="muted small" style="margin:0;">Follow these 4 steps on your PC once you've clicked <strong>Copy Wipe Script</strong> above:</p>
+        <div class="steps-grid">
+          <div class="step-box">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <strong>Open <code class="inline">old.reddit.com</code></strong><br />
+              Log into your account at <code class="inline">https://old.reddit.com</code> (not <code class="inline">www.reddit.com</code>). Confirm no temporary ban banner is active.
+            </div>
+          </div>
+          <div class="step-box">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <strong>Open the Browser Console</strong><br />
+              Press <code class="inline">F12</code> and click the <strong>Console</strong> tab. If your browser blocks pasting, type <code class="inline">allow pasting</code> and press Enter.
+            </div>
+          </div>
+          <div class="step-box">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <strong>Paste &amp; Press Enter</strong><br />
+              Paste the script and hit Enter. Run <strong>Dry Run</strong> once first to verify your login &amp; count, then switch to <strong>Run Live</strong>, copy again, and run.
+            </div>
+          </div>
+          <div class="step-box">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <strong>Pause or Resume Anytime</strong><br />
+              A floating HUD appears in the bottom-right corner with <strong>Pause</strong> &amp; <strong>Stop</strong>. Progress saves locally after every item so you can safely close the tab and resume later.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALWAYS VISIBLE: Baby Explain / Trust Card -->
+      <div class="card">
+        <h2>Wait — How Does This Actually Work? (And Is It Safe?)</h2>
+        <p class="muted small" style="margin:0 0 12px;">Plain-English explanation for anyone curious (or understandably cautious) before pasting code into a browser:</p>
+        <div class="grid-3">
+          <div class="explain-item">
+            <h4>1. Think of a polite robot finger</h4>
+            <p>Imagine opening your profile and clicking <strong>Edit → type random words → Save → Delete</strong> 2,000 times by hand. That is literally all this script does—it presses Reddit's own buttons for you at a slow human pace while you watch.</p>
+          </div>
+          <div class="explain-item">
+            <h4>2. Zero servers, zero passwords</h4>
+            <p>Your <code class="inline">.zip</code> is unpacked inside your browser's temporary memory and vanishes the moment you close this tab. Nothing is uploaded anywhere, and this page never asks for your Reddit password.</p>
+          </div>
+          <div class="explain-item">
+            <h4>3. Why browsers flash a paste warning</h4>
+            <p>Browsers warn everyone before pasting console code (<code class="inline">allow pasting</code>) to block unreadable scam scripts. Every line generated here is plain JavaScript you can read yourself—or paste into any AI to audit—and the full source is linked below.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-between" style="margin-top:8px;">
+        <span class="muted small">Finished Pass 1 &amp; Pass 2 on old.reddit.com?</span>
+        <button class="primary lg" id="goChecklistBottomBtn">Next: Final Exit Checklist →</button>
       </div>
     </section>
 
@@ -459,7 +655,12 @@
     </section>
 
     <footer>
-      de-reddit · 100% local, open-source (MIT) · Zero servers, zero API keys, zero tracking.
+      <div>de-reddit · 100% local · Zero servers, zero API keys, MIT License</div>
+      <div>
+        Built by <a href="https://drrkm.pages.dev" target="_blank" rel="noopener noreferrer">rishabhkrm</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/rishabhkrmahato/de-reddit" target="_blank" rel="noopener noreferrer">Inspect Source on GitHub</a>
+      </div>
     </footer>
   </div>
 
@@ -478,8 +679,7 @@
         themeBtn.textContent = effective === 'dark' ? '☀ Light' : '☾ Dark';
       }
 
-      let savedTheme = localStorage.getItem(THEME_KEY) || 'system';
-      applyTheme(savedTheme);
+      applyTheme(localStorage.getItem(THEME_KEY) || 'system');
       mqDark.addEventListener('change', () => {
         if ((localStorage.getItem(THEME_KEY) || 'system') === 'system') applyTheme('system');
       });
@@ -490,7 +690,6 @@
         applyTheme(next);
       });
 
-      // Service Worker & PWA install prompt (cleanly skipped on file://)
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -512,6 +711,86 @@
         installBtn.classList.add('hidden');
       });
 
+      // ==================== DEVICE DETECTION (MOBILE VS PC) ====================
+      const mobileNotice = document.getElementById('mobileNotice');
+      const desktopBadge = document.getElementById('desktopBadge');
+      function updateDeviceUI() {
+        const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth <= 720;
+        mobileNotice.classList.toggle('hidden', !isMobile);
+        desktopBadge.classList.toggle('hidden', isMobile);
+      }
+      updateDeviceUI();
+      window.addEventListener('resize', updateDeviceUI);
+      document.getElementById('copyPcLinkBtn').addEventListener('click', () =>
+        copyText('https://drrkm.pages.dev/io/de-reddit', document.getElementById('copyPcLinkBtn'), 'Link Copied!')
+      );
+
+      // ==================== GUIDED VS NERD UI MODE ====================
+      const UI_MODE_KEY = 'dereddit_ui_mode';
+      let uiMode = localStorage.getItem(UI_MODE_KEY) === 'nerd' ? 'nerd' : 'guided';
+      let guidedShowDeepAudit = false;
+      let guidedPeekScript = false;
+
+      const uiGuidedBtn = document.getElementById('uiGuidedBtn');
+      const uiNerdBtn = document.getElementById('uiNerdBtn');
+      const deepAuditWrap = document.getElementById('deepAuditWrap');
+      const toggleDeepAuditBtn = document.getElementById('toggleDeepAuditBtn');
+      const guidedControls = document.getElementById('guidedControls');
+      const nerdControls = document.getElementById('nerdControls');
+      const peekScriptBtn = document.getElementById('peekScriptBtn');
+      const downloadScriptBtn = document.getElementById('downloadScriptBtn');
+      const copyResetBtn = document.getElementById('copyResetBtn');
+      const codeWrap = document.getElementById('codeWrap');
+      const wipeSubtitle = document.getElementById('wipeSubtitle');
+
+      function applyUiMode(mode) {
+        uiMode = mode;
+        try { localStorage.setItem(UI_MODE_KEY, mode); } catch {}
+        const isNerd = mode === 'nerd';
+        uiGuidedBtn.classList.toggle('active', !isNerd);
+        uiNerdBtn.classList.toggle('active', isNerd);
+
+        // Audit deep section
+        toggleDeepAuditBtn.classList.toggle('hidden', isNerd);
+        deepAuditWrap.classList.toggle('hidden', !isNerd && !guidedShowDeepAudit);
+        toggleDeepAuditBtn.textContent = guidedShowDeepAudit ? 'Hide full breakdown & charts' : 'Show full breakdown & charts';
+
+        // Wipe tab controls
+        guidedControls.classList.toggle('hidden', isNerd);
+        nerdControls.classList.toggle('hidden', !isNerd);
+        peekScriptBtn.classList.toggle('hidden', isNerd);
+        downloadScriptBtn.classList.toggle('hidden', !isNerd);
+        copyResetBtn.classList.toggle('hidden', !isNerd);
+        codeWrap.classList.toggle('hidden', !isNerd && !guidedPeekScript);
+        peekScriptBtn.textContent = guidedPeekScript ? 'Hide script' : 'Peek at script';
+
+        wipeSubtitle.textContent = isNerd
+          ? 'Full control mode — customize source, delay, overwrite text, targets, and inspect raw JavaScript.'
+          : 'Safest defaults are pre-selected (2.2s delay, random gibberish). Just pick your pass, copy, and paste into old.reddit.com.';
+
+        // In Guided mode, enforce safest recommended defaults without altering Pass 1/2 or Dry Run
+        if (!isNerd) {
+          state.sourceMode = 'csv';
+          if (strategySel.value === 'overwrite_and_delete') strategySel.value = 'overwrite_only';
+          delaySel.value = '2200';
+          styleSel.value = 'gibberish';
+          chkComments.checked = true;
+          chkPosts.checked = true;
+        }
+        updateGenerator();
+      }
+
+      uiGuidedBtn.addEventListener('click', () => applyUiMode('guided'));
+      uiNerdBtn.addEventListener('click', () => applyUiMode('nerd'));
+      toggleDeepAuditBtn.addEventListener('click', () => {
+        guidedShowDeepAudit = !guidedShowDeepAudit;
+        applyUiMode(uiMode);
+      });
+      peekScriptBtn.addEventListener('click', () => {
+        guidedPeekScript = !guidedPeekScript;
+        applyUiMode(uiMode);
+      });
+
       // ==================== TABS ====================
       const tabBtns = document.querySelectorAll('.tab-btn');
       const panels = {
@@ -522,15 +801,107 @@
       function switchTab(name) {
         tabBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
         Object.entries(panels).forEach(([k, el]) => el.classList.toggle('active', k === name));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         if (name === 'nuke') updateGenerator();
       }
       tabBtns.forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
       document.getElementById('goNukeBtn').addEventListener('click', () => switchTab('nuke'));
+      document.getElementById('goNukeBottomBtn').addEventListener('click', () => switchTab('nuke'));
+      document.getElementById('goChecklistBottomBtn').addEventListener('click', () => switchTab('checklist'));
+
+      // ==================== ZERO-DEPENDENCY BROWSER ZIP READER ====================
+      const RELEVANT_FILES = new Set([
+        'comments.csv', 'posts.csv', 'post_votes.csv', 'comment_votes.csv',
+        'saved_posts.csv', 'saved_comments.csv', 'subscribed_subreddits.csv',
+        'chat_history.csv', 'messages_archive.csv', 'hidden_posts.csv',
+        'ip_logs.csv', 'linked_phone_number.csv', 'linked_identities.csv',
+        'inferred_age.csv', 'inferred_age_ads.csv', 'poll_votes.csv', 'gilded_content.csv'
+      ]);
+
+      async function extractRelevantCsvsFromZip(file) {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const view = new DataView(buf);
+        const len = bytes.length;
+        if (len < 22) throw new Error('Not a valid ZIP archive.');
+
+        // Locate End of Central Directory (signature 0x06054b50) scanning backwards
+        const minPos = Math.max(0, len - 65557);
+        let eocd = -1;
+        for (let i = len - 22; i >= minPos; i--) {
+          if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) {
+            eocd = i;
+            break;
+          }
+        }
+        if (eocd === -1) throw new Error('ZIP directory not found.');
+
+        const totalEntries = view.getUint16(eocd + 10, true);
+        const cdSize = view.getUint32(eocd + 12, true);
+        const cdOffset = view.getUint32(eocd + 16, true);
+        if (totalEntries === 0xFFFF || cdSize === 0xFFFFFFFF || cdOffset === 0xFFFFFFFF) {
+          throw new Error('ZIP64 archives are not supported directly in-browser.');
+        }
+
+        const decoder = new TextDecoder('utf-8');
+        const extracted = [];
+        let ptr = cdOffset;
+
+        for (let idx = 0; idx < totalEntries && ptr + 46 <= len; idx++) {
+          if (view.getUint32(ptr, true) !== 0x02014b50) break;
+          const flags = view.getUint16(ptr + 8, true);
+          const method = view.getUint16(ptr + 10, true);
+          const compSize = view.getUint32(ptr + 20, true);
+          const nameLen = view.getUint16(ptr + 28, true);
+          const extraLen = view.getUint16(ptr + 30, true);
+          const commentLen = view.getUint16(ptr + 32, true);
+          const localOffset = view.getUint32(ptr + 42, true);
+
+          const fullName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+          ptr += 46 + nameLen + extraLen + commentLen;
+
+          if (fullName.endsWith('/')) continue;
+          const base = fullName.split('/').pop().toLowerCase();
+          if (!RELEVANT_FILES.has(base)) continue;
+
+          if (flags & 0x1) throw new Error('Encrypted ZIP archives are not supported.');
+          if (localOffset + 30 > len || view.getUint32(localOffset, true) !== 0x04034b50) {
+            throw new Error('Invalid local ZIP header for ' + base);
+          }
+
+          const localNameLen = view.getUint16(localOffset + 26, true);
+          const localExtraLen = view.getUint16(localOffset + 28, true);
+          const dataStart = localOffset + 30 + localNameLen + localExtraLen;
+          const dataEnd = dataStart + compSize;
+          if (dataEnd > len) throw new Error('Truncated ZIP entry: ' + base);
+
+          const rawSlice = bytes.subarray(dataStart, dataEnd);
+          let text;
+          if (method === 0) {
+            text = decoder.decode(rawSlice);
+          } else if (method === 8) {
+            if (typeof DecompressionStream === 'undefined') {
+              throw new Error('Your browser does not support native ZIP decompression.');
+            }
+            const ds = new DecompressionStream('deflate-raw');
+            const stream = new Blob([rawSlice]).stream().pipeThrough(ds);
+            text = await new Response(stream).text();
+          } else {
+            throw new Error('Unsupported ZIP compression method (' + method + ').');
+          }
+          extracted.push({ name: base, text });
+        }
+
+        if (!extracted.length) {
+          throw new Error('No Reddit export CSV files (like comments.csv or posts.csv) were found inside this ZIP.');
+        }
+        return extracted;
+      }
 
       // ==================== RFC-4180 CSV PARSER ====================
       function parseCSV(text) {
         if (!text) return [];
-        if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1); // strip UTF-8 BOM
+        if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
         const rows = [];
         let row = [];
         let field = '';
@@ -601,37 +972,50 @@
       function countWords(str) {
         if (!str) return 0;
         const trimmed = str.trim();
-        if (!trimmed) return 0;
-        return trimmed.split(/\s+/).length;
+        return trimmed ? trimmed.split(/\s+/).length : 0;
       }
 
-      function cleanId(raw, prefix) {
+      function cleanId(raw) {
         if (!raw) return null;
         let id = raw.trim().toLowerCase();
         if (id.startsWith('t1_') || id.startsWith('t3_')) id = id.slice(3);
-        if (!/^[a-z0-9]+$/.test(id)) return null;
-        return id;
+        return /^[a-z0-9]+$/.test(id) ? id : null;
       }
 
       // ==================== APP STATE ====================
       const state = {
-        filesLoaded: new Map(), // filename -> row count
+        filesLoaded: new Map(),
         commentIds: [],
         textPostIds: [],
         mediaPostIds: [],
         stats: null,
-        sourceMode: 'csv' // 'csv' | 'quick'
+        sourceMode: 'csv'
       };
+      const rawTables = {};
 
       // ==================== FILE LOADING ====================
       const dropzone = document.getElementById('dropzone');
+      const zipInput = document.getElementById('zipInput');
       const folderInput = document.getElementById('folderInput');
       const filesInput = document.getElementById('filesInput');
+      const zipStatusBox = document.getElementById('zipStatusBox');
 
+      function setZipStatus(cls, msg) {
+        if (!msg) {
+          zipStatusBox.classList.add('hidden');
+          zipStatusBox.textContent = '';
+          return;
+        }
+        zipStatusBox.className = 'alert-box ' + cls;
+        zipStatusBox.textContent = msg;
+        zipStatusBox.classList.remove('hidden');
+      }
+
+      document.getElementById('pickZipBtn').addEventListener('click', () => zipInput.click());
       document.getElementById('pickFolderBtn').addEventListener('click', () => folderInput.click());
       document.getElementById('pickFilesBtn').addEventListener('click', () => filesInput.click());
-      document.getElementById('nukePickFilesBtn').addEventListener('click', () => filesInput.click());
 
+      zipInput.addEventListener('change', (e) => handleFiles(Array.from(e.target.files || [])));
       folderInput.addEventListener('change', (e) => handleFiles(Array.from(e.target.files || [])));
       filesInput.addEventListener('change', (e) => handleFiles(Array.from(e.target.files || [])));
 
@@ -668,39 +1052,67 @@
         handleFiles(collected);
       });
 
-      const RELEVANT_FILES = new Set([
-        'comments.csv', 'posts.csv', 'post_votes.csv', 'comment_votes.csv',
-        'saved_posts.csv', 'saved_comments.csv', 'subscribed_subreddits.csv',
-        'chat_history.csv', 'messages_archive.csv', 'hidden_posts.csv',
-        'ip_logs.csv', 'linked_phone_number.csv', 'linked_identities.csv',
-        'inferred_age.csv', 'inferred_age_ads.csv', 'poll_votes.csv', 'gilded_content.csv'
-      ]);
-
-      const rawTables = {};
-
       async function handleFiles(files) {
-        const csvs = files.filter((f) => f.name.toLowerCase().endsWith('.csv'));
-        if (!csvs.length) return;
+        if (!files.length) return;
+        setZipStatus(null, '');
 
-        for (const f of csvs) {
-          const name = f.name.toLowerCase();
-          if (!RELEVANT_FILES.has(name)) continue;
-          const text = await f.text();
-          const rows = parseCSV(text);
-          rawTables[name] = rows;
-          state.filesLoaded.set(name, rows.length);
+        const zips = files.filter((f) => f.name.toLowerCase().endsWith('.zip'));
+        const csvs = files.filter((f) => f.name.toLowerCase().endsWith('.csv'));
+        const unsupported = files.filter((f) => !f.name.toLowerCase().endsWith('.zip') && !f.name.toLowerCase().endsWith('.csv'));
+
+        let loadedAny = false;
+
+        if (zips.length) {
+          setZipStatus('info', `Unpacking ${zips[0].name} locally in memory...`);
+          try {
+            const extracted = await extractRelevantCsvsFromZip(zips[0]);
+            for (const item of extracted) {
+              const rows = parseCSV(item.text);
+              rawTables[item.name] = rows;
+              state.filesLoaded.set(item.name, rows.length);
+              loadedAny = true;
+            }
+            setZipStatus('ok', `Unpacked ${extracted.length} Reddit export file(s) straight from ${zips[0].name} — 100% locally.`);
+          } catch (err) {
+            setZipStatus(
+              'warn',
+              `Couldn't unpack "${zips[0].name}" automatically (${err.message}). No worries — unzip it normally on your PC and drop the extracted folder or CSV files instead.`
+            );
+          }
         }
 
-        extractIds();
-        computeAudit();
-        renderAudit();
-        updateGenerator();
+        if (csvs.length) {
+          for (const f of csvs) {
+            const name = f.name.toLowerCase();
+            if (!RELEVANT_FILES.has(name)) continue;
+            const text = await f.text();
+            const rows = parseCSV(text);
+            rawTables[name] = rows;
+            state.filesLoaded.set(name, rows.length);
+            loadedAny = true;
+          }
+        }
+
+        if (!loadedAny && !zips.length && unsupported.length) {
+          setZipStatus(
+            'warn',
+            `Unsupported file type (${unsupported[0].name}). Drop the original Reddit .zip archive, or unzip it and drop the folder / CSV files.`
+          );
+          return;
+        }
+
+        if (loadedAny) {
+          extractIds();
+          computeAudit();
+          renderAudit();
+          updateGenerator();
+        }
       }
 
       function extractIds() {
         const cSet = new Set();
         for (const r of (rawTables['comments.csv'] || [])) {
-          const id = cleanId(r.id, 't1_');
+          const id = cleanId(r.id);
           if (id) cSet.add(id);
         }
         state.commentIds = Array.from(cSet);
@@ -708,10 +1120,9 @@
         const tpSet = new Set();
         const mpSet = new Set();
         for (const r of (rawTables['posts.csv'] || [])) {
-          const id = cleanId(r.id, 't3_');
+          const id = cleanId(r.id);
           if (!id) continue;
-          const hasBody = Boolean(r.body && r.body.trim().length > 0);
-          if (hasBody) tpSet.add(id);
+          if (r.body && r.body.trim().length > 0) tpSet.add(id);
           else mpSet.add(id);
         }
         state.textPostIds = Array.from(tpSet);
@@ -850,7 +1261,7 @@
         wrap.classList.remove('hidden');
         results.classList.remove('hidden');
         document.getElementById('loadedSummaryText').textContent =
-          `Loaded ${state.filesLoaded.size} Reddit export CSV file(s) locally.`;
+          `Loaded ${state.filesLoaded.size} Reddit export file(s) locally.`;
 
         for (const [fn, cnt] of Array.from(state.filesLoaded.entries()).sort((a, b) => b[1] - a[1])) {
           const el = document.createElement('span');
@@ -863,7 +1274,6 @@
         const gatsbyRatio = (s.totalWords / 47000).toFixed(2);
         const votesPerDay = s.spanDays ? Math.round(s.totalVotes / s.spanDays) : 0;
 
-        // KPI cards
         const kpis = [
           {
             label: 'Total Contributions',
@@ -890,8 +1300,7 @@
         const kpiGrid = document.getElementById('kpiGrid');
         kpiGrid.textContent = '';
         for (const k of kpis) {
-          const box = document.createElement('div');
-          box.className = 'kpi';
+          const box = document.createElement('div'); box.className = 'kpi';
           const l = document.createElement('div'); l.className = 'kpi-label'; l.textContent = k.label;
           const v = document.createElement('div'); v.className = 'kpi-val'; v.textContent = k.val;
           const sub = document.createElement('div'); sub.className = 'kpi-sub'; sub.textContent = k.sub;
@@ -899,7 +1308,6 @@
           kpiGrid.appendChild(box);
         }
 
-        // Habits list
         const habits = [
           ['Subscribed subreddits', s.subscribedSubs.toLocaleString()],
           ['Subreddits commented in', `${s.uniqueSubs.toLocaleString()} (${s.oneTimeSubs.toLocaleString()} drive-by 1-comment)`],
@@ -920,7 +1328,6 @@
           hList.appendChild(li);
         }
 
-        // Pre-Delete Alerts
         const alerts = document.getElementById('alertsWrap');
         alerts.textContent = '';
         const addAlert = (cls, msg) => {
@@ -931,24 +1338,23 @@
         };
 
         if (s.totalContribs > 1000) {
-          addAlert('warn', `1,000-item cap bypassed: You have ${s.totalContribs.toLocaleString()} items. Standard profile scrubbers stop at ~1,000, so using CSV mode in Tab 2 guarantees nothing gets left behind.`);
+          addAlert('warn', `1,000-item cap bypassed: Found ${s.totalContribs.toLocaleString()} total items. Standard profile scrubbers silently stop around 1,000 — using your export here ensures nothing gets left behind.`);
         } else if (s.totalContribs > 0) {
-          addAlert('ok', `${s.totalContribs.toLocaleString()} comments & posts extracted from your export — ready for Tab 2.`);
+          addAlert('ok', `${s.totalContribs.toLocaleString()} comments & posts extracted from your export — ready for Step 2.`);
         }
         if (s.chatRows > 0 || s.pmRows > 0) {
           addAlert('warn', `DMs survive deletion: Found ${s.chatRows.toLocaleString()} chat rows and ${s.pmRows.toLocaleString()} legacy inbox rows. Check chat_history.csv locally before deleting your account.`);
         }
         if (s.linkedPhone > 0 || s.linkedIds > 0) {
-          addAlert('danger', `Linked logins detected: linked_phone_number (${s.linkedPhone}) / linked_identities (${s.linkedIds}). Disconnect Google/Apple sign-in and phone numbers in Reddit Settings before hitting Delete.`);
+          addAlert('danger', `Linked logins detected: linked_phone_number (${s.linkedPhone}) / linked_identities (${s.linkedIds}). Disconnect Google/Apple sign-in and phone numbers in Reddit Settings before deleting.`);
         }
         if (s.tod.vampire > 0) {
-          addAlert('warn', `Late-night drain: ${s.tod.vampire.toLocaleString()} of your comments were posted between 00:00 and 05:59 local time.`);
+          addAlert('warn', `Late-night drain: ${s.tod.vampire.toLocaleString()} comments were posted between 00:00 and 05:59 local time.`);
         }
         if (!alerts.children.length) {
-          addAlert('ok', 'No extra account-link traps detected in the loaded CSVs.');
+          addAlert('ok', 'No extra account-link traps detected in the loaded export.');
         }
 
-        // Helper for bar rows
         function renderBars(container, pairs) {
           container.textContent = '';
           const maxVal = Math.max(1, ...pairs.map((p) => p[1]));
@@ -971,7 +1377,6 @@
           ['12–17 Afternoon', s.tod.afternoon],
           ['18–23 Evening', s.tod.evening]
         ]);
-
         const dowPairs = s.dowNames.map((n, idx) => [n, s.dow[idx]]).sort((a, b) => b[1] - a[1]);
         renderBars(document.getElementById('dowChart'), dowPairs);
         renderBars(document.getElementById('monthlyChart'), s.months.length ? s.months : [['No dates', 0]]);
@@ -984,8 +1389,10 @@
         state.textPostIds = [];
         state.mediaPostIds = [];
         state.stats = null;
+        zipInput.value = '';
         folderInput.value = '';
         filesInput.value = '';
+        setZipStatus(null, '');
         renderAudit();
         updateGenerator();
       });
@@ -1006,7 +1413,7 @@
         await copyText(summary, document.getElementById('copyStatsBtn'), 'Copied Stats!');
       });
 
-      // ==================== TAB 2: NUKE GENERATOR ====================
+      // ==================== TAB 2: WIPE SCRIPT GENERATOR ====================
       const srcCsvBtn = document.getElementById('srcCsvBtn');
       const srcQuickBtn = document.getElementById('srcQuickBtn');
       const strategySel = document.getElementById('strategySel');
@@ -1019,6 +1426,17 @@
       const chkPosts = document.getElementById('chkPosts');
       const chkDryRun = document.getElementById('chkDryRun');
       const scriptOut = document.getElementById('scriptOut');
+
+      // Guided widgets wired directly to underlying inputs
+      const pass1Card = document.getElementById('pass1Card');
+      const pass2Card = document.getElementById('pass2Card');
+      const guidedDryBtn = document.getElementById('guidedDryBtn');
+      const guidedLiveBtn = document.getElementById('guidedLiveBtn');
+
+      pass1Card.addEventListener('click', () => { strategySel.value = 'overwrite_only'; updateGenerator(); });
+      pass2Card.addEventListener('click', () => { strategySel.value = 'delete_only'; updateGenerator(); });
+      guidedDryBtn.addEventListener('click', () => { chkDryRun.checked = true; updateGenerator(); });
+      guidedLiveBtn.addEventListener('click', () => { chkDryRun.checked = false; updateGenerator(); });
 
       srcCsvBtn.addEventListener('click', () => { state.sourceMode = 'csv'; updateGenerator(); });
       srcQuickBtn.addEventListener('click', () => { state.sourceMode = 'quick'; updateGenerator(); });
@@ -1042,7 +1460,7 @@
         const mpStr = incPosts ? state.mediaPostIds.join(',') : '';
 
         const headerNote = isCsv
-          ? `// de-reddit | CSV Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (state.textPostIds.length + state.mediaPostIds.length) : 0} posts)`
+          ? `// de-reddit | Data Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (state.textPostIds.length + state.mediaPostIds.length) : 0} posts)`
           : `// de-reddit | Quick Profile Mode (<1,000 items, no export required)`;
 
         const queueBuilder = isCsv
@@ -1253,43 +1671,66 @@ ${queueBuilder}
 
   hudStatus.textContent = stopped
     ? 'Stopped — progress saved. Paste again anytime to resume.'
-    : (DRY_RUN ? 'Dry run done! Uncheck Dry Run in de-reddit to execute.' : 'Done! Refresh your profile to verify.');
+    : (DRY_RUN ? 'Dry run done! Switch to Run Live in de-reddit to execute.' : 'Done! Refresh your profile to verify.');
   console.log('[de-reddit] Finished:', { mode: MODE, dryRun: DRY_RUN, total: queue.length, okCount, skipCount, resumedCount });
 })();`;
+      }
+
+      function renderSourcePrompt(boxEl, includeQuickHint) {
+        const totalLoaded = state.commentIds.length + state.textPostIds.length + state.mediaPostIds.length;
+        boxEl.textContent = '';
+        if (totalLoaded > 0) {
+          boxEl.className = 'alert-box ok';
+          boxEl.textContent = `Export ready: ${state.commentIds.length.toLocaleString()} comments, ${state.textPostIds.length.toLocaleString()} editable text posts, and ${state.mediaPostIds.length.toLocaleString()} link/media/crossposts loaded locally.`;
+        } else {
+          boxEl.className = 'alert-box warn';
+          const msg = document.createElement('span');
+          msg.textContent = 'No Reddit export loaded yet. Drop or select your export .zip (or CSVs) first: ';
+          const bZip = document.createElement('button');
+          bZip.className = 'sm primary'; bZip.style.marginLeft = '6px'; bZip.textContent = 'Select Export .zip';
+          bZip.onclick = () => zipInput.click();
+          const bCsv = document.createElement('button');
+          bCsv.className = 'sm'; bCsv.style.marginLeft = '6px'; bCsv.textContent = 'Select CSVs';
+          bCsv.onclick = () => filesInput.click();
+          boxEl.append(msg, bZip, bCsv);
+
+          if (includeQuickHint) {
+            const sub = document.createElement('div');
+            sub.style.marginTop = '7px'; sub.style.fontSize = '0.78rem';
+            const link = document.createElement('button');
+            link.className = 'sm ghost'; link.style.padding = '2px 6px';
+            link.textContent = 'Under 1,000 items & no export? Switch to Nerd → Quick Mode';
+            link.onclick = () => { state.sourceMode = 'quick'; applyUiMode('nerd'); };
+            sub.appendChild(link);
+            boxEl.appendChild(sub);
+          }
+        }
       }
 
       function updateGenerator() {
         srcCsvBtn.classList.toggle('active', state.sourceMode === 'csv');
         srcQuickBtn.classList.toggle('active', state.sourceMode === 'quick');
 
+        // Sync Guided pass & dry-run visuals
+        pass1Card.classList.toggle('selected', strategySel.value !== 'delete_only');
+        pass2Card.classList.toggle('selected', strategySel.value === 'delete_only');
+        guidedDryBtn.classList.toggle('active', chkDryRun.checked);
+        guidedLiveBtn.classList.toggle('active', !chkDryRun.checked);
+
         const mode = strategySel.value;
         const needsOverwrite = mode !== 'delete_only';
         styleField.classList.toggle('hidden', !needsOverwrite);
         customTextWrap.classList.toggle('hidden', !(needsOverwrite && styleSel.value === 'custom'));
 
+        renderSourcePrompt(document.getElementById('guidedSourceBox'), true);
         const csvBox = document.getElementById('csvSourceStatus');
-        const totalLoaded = state.commentIds.length + state.textPostIds.length + state.mediaPostIds.length;
-
         if (state.sourceMode === 'csv') {
           csvBox.classList.remove('hidden');
-          if (totalLoaded > 0) {
-            csvBox.className = 'alert-box ok';
-            csvBox.textContent = `CSV IDs loaded: ${state.commentIds.length.toLocaleString()} comments, ${state.textPostIds.length.toLocaleString()} editable text posts, and ${state.mediaPostIds.length.toLocaleString()} link/media/crossposts.`;
-          } else {
-            csvBox.className = 'alert-box warn';
-            csvBox.textContent = '';
-            const span = document.createElement('span');
-            span.textContent = 'No comments.csv or posts.csv loaded yet. Load your export in Tab 1 or pick CSVs here: ';
-            const btn = document.createElement('button');
-            btn.className = 'sm'; btn.style.marginLeft = '6px'; btn.textContent = 'Load CSV Files';
-            btn.onclick = () => filesInput.click();
-            csvBox.append(span, btn);
-          }
+          renderSourcePrompt(csvBox, false);
         } else {
           csvBox.classList.add('hidden');
         }
 
-        // Runtime estimate
         const delaySec = (parseInt(delaySel.value, 10) || 2200) / 1000;
         const runtimeBox = document.getElementById('runtimeBox');
         if (state.sourceMode === 'csv') {
@@ -1303,8 +1744,8 @@ ${queueBuilder}
           const mins = Math.max(1, Math.round((ops * delaySec) / 60));
           runtimeBox.className = ops > 0 ? 'alert-box ok' : 'alert-box warn';
           runtimeBox.textContent = ops > 0
-            ? `Estimated live run: ${ops.toLocaleString()} API actions (~${mins} min at ${delaySec}s/action). Keep your browser awake — progress auto-saves every item so you can Pause/Resume anytime.`
-            : 'Load comments.csv / posts.csv (or switch to Quick Mode) to generate an active queue.';
+            ? `Estimated live run: ${ops.toLocaleString()} actions (~${mins} min at ${delaySec}s/action). Keep your browser awake — progress auto-saves every item so you can Pause/Resume anytime.`
+            : 'Load your export .zip (or comments.csv / posts.csv) to populate your wipe queue.';
         } else {
           runtimeBox.className = 'alert-box ok';
           runtimeBox.textContent = 'Quick Mode fetches your live profile listings on old.reddit.com (up to ~1,000 comments + ~1,000 posts). Ideal if you do not have a Data Export ZIP.';
@@ -1336,7 +1777,7 @@ ${queueBuilder}
       }
 
       document.getElementById('copyScriptBtn').addEventListener('click', () =>
-        copyText(scriptOut.value, document.getElementById('copyScriptBtn'), 'Copied!')
+        copyText(scriptOut.value, document.getElementById('copyScriptBtn'), 'Copied Script!')
       );
       document.getElementById('downloadScriptBtn').addEventListener('click', () => {
         const blob = new Blob([scriptOut.value], { type: 'application/javascript' });
@@ -1357,9 +1798,9 @@ ${queueBuilder}
         {
           group: '1. Prepare & Scrub History',
           items: [
-            { id: 'c1', title: 'Download & unzip your Reddit Data Export', sub: 'Request at reddit.com/settings/data-request (Other + Full date range) so you bypass the 1,000-item cap.' },
+            { id: 'c1', title: 'Download your Reddit Data Export .zip', sub: 'Request at reddit.com/settings/data-request (Other + Full date range) so you bypass the 1,000-item cap.' },
             { id: 'c2', title: 'Confirm no temporary ban is active', sub: 'Log in on desktop and confirm the suspension banner is gone — edits & deletes are blocked during bans.' },
-            { id: 'c3', title: 'Run Pass 1 (Overwrite Only) on old.reddit.com', sub: 'Use Tab 2 with Dry Run first, then run live overwrite across all editable comments and text posts.' },
+            { id: 'c3', title: 'Run Pass 1 (Overwrite Only) on old.reddit.com', sub: 'Use Step 2 with Dry Run first, then run live overwrite across all editable comments and text posts.' },
             { id: 'c4', title: 'Wait 6–24 hours, then run Pass 2 (Delete Only)', sub: 'Giving Reddit caches time to settle helps overwritten text stick before final deletion.' },
             { id: 'c5', title: 'Check chat_history.csv for private DMs', sub: 'DMs and Reddit Chats survive account deletion under [deleted]. Manually delete or redact any sensitive messages first.' }
           ]
@@ -1409,10 +1850,8 @@ ${queueBuilder}
         let total = 0, done = 0;
 
         for (const sec of CHECKLIST_DATA) {
-          const g = document.createElement('div');
-          g.className = 'cl-group';
-          const h = document.createElement('h3');
-          h.textContent = sec.group;
+          const g = document.createElement('div'); g.className = 'cl-group';
+          const h = document.createElement('h3'); h.textContent = sec.group;
           g.appendChild(h);
 
           for (const it of sec.items) {
@@ -1423,8 +1862,7 @@ ${queueBuilder}
             const row = document.createElement('label');
             row.className = 'cl-item' + (isDone ? ' done' : '');
             const cb = document.createElement('input');
-            cb.type = 'checkbox';
-            cb.checked = isDone;
+            cb.type = 'checkbox'; cb.checked = isDone;
             cb.addEventListener('change', () => {
               checkedMap[it.id] = cb.checked;
               saveChecklist();
@@ -1456,7 +1894,7 @@ ${queueBuilder}
 
       // Initial render
       renderChecklist();
-      updateGenerator();
+      applyUiMode(uiMode);
     })();
   </script>
 </body>
