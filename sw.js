@@ -1,4 +1,4 @@
-const CACHE_NAME = 'de-reddit-v2.1';
+const CACHE_NAME = 'de-reddit-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -31,8 +31,27 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Network-first for page navigations so GitHub Pages updates apply immediately when online
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy)));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match('./index.html', { ignoreSearch: true }).then((cached) => cached || Response.error())
+        )
+    );
+    return;
+  }
+
+  // Stale-while-revalidate for static assets
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       const networkFetch = fetch(event.request)
         .then((res) => {
           if (res && res.status === 200 && res.type === 'basic') {
@@ -41,8 +60,13 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => cached);
-      return cached || networkFetch;
+        .catch(() => null);
+
+      if (cached) {
+        event.waitUntil(networkFetch);
+        return cached;
+      }
+      return networkFetch.then((res) => res || Response.error());
     })
   );
 });
