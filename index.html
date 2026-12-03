@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f1016" id="metaTheme" />
+  <meta name="description" content="100% local, zero-subscription tool to audit your Reddit Data Export, overwrite and delete your full history past the 1,000-item cap, and clean up traces." />
+  <title>de-reddit — Audit, Scrub &amp; Exit Reddit</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-2: #f1f3f9;
+      --border: #e2e6f0;
+      --text: #11131a;
+      --muted: #5a6275;
+      --accent: #e53e00;
+      --accent-soft: rgba(229, 62, 0, 0.10);
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.11);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.12);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.11);
+      --code-bg: #11131a;
+      --code-text: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 16, 22, 0.05);
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1016;
+      --surface: #171923;
+      --surface-2: #1f2230;
+      --border: #2a2e40;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ff5722;
+      --accent-soft: rgba(255, 87, 34, 0.14);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.13);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.13);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --code-bg: #0b0c11;
+      --code-text: #e2e8f0;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 20px 18px 64px; }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; display: block; }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.15; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      background: var(--ok-soft); color: var(--ok);
+    }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .pill.danger { background: var(--danger-soft); color: var(--danger); }
+    .pill.accent { background: var(--accent-soft); color: var(--accent); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit; font-size: 0.86rem; font-weight: 600;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      padding: 8px 14px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover { background: var(--surface-2); }
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: var(--accent); color: #fff; border-color: transparent;
+    }
+    button.primary:hover { filter: brightness(1.06); background: var(--accent); }
+    button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    button.ghost:hover { background: var(--surface-2); color: var(--text); }
+    button.sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Tabs */
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--surface-2); padding: 5px; border-radius: 13px;
+      border: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 10px 12px; border-radius: 9px; font-size: 0.88rem;
+    }
+    .tab-btn.active {
+      background: var(--surface); color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px;
+      box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.05rem; letter-spacing: -0.01em; }
+    .card h3 { margin: 0 0 8px; font-size: 0.94rem; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .small { font-size: 0.8rem; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 780px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: 1fr; }
+    }
+
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px 16px; box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 2px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border); border-radius: var(--radius);
+      padding: 28px 20px; text-align: center; background: var(--surface-2);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+    .dropzone-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .file-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .chip {
+      font-size: 0.75rem; padding: 3px 9px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Bars & Charts */
+    .stat-list { list-style: none; padding: 0; margin: 0; }
+    .stat-list li {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+      padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem;
+    }
+    .stat-list li:last-child { border-bottom: none; }
+    .stat-list strong { font-variant-numeric: tabular-nums; }
+
+    .bar-row { display: grid; grid-template-columns: 112px 1fr 58px; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 0.8rem; }
+    .bar-track { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; min-width: 2px; }
+    .bar-val { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
+
+    .timeline { max-height: 290px; overflow-y: auto; padding-right: 4px; }
+    .timeline .bar-row { grid-template-columns: 68px 1fr 48px; margin-bottom: 5px; }
+
+    .alert-box {
+      padding: 10px 13px; border-radius: 10px; font-size: 0.83rem;
+      margin-bottom: 8px; border: 1px solid transparent;
+    }
+    .alert-box.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245, 158, 11, 0.25); }
+    .alert-box.ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(34, 197, 94, 0.25); }
+    .alert-box.danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.25); }
+
+    /* Form Controls */
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; color: var(--muted); }
+    select, input[type="text"], textarea {
+      width: 100%; padding: 9px 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-family: inherit; font-size: 0.88rem;
+    }
+    textarea.code-out {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem; line-height: 1.45; min-height: 250px; resize: vertical;
+      background: var(--code-bg); color: var(--code-text); border-color: #2a2e40;
+    }
+    .checks { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 6px; }
+    .check-label { display: inline-flex; align-items: center; gap: 7px; font-size: 0.86rem; cursor: pointer; user-select: none; }
+    .check-label input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+    .mode-switch {
+      display: inline-flex; background: var(--surface-2); padding: 4px; border-radius: 10px;
+      border: 1px solid var(--border); gap: 4px; margin-bottom: 14px;
+    }
+    .mode-switch button { border: none; background: transparent; color: var(--muted); padding: 6px 12px; font-size: 0.82rem; border-radius: 7px; }
+    .mode-switch button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+    /* Checklist */
+    .progress-wrap { display: flex; align-items: center; gap: 12px; margin: 10px 0 16px; }
+    .progress-bar { flex: 1; height: 9px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--ok); width: 0%; transition: width 0.2s ease; }
+    .cl-group { margin-bottom: 18px; }
+    .cl-group h3 { font-size: 0.86rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 8px; }
+    .cl-item {
+      display: flex; align-items: flex-start; gap: 11px; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: 10px; margin-bottom: 7px;
+      background: var(--surface); transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .cl-item.done { opacity: 0.62; background: var(--surface-2); }
+    .cl-item.done .cl-title { text-decoration: line-through; }
+    .cl-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--ok); cursor: pointer; flex-shrink: 0; }
+    .cl-title { font-weight: 600; font-size: 0.88rem; }
+    .cl-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    code.inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem; padding: 1px 6px; border-radius: 5px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+
+    details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; background: var(--surface-2); }
+    details summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    details ul { margin: 10px 0 4px; padding-left: 18px; font-size: 0.84rem; color: var(--muted); }
+    details li { margin-bottom: 6px; }
+    details strong { color: var(--text); }
+
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .row-gap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    footer { text-align: center; margin-top: 32px; font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="./icons/favicon.svg" alt="de-reddit icon" />
+        <div>
+          <h1>de-reddit</h1>
+          <div class="brand-sub">
+            <span class="pill">100% Local · Zero Tracking</span>
+            <span>Audit, scrub &amp; exit cleanly</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="installBtn" class="sm hidden" title="Install as an offline desktop/mobile app">Install App</button>
+        <button id="themeBtn" class="sm" title="Switch Light / Dark theme">Theme</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="audit" role="tab">1. Audit (Reality Check)</button>
+      <button class="tab-btn" data-tab="nuke" role="tab">2. Nuke Generator</button>
+      <button class="tab-btn" data-tab="checklist" role="tab">3. Exit Checklist</button>
+    </nav>
+
+    <!-- ==================== TAB 1: AUDIT ==================== -->
+    <section id="tab-audit" class="panel active">
+      <div class="card">
+        <div class="dropzone" id="dropzone">
+          <h2 style="margin-bottom:4px;">Drop your unzipped Reddit Data Export folder here</h2>
+          <p class="muted" style="margin:0;">
+            Or pick your folder / CSV files below. Everything parses offline inside this browser tab — zero data ever leaves your device.
+          </p>
+          <div class="dropzone-actions">
+            <button class="primary" id="pickFolderBtn">Select Export Folder</button>
+            <button id="pickFilesBtn">Select CSV Files</button>
+            <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden" />
+            <input type="file" id="filesInput" accept=".csv" multiple class="hidden" />
+          </div>
+          <p class="muted small" style="margin:12px 0 0;">
+            Need your export? Request it free at <code class="inline">reddit.com/settings/data-request</code> (choose <strong>Other</strong> + <strong>Full date range</strong>).
+          </p>
+        </div>
+        <div id="loadedFilesWrap" class="hidden">
+          <div class="row-between" style="margin-top:14px;">
+            <span class="small muted" id="loadedSummaryText"></span>
+            <div class="row-gap">
+              <button class="sm" id="copyStatsBtn">Copy Privacy-Safe Stats</button>
+              <button class="sm primary" id="goNukeBtn">Proceed to Nuke Generator →</button>
+              <button class="sm ghost" id="clearDataBtn">Clear</button>
+            </div>
+          </div>
+          <div class="file-chips" id="fileChips"></div>
+        </div>
+      </div>
+
+      <div id="auditResults" class="hidden">
+        <div class="grid-4" id="kpiGrid"></div>
+
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0;">
+            <h3>Habits &amp; Reality Check</h3>
+            <ul class="stat-list" id="habitsList"></ul>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h3>Pre-Delete Alerts</h3>
+            <div id="alertsWrap"></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="card" style="margin-bottom:0;">
+            <h3>Time of Day <span class="muted small">(Your local timezone)</span></h3>
+            <div id="todChart"></div>
+            <h3 style="margin-top:16px;">Days of Week</h3>
+            <div id="dowChart"></div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h3>Monthly Comment Timeline</h3>
+            <div class="timeline" id="monthlyChart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: NUKE GENERATOR ==================== -->
+    <section id="tab-nuke" class="panel">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <h2>Script Generator for <code class="inline">old.reddit.com</code></h2>
+            <p class="muted" style="margin:0;">Runs inside your logged-in browser session (Edge, Chrome, or Firefox) — no Reddit Developer API keys, no subscriptions.</p>
+          </div>
+        </div>
+
+        <div class="mode-switch">
+          <button id="srcCsvBtn" class="active">Data Export CSV Mode (Unlimited)</button>
+          <button id="srcQuickBtn">Quick Mode (&lt;1,000 items · No Export)</button>
+        </div>
+
+        <div id="csvSourceStatus" class="alert-box warn">
+          No <code class="inline">comments.csv</code> or <code class="inline">posts.csv</code> loaded yet. Load your export folder in the <strong>Audit</strong> tab or drop those CSV files here:
+          <button class="sm" id="nukePickFilesBtn" style="margin-left:8px;">Load comments.csv / posts.csv</button>
+        </div>
+
+        <div class="form-grid" style="margin-top:12px;">
+          <div class="field">
+            <label for="strategySel">Wipe Strategy</label>
+            <select id="strategySel">
+              <option value="overwrite_only" selected>Two-Pass · Pass 1: Overwrite Only (Recommended first)</option>
+              <option value="delete_only">Two-Pass · Pass 2: Delete Only (Run 6–24h after Pass 1)</option>
+              <option value="overwrite_and_delete">Single-Pass: Overwrite + Delete Immediately</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="delaySel">Base Delay Between Actions (+ random jitter)</label>
+            <select id="delaySel">
+              <option value="1800">1.8 seconds (Faster — slightly higher 429 risk)</option>
+              <option value="2200" selected>2.2 seconds (Recommended balance)</option>
+              <option value="3000">3.0 seconds (Gentle / conservative)</option>
+              <option value="4000">4.0 seconds (Ultra-safe)</option>
+            </select>
+          </div>
+
+          <div class="field" id="styleField">
+            <label for="styleSel">Overwrite Text Style</label>
+            <select id="styleSel">
+              <option value="gibberish" selected>Random Gibberish (Unique random words per item)</option>
+              <option value="generic">Generic Placeholder ([purged])</option>
+              <option value="custom">Custom Text (Type your own below)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Targets &amp; Safety</label>
+            <div class="checks">
+              <label class="check-label"><input type="checkbox" id="chkComments" checked /> Comments</label>
+              <label class="check-label"><input type="checkbox" id="chkPosts" checked /> Posts / Crossposts</label>
+              <label class="check-label"><input type="checkbox" id="chkDryRun" checked /> <strong>Dry Run (Safe preview)</strong></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field hidden" id="customTextWrap" style="margin-top:12px;">
+          <label for="customText">Custom Overwrite Text</label>
+          <input type="text" id="customText" value="[purged]" maxlength="400" placeholder="Enter your custom replacement text..." />
+          <p class="muted small" style="margin:5px 0 0;">
+            Privacy tip: Avoid using an exact unique paragraph that you also publish under your real name elsewhere. Keep it concise to reduce spam-filter flags.
+          </p>
+        </div>
+
+        <div id="runtimeBox" class="alert-box ok" style="margin-top:14px;"></div>
+
+        <div class="row-between" style="margin:14px 0 8px;">
+          <div class="row-gap">
+            <span id="safetyBadge" class="pill warn">DRY RUN · SAFE PREVIEW</span>
+            <span class="muted small" id="scriptSizeBadge"></span>
+          </div>
+          <div class="row-gap">
+            <button class="primary" id="copyScriptBtn">Copy Script</button>
+            <button id="downloadScriptBtn">Download .js</button>
+            <button class="sm ghost" id="copyResetBtn" title="Copy one-liner to clear saved localStorage checkpoints on old.reddit.com">Copy Checkpoint Reset</button>
+          </div>
+        </div>
+
+        <textarea id="scriptOut" class="code-out" readonly spellcheck="false"></textarea>
+
+        <details style="margin-top:14px;">
+          <summary>How to run this script in Edge, Chrome, or Firefox (4 steps)</summary>
+          <ul>
+            <li><strong>Step 1:</strong> Log into your Reddit account at <code class="inline">https://old.reddit.com</code> (not <code class="inline">www.reddit.com</code>). Make sure no temporary ban banner is active.</li>
+            <li><strong>Step 2:</strong> Press <code class="inline">F12</code> and click the <strong>Console</strong> tab. If your browser blocks pasting, type <code class="inline">allow pasting</code> and press Enter.</li>
+            <li><strong>Step 3:</strong> Paste the script above and press Enter. Keep <strong>Dry Run</strong> on for your first test to confirm counts and session login, then uncheck Dry Run, copy again, and run live.</li>
+            <li><strong>Step 4:</strong> A floating progress HUD appears in the bottom-right corner with <strong>Pause / Resume</strong> and <strong>Stop</strong>. Progress auto-saves in <code class="inline">localStorage</code> (separately for Overwrite vs. Delete), so if you close the tab you can paste again anytime to resume where you left off.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EXIT CHECKLIST ==================== -->
+    <section id="tab-checklist" class="panel">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2>Complete De-Reddit Exit Checklist</h2>
+            <p class="muted" style="margin:0;">Saved locally in your browser so you can tick through at your own pace.</p>
+          </div>
+          <div class="row-gap">
+            <button class="sm" id="copyGmailQueryBtn">Copy Gmail Wipe Query</button>
+            <button class="sm ghost" id="resetChecklistBtn">Reset Checklist</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="clProgressFill"></div></div>
+          <span class="small muted" id="clProgressText" style="min-width:74px;text-align:right;font-weight:600;">0 / 0</span>
+        </div>
+
+        <div id="checklistRoot"></div>
+
+        <details style="margin-top:16px;">
+          <summary>Quick Field Guide: Things Reddit Won't Tell You</summary>
+          <ul>
+            <li><strong>Temporary bans lock edits &amp; deletes:</strong> Wait until the suspension expires before scrubbing and deleting, or your text stays online forever.</li>
+            <li><strong>DMs &amp; Chats survive account deletion:</strong> Both legacy Private Messages and Reddit Chat messages remain visible to the other person under <code class="inline">[deleted]</code>. Saved lists and subreddit subscriptions are auto-destroyed on deletion.</li>
+            <li><strong>Data Export saved posts are links only:</strong> <code class="inline">saved_posts.csv</code> keeps URLs, not cached images or other users' deleted text.</li>
+            <li><strong>Username traps (if starting fresh later):</strong> Opening <code class="inline">reddit.com/user/NAME</code> in incognito shows <em>"This user has deleted their account"</em> (permanently burned), an <em>18+ Mature Content</em> wall (already taken), or <em>"Sorry, nobody on Reddit goes by that name"</em> (likely free).</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      de-reddit · 100% local, open-source (MIT) · Zero servers, zero API keys, zero tracking.
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      // ==================== THEME & PWA ====================
+      const THEME_KEY = 'dereddit_theme';
+      const themeBtn = document.getElementById('themeBtn');
+      const metaTheme = document.getElementById('metaTheme');
+      const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function applyTheme(mode) {
+        const effective = mode === 'system' ? (mqDark.matches ? 'dark' : 'light') : mode;
+        document.documentElement.setAttribute('data-theme', effective);
+        metaTheme.setAttribute('content', effective === 'dark' ? '#0f1016' : '#f6f7fb');
+        themeBtn.textContent = effective === 'dark' ? '☀ Light' : '☾ Dark';
+      }
+
+      let savedTheme = localStorage.getItem(THEME_KEY) || 'system';
+      applyTheme(savedTheme);
+      mqDark.addEventListener('change', () => {
+        if ((localStorage.getItem(THEME_KEY) || 'system') === 'system') applyTheme('system');
+      });
+      themeBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        const next = cur === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(THEME_KEY, next);
+        applyTheme(next);
+      });
+
+      // Service Worker & PWA install prompt (cleanly skipped on file://)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('installBtn');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+      });
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+
+      // ==================== TABS ====================
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const panels = {
+        audit: document.getElementById('tab-audit'),
+        nuke: document.getElementById('tab-nuke'),
+        checklist: document.getElementById('tab-checklist')
+      };
+      function switchTab(name) {
+        tabBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+        Object.entries(panels).forEach(([k, el]) => el.classList.toggle('active', k === name));
+        if (name === 'nuke') updateGenerator();
+      }
+      tabBtns.forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('goNukeBtn').addEventListener('click', () => switchTab('nuke'));
+
+      // ==================== RFC-4180 CSV PARSER ====================
+      function parseCSV(text) {
+        if (!text) return [];
+        if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1); // strip UTF-8 BOM
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        const n = text.length;
+
+        for (let i = 0; i < n; i++) {
+          const ch = text[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (i + 1 < n && text[i + 1] === '"') {
+                field += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field);
+              field = '';
+            } else if (ch === '\r') {
+              if (i + 1 < n && text[i + 1] === '\n') i++;
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+            } else if (ch === '\n') {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+        if (rows.length < 2) return [];
+        const headers = rows[0].map((h) => h.trim().toLowerCase());
+        const out = [];
+        for (let r = 1; r < rows.length; r++) {
+          const cells = rows[r];
+          if (cells.length === 1 && cells[0].trim() === '') continue;
+          const obj = {};
+          for (let c = 0; c < headers.length; c++) {
+            obj[headers[c]] = cells[c] !== undefined ? cells[c] : '';
+          }
+          out.push(obj);
+        }
+        return out;
+      }
+
+      function parseUtcDate(raw) {
+        if (!raw) return null;
+        const clean = raw.trim().replace(/\s+UTC$/i, 'Z').replace(' ', 'T');
+        const d = new Date(clean.endsWith('Z') || /[+-]\d\d:?\d\d$/.test(clean) ? clean : clean + 'Z');
+        return isNaN(d.getTime()) ? null : d;
+      }
+
+      function countWords(str) {
+        if (!str) return 0;
+        const trimmed = str.trim();
+        if (!trimmed) return 0;
+        return trimmed.split(/\s+/).length;
+      }
+
+      function cleanId(raw, prefix) {
+        if (!raw) return null;
+        let id = raw.trim().toLowerCase();
+        if (id.startsWith('t1_') || id.startsWith('t3_')) id = id.slice(3);
+        if (!/^[a-z0-9]+$/.test(id)) return null;
+        return id;
+      }
+
+      // ==================== APP STATE ====================
+      const state = {
+        filesLoaded: new Map(), // filename -> row count
+        commentIds: [],
+        textPostIds: [],
+        mediaPostIds: [],
+        stats: null,
+        sourceMode: 'csv' // 'csv' | 'quick'
+      };
+
+      // ==================== FILE LOADING ====================
+      const dropzone = document.getElementById('dropzone');
+      const folderInput = document.getElementById('folderInput');
+      const filesInput = document.getElementById('filesInput');
+
+      document.getElementById('pickFolderBtn').addEventListener('click', () => folderInput.click());
+      document.getElementById('pickFilesBtn').addEventListener('click', () => filesInput.click());
+      document.getElementById('nukePickFilesBtn').addEventListener('click', () => filesInput.click());
+
+      folderInput.addEventListener('change', (e) => handleFiles(Array.from(e.target.files || [])));
+      filesInput.addEventListener('change', (e) => handleFiles(Array.from(e.target.files || [])));
+
+      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        const items = Array.from(e.dataTransfer.items || []);
+        const collected = [];
+
+        async function readEntry(entry) {
+          if (entry.isFile) {
+            await new Promise((res) => entry.file((f) => { collected.push(f); res(); }, () => res()));
+          } else if (entry.isDirectory) {
+            const reader = entry.createReader();
+            const readBatch = () => new Promise((res) => reader.readEntries(res, () => res([])));
+            let batch = await readBatch();
+            while (batch.length) {
+              for (const child of batch) await readEntry(child);
+              batch = await readBatch();
+            }
+          }
+        }
+
+        if (items.length && items[0].webkitGetAsEntry) {
+          for (const it of items) {
+            const entry = it.webkitGetAsEntry();
+            if (entry) await readEntry(entry);
+          }
+        } else {
+          collected.push(...Array.from(e.dataTransfer.files || []));
+        }
+        handleFiles(collected);
+      });
+
+      const RELEVANT_FILES = new Set([
+        'comments.csv', 'posts.csv', 'post_votes.csv', 'comment_votes.csv',
+        'saved_posts.csv', 'saved_comments.csv', 'subscribed_subreddits.csv',
+        'chat_history.csv', 'messages_archive.csv', 'hidden_posts.csv',
+        'ip_logs.csv', 'linked_phone_number.csv', 'linked_identities.csv',
+        'inferred_age.csv', 'inferred_age_ads.csv', 'poll_votes.csv', 'gilded_content.csv'
+      ]);
+
+      const rawTables = {};
+
+      async function handleFiles(files) {
+        const csvs = files.filter((f) => f.name.toLowerCase().endsWith('.csv'));
+        if (!csvs.length) return;
+
+        for (const f of csvs) {
+          const name = f.name.toLowerCase();
+          if (!RELEVANT_FILES.has(name)) continue;
+          const text = await f.text();
+          const rows = parseCSV(text);
+          rawTables[name] = rows;
+          state.filesLoaded.set(name, rows.length);
+        }
+
+        extractIds();
+        computeAudit();
+        renderAudit();
+        updateGenerator();
+      }
+
+      function extractIds() {
+        const cSet = new Set();
+        for (const r of (rawTables['comments.csv'] || [])) {
+          const id = cleanId(r.id, 't1_');
+          if (id) cSet.add(id);
+        }
+        state.commentIds = Array.from(cSet);
+
+        const tpSet = new Set();
+        const mpSet = new Set();
+        for (const r of (rawTables['posts.csv'] || [])) {
+          const id = cleanId(r.id, 't3_');
+          if (!id) continue;
+          const hasBody = Boolean(r.body && r.body.trim().length > 0);
+          if (hasBody) tpSet.add(id);
+          else mpSet.add(id);
+        }
+        state.textPostIds = Array.from(tpSet);
+        state.mediaPostIds = Array.from(mpSet);
+      }
+
+      function computeAudit() {
+        const comments = rawTables['comments.csv'] || [];
+        const posts = rawTables['posts.csv'] || [];
+        const pVotes = rawTables['post_votes.csv'] || [];
+        const cVotes = rawTables['comment_votes.csv'] || [];
+
+        const voteTotals = { up: 0, down: 0, none: 0 };
+        for (const v of pVotes) {
+          const d = (v.direction || '').toLowerCase();
+          if (d === 'up') voteTotals.up++;
+          else if (d === 'down') voteTotals.down++;
+          else voteTotals.none++;
+        }
+        for (const v of cVotes) {
+          const d = (v.direction || '').toLowerCase();
+          if (d === 'up') voteTotals.up++;
+          else if (d === 'down') voteTotals.down++;
+          else voteTotals.none++;
+        }
+        const totalVotes = voteTotals.up + voteTotals.down + voteTotals.none;
+        const activeVotes = voteTotals.up + voteTotals.down;
+        const upvotePct = activeVotes ? ((voteTotals.up / activeVotes) * 100).toFixed(1) : '0.0';
+
+        let commentWords = 0, maxWords = 0, oneLiners = 0, essays = 0;
+        const subCounts = new Map();
+        const dayMap = new Map();
+        const monthMap = new Map();
+        const tod = { vampire: 0, morning: 0, afternoon: 0, evening: 0 };
+        const dowNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const dow = [0, 0, 0, 0, 0, 0, 0];
+        const ipSet = new Set();
+        const dates = [];
+
+        for (const c of comments) {
+          const w = countWords(c.body);
+          commentWords += w;
+          if (w > maxWords) maxWords = w;
+          if (w <= 10) oneLiners++;
+          if (w >= 100) essays++;
+          if (c.subreddit) subCounts.set(c.subreddit, (subCounts.get(c.subreddit) || 0) + 1);
+          if (c.ip && c.ip.trim()) ipSet.add(c.ip.trim());
+          const d = parseUtcDate(c.date);
+          if (d) {
+            dates.push(d);
+            const h = d.getHours();
+            if (h <= 5) tod.vampire++;
+            else if (h <= 11) tod.morning++;
+            else if (h <= 17) tod.afternoon++;
+            else tod.evening++;
+            dow[d.getDay()]++;
+            const dayKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            dayMap.set(dayKey, (dayMap.get(dayKey) || 0) + 1);
+            const monKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+            monthMap.set(monKey, (monthMap.get(monKey) || 0) + 1);
+          }
+        }
+
+        let postWords = 0;
+        for (const p of posts) {
+          postWords += countWords(p.title) + countWords(p.body);
+          if (p.ip && p.ip.trim()) ipSet.add(p.ip.trim());
+        }
+        for (const ipRow of (rawTables['ip_logs.csv'] || [])) {
+          if (ipRow.ip && ipRow.ip.trim()) ipSet.add(ipRow.ip.trim());
+        }
+
+        dates.sort((a, b) => a - b);
+        const uniqueDays = Array.from(dayMap.keys()).sort();
+        let maxStreak = 0, curStreak = 0, prevTime = null;
+        for (const dk of uniqueDays) {
+          const t = Date.parse(dk + 'T00:00:00Z');
+          if (prevTime !== null && Math.round((t - prevTime) / 86400000) === 1) curStreak++;
+          else curStreak = 1;
+          if (curStreak > maxStreak) maxStreak = curStreak;
+          prevTime = t;
+        }
+
+        const spanDays = dates.length >= 2
+          ? Math.max(1, Math.round((dates[dates.length - 1] - dates[0]) / 86400000) + 1)
+          : (dates.length ? 1 : 0);
+
+        let busiestDay = null, busiestCount = 0;
+        for (const [k, v] of dayMap.entries()) {
+          if (v > busiestCount) { busiestCount = v; busiestDay = k; }
+        }
+
+        let oneTimeSubs = 0;
+        for (const v of subCounts.values()) if (v === 1) oneTimeSubs++;
+
+        state.stats = {
+          commentsCount: comments.length,
+          postsCount: posts.length,
+          totalContribs: comments.length + posts.length,
+          totalVotes, voteTotals, upvotePct,
+          totalWords: commentWords + postWords,
+          avgCommentWords: comments.length ? (commentWords / comments.length).toFixed(1) : '0.0',
+          maxWords, oneLiners, essays,
+          uniqueSubs: subCounts.size,
+          oneTimeSubs,
+          subscribedSubs: (rawTables['subscribed_subreddits.csv'] || []).length,
+          savedPosts: (rawTables['saved_posts.csv'] || []).length,
+          savedComments: (rawTables['saved_comments.csv'] || []).length,
+          chatRows: (rawTables['chat_history.csv'] || []).length,
+          pmRows: (rawTables['messages_archive.csv'] || []).length,
+          linkedPhone: (rawTables['linked_phone_number.csv'] || []).length,
+          linkedIds: (rawTables['linked_identities.csv'] || []).length,
+          uniqueIps: ipSet.size,
+          activeDays: uniqueDays.length,
+          spanDays,
+          activePct: spanDays ? ((uniqueDays.length / spanDays) * 100).toFixed(1) : '0.0',
+          maxStreak,
+          busiestDay, busiestCount,
+          tod, dow, dowNames,
+          months: Array.from(monthMap.entries()).sort((a, b) => a[0].localeCompare(b[0]))
+        };
+      }
+
+      function renderAudit() {
+        const wrap = document.getElementById('loadedFilesWrap');
+        const results = document.getElementById('auditResults');
+        const chips = document.getElementById('fileChips');
+        chips.textContent = '';
+
+        if (!state.filesLoaded.size) {
+          wrap.classList.add('hidden');
+          results.classList.add('hidden');
+          return;
+        }
+
+        wrap.classList.remove('hidden');
+        results.classList.remove('hidden');
+        document.getElementById('loadedSummaryText').textContent =
+          `Loaded ${state.filesLoaded.size} Reddit export CSV file(s) locally.`;
+
+        for (const [fn, cnt] of Array.from(state.filesLoaded.entries()).sort((a, b) => b[1] - a[1])) {
+          const el = document.createElement('span');
+          el.className = 'chip';
+          el.textContent = `${fn} · ${cnt.toLocaleString()}`;
+          chips.appendChild(el);
+        }
+
+        const s = state.stats;
+        const gatsbyRatio = (s.totalWords / 47000).toFixed(2);
+        const votesPerDay = s.spanDays ? Math.round(s.totalVotes / s.spanDays) : 0;
+
+        // KPI cards
+        const kpis = [
+          {
+            label: 'Total Contributions',
+            val: s.totalContribs.toLocaleString(),
+            sub: `${s.commentsCount.toLocaleString()} comments · ${s.postsCount.toLocaleString()} posts`
+          },
+          {
+            label: 'Total Votes Cast',
+            val: s.totalVotes.toLocaleString(),
+            sub: s.totalVotes ? `${s.upvotePct}% upvotes · ~${votesPerDay}/day` : 'Load vote CSVs to see'
+          },
+          {
+            label: 'Words Donated',
+            val: s.totalWords.toLocaleString(),
+            sub: `~${gatsbyRatio}× The Great Gatsby · ${s.avgCommentWords}w avg`
+          },
+          {
+            label: 'Active Days',
+            val: s.activeDays.toLocaleString(),
+            sub: s.spanDays ? `${s.activePct}% of ${s.spanDays}d span · ${s.maxStreak}d streak` : 'No dated comments'
+          }
+        ];
+
+        const kpiGrid = document.getElementById('kpiGrid');
+        kpiGrid.textContent = '';
+        for (const k of kpis) {
+          const box = document.createElement('div');
+          box.className = 'kpi';
+          const l = document.createElement('div'); l.className = 'kpi-label'; l.textContent = k.label;
+          const v = document.createElement('div'); v.className = 'kpi-val'; v.textContent = k.val;
+          const sub = document.createElement('div'); sub.className = 'kpi-sub'; sub.textContent = k.sub;
+          box.append(l, v, sub);
+          kpiGrid.appendChild(box);
+        }
+
+        // Habits list
+        const habits = [
+          ['Subscribed subreddits', s.subscribedSubs.toLocaleString()],
+          ['Subreddits commented in', `${s.uniqueSubs.toLocaleString()} (${s.oneTimeSubs.toLocaleString()} drive-by 1-comment)`],
+          ['Saved-post graveyard', `${s.savedPosts.toLocaleString()} posts · ${s.savedComments.toLocaleString()} comments`],
+          ['One-liners (≤10 words)', `${s.oneLiners.toLocaleString()} · Mini-essays (≥100w): ${s.essays.toLocaleString()}`],
+          ['Longest single comment', `${s.maxWords.toLocaleString()} words`],
+          ['Busiest single day', s.busiestDay ? `${s.busiestDay} (${s.busiestCount} comments)` : 'N/A'],
+          ['Un-votes / accidental taps', s.voteTotals.none.toLocaleString()],
+          ['Unique IP addresses logged', s.uniqueIps.toLocaleString()]
+        ];
+        const hList = document.getElementById('habitsList');
+        hList.textContent = '';
+        for (const [label, val] of habits) {
+          const li = document.createElement('li');
+          const sp = document.createElement('span'); sp.className = 'muted'; sp.textContent = label;
+          const st = document.createElement('strong'); st.textContent = val;
+          li.append(sp, st);
+          hList.appendChild(li);
+        }
+
+        // Pre-Delete Alerts
+        const alerts = document.getElementById('alertsWrap');
+        alerts.textContent = '';
+        const addAlert = (cls, msg) => {
+          const d = document.createElement('div');
+          d.className = 'alert-box ' + cls;
+          d.textContent = msg;
+          alerts.appendChild(d);
+        };
+
+        if (s.totalContribs > 1000) {
+          addAlert('warn', `1,000-item cap bypassed: You have ${s.totalContribs.toLocaleString()} items. Standard profile scrubbers stop at ~1,000, so using CSV mode in Tab 2 guarantees nothing gets left behind.`);
+        } else if (s.totalContribs > 0) {
+          addAlert('ok', `${s.totalContribs.toLocaleString()} comments & posts extracted from your export — ready for Tab 2.`);
+        }
+        if (s.chatRows > 0 || s.pmRows > 0) {
+          addAlert('warn', `DMs survive deletion: Found ${s.chatRows.toLocaleString()} chat rows and ${s.pmRows.toLocaleString()} legacy inbox rows. Check chat_history.csv locally before deleting your account.`);
+        }
+        if (s.linkedPhone > 0 || s.linkedIds > 0) {
+          addAlert('danger', `Linked logins detected: linked_phone_number (${s.linkedPhone}) / linked_identities (${s.linkedIds}). Disconnect Google/Apple sign-in and phone numbers in Reddit Settings before hitting Delete.`);
+        }
+        if (s.tod.vampire > 0) {
+          addAlert('warn', `Late-night drain: ${s.tod.vampire.toLocaleString()} of your comments were posted between 00:00 and 05:59 local time.`);
+        }
+        if (!alerts.children.length) {
+          addAlert('ok', 'No extra account-link traps detected in the loaded CSVs.');
+        }
+
+        // Helper for bar rows
+        function renderBars(container, pairs) {
+          container.textContent = '';
+          const maxVal = Math.max(1, ...pairs.map((p) => p[1]));
+          for (const [lbl, cnt] of pairs) {
+            const row = document.createElement('div'); row.className = 'bar-row';
+            const l = document.createElement('div'); l.textContent = lbl;
+            const tr = document.createElement('div'); tr.className = 'bar-track';
+            const fl = document.createElement('div'); fl.className = 'bar-fill';
+            fl.style.width = ((cnt / maxVal) * 100).toFixed(1) + '%';
+            tr.appendChild(fl);
+            const v = document.createElement('div'); v.className = 'bar-val'; v.textContent = cnt.toLocaleString();
+            row.append(l, tr, v);
+            container.appendChild(row);
+          }
+        }
+
+        renderBars(document.getElementById('todChart'), [
+          ['00–05 Vampire', s.tod.vampire],
+          ['06–11 Morning', s.tod.morning],
+          ['12–17 Afternoon', s.tod.afternoon],
+          ['18–23 Evening', s.tod.evening]
+        ]);
+
+        const dowPairs = s.dowNames.map((n, idx) => [n, s.dow[idx]]).sort((a, b) => b[1] - a[1]);
+        renderBars(document.getElementById('dowChart'), dowPairs);
+        renderBars(document.getElementById('monthlyChart'), s.months.length ? s.months : [['No dates', 0]]);
+      }
+
+      document.getElementById('clearDataBtn').addEventListener('click', () => {
+        for (const k of Object.keys(rawTables)) delete rawTables[k];
+        state.filesLoaded.clear();
+        state.commentIds = [];
+        state.textPostIds = [];
+        state.mediaPostIds = [];
+        state.stats = null;
+        folderInput.value = '';
+        filesInput.value = '';
+        renderAudit();
+        updateGenerator();
+      });
+
+      document.getElementById('copyStatsBtn').addEventListener('click', async () => {
+        if (!state.stats) return;
+        const s = state.stats;
+        const summary = [
+          'de-reddit Privacy-Safe Audit (Zero text / subs / IPs)',
+          `Contributions: ${s.totalContribs} (${s.commentsCount} comments, ${s.postsCount} posts)`,
+          `Votes: ${s.totalVotes} (${s.upvotePct}% upvotes, ${s.voteTotals.none} none)`,
+          `Words donated: ${s.totalWords} (~${(s.totalWords / 47000).toFixed(2)}x The Great Gatsby)`,
+          `Active days: ${s.activeDays}/${s.spanDays} (${s.activePct}%) | Max streak: ${s.maxStreak}d`,
+          `Subreddits: ${s.subscribedSubs} subscribed | ${s.uniqueSubs} commented (${s.oneTimeSubs} one-time)`,
+          `Saved graveyard: ${s.savedPosts} posts, ${s.savedComments} comments`,
+          `Time of day: 00-05=${s.tod.vampire} | 06-11=${s.tod.morning} | 12-17=${s.tod.afternoon} | 18-23=${s.tod.evening}`
+        ].join('\n');
+        await copyText(summary, document.getElementById('copyStatsBtn'), 'Copied Stats!');
+      });
+
+      // ==================== TAB 2: NUKE GENERATOR ====================
+      const srcCsvBtn = document.getElementById('srcCsvBtn');
+      const srcQuickBtn = document.getElementById('srcQuickBtn');
+      const strategySel = document.getElementById('strategySel');
+      const delaySel = document.getElementById('delaySel');
+      const styleSel = document.getElementById('styleSel');
+      const styleField = document.getElementById('styleField');
+      const customTextWrap = document.getElementById('customTextWrap');
+      const customText = document.getElementById('customText');
+      const chkComments = document.getElementById('chkComments');
+      const chkPosts = document.getElementById('chkPosts');
+      const chkDryRun = document.getElementById('chkDryRun');
+      const scriptOut = document.getElementById('scriptOut');
+
+      srcCsvBtn.addEventListener('click', () => { state.sourceMode = 'csv'; updateGenerator(); });
+      srcQuickBtn.addEventListener('click', () => { state.sourceMode = 'quick'; updateGenerator(); });
+      [strategySel, delaySel, styleSel, chkComments, chkPosts, chkDryRun].forEach((el) =>
+        el.addEventListener('change', updateGenerator)
+      );
+      customText.addEventListener('input', updateGenerator);
+
+      function buildPayloadScript() {
+        const mode = strategySel.value;
+        const delayMs = parseInt(delaySel.value, 10) || 2200;
+        const style = styleSel.value === 'gibberish' ? 'gibberish' : 'custom';
+        const replaceText = styleSel.value === 'generic' ? '[purged]' : (customText.value.trim() || '[purged]');
+        const dryRun = chkDryRun.checked;
+        const incComments = chkComments.checked;
+        const incPosts = chkPosts.checked;
+        const isCsv = state.sourceMode === 'csv';
+
+        const cStr = incComments ? state.commentIds.join(',') : '';
+        const tpStr = incPosts ? state.textPostIds.join(',') : '';
+        const mpStr = incPosts ? state.mediaPostIds.join(',') : '';
+
+        const headerNote = isCsv
+          ? `// de-reddit | CSV Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (state.textPostIds.length + state.mediaPostIds.length) : 0} posts)`
+          : `// de-reddit | Quick Profile Mode (<1,000 items, no export required)`;
+
+        const queueBuilder = isCsv
+          ? `  const splitIds = (s) => (s ? s.split(',').filter(Boolean) : []);
+  const queue = [
+    ...splitIds(${JSON.stringify(cStr)}).map((id) => ({ id: 't1_' + id, canEdit: true })),
+    ...splitIds(${JSON.stringify(tpStr)}).map((id) => ({ id: 't3_' + id, canEdit: true })),
+    ...splitIds(${JSON.stringify(mpStr)}).map((id) => ({ id: 't3_' + id, canEdit: false }))
+  ];`
+          : `  async function collectListing(type) {
+    const list = [];
+    let after = null;
+    while (true) {
+      const url = '/user/' + encodeURIComponent(username) + '/' + type + '.json?limit=100' + (after ? '&after=' + encodeURIComponent(after) : '');
+      const res = await fetch(url, { credentials: 'include' });
+      if (!res.ok) break;
+      const data = await res.json().catch(() => null);
+      const children = data?.data?.children || [];
+      if (!children.length) break;
+      for (const c of children) {
+        if (c?.data?.name) list.push({ id: c.data.name, canEdit: type === 'comments' || Boolean(c.data.is_self) });
+      }
+      after = data?.data?.after;
+      hudStatus.textContent = 'Collected ' + list.length + ' ' + type + '...';
+      if (!after) break;
+      await sleep(600);
+    }
+    return list;
+  }
+  const queue = [];
+  if (${incComments}) queue.push(...(await collectListing('comments')));
+  if (${incPosts}) queue.push(...(await collectListing('submitted')));`;
+
+        return `${headerNote}
+// Run while logged in at https://old.reddit.com (F12 -> Console)
+(async () => {
+  const MODE = ${JSON.stringify(mode)};
+  const OVERWRITE_STYLE = ${JSON.stringify(style)};
+  const CUSTOM_TEXT = ${JSON.stringify(replaceText)};
+  const DELAY_MS = ${delayMs};
+  const DRY_RUN = ${dryRun};
+
+  if (location.hostname !== 'old.reddit.com') {
+    console.error('[de-reddit] Open https://old.reddit.com while logged in before running this script.');
+    return;
+  }
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const jitter = () => DELAY_MS + Math.floor(Math.random() * 700 - 300);
+  const gibberish = () => Array.from({ length: 12 }, () => Math.random().toString(36).slice(2, 8)).join(' ');
+
+  let me = null;
+  try {
+    const r = await fetch('/api/me.json', { credentials: 'include' });
+    if (r.ok) me = (await r.json())?.data || null;
+  } catch {}
+
+  const username = me?.name || document.querySelector('.user a')?.textContent?.trim() || 'user';
+  const uh = window.r?.config?.modhash || document.querySelector('input[name="uh"]')?.value || me?.modhash;
+  if (!uh) {
+    console.error('[de-reddit] Modhash not found. Make sure you are logged in on https://old.reddit.com.');
+    return;
+  }
+  if (me?.is_suspended) {
+    console.error('[de-reddit] Account is currently suspended. Wait until the ban expires before running.');
+    return;
+  }
+
+  const oldHud = document.getElementById('dereddit-hud');
+  if (oldHud) oldHud.remove();
+  let paused = false, stopped = false;
+
+  const hud = document.createElement('div');
+  hud.id = 'dereddit-hud';
+  Object.assign(hud.style, {
+    position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
+    width: '330px', padding: '14px 16px', borderRadius: '12px',
+    background: '#14161e', color: '#f1f5f9', border: '1px solid #2d3142',
+    boxShadow: '0 12px 32px rgba(0,0,0,0.45)',
+    fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', fontSize: '13px', lineHeight: '1.45'
+  });
+  const topRow = document.createElement('div');
+  Object.assign(topRow.style, { fontWeight: '700', marginBottom: '6px', display: 'flex', justifyContent: 'space-between' });
+  const tSpan = document.createElement('span');
+  tSpan.textContent = 'de-reddit · ' + (DRY_RUN ? 'DRY RUN' : MODE.toUpperCase());
+  const pSpan = document.createElement('span');
+  pSpan.style.color = '#ff5722'; pSpan.textContent = '0%';
+  topRow.append(tSpan, pSpan);
+
+  const bWrap = document.createElement('div');
+  Object.assign(bWrap.style, { width: '100%', height: '6px', background: '#262938', borderRadius: '99px', overflow: 'hidden', marginBottom: '8px' });
+  const bFill = document.createElement('div');
+  Object.assign(bFill.style, { width: '0%', height: '100%', background: '#ff4500', transition: 'width 0.2s ease' });
+  bWrap.appendChild(bFill);
+
+  const hudStatus = document.createElement('div');
+  Object.assign(hudStatus.style, { color: '#cbd5e1', fontSize: '12px', marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' });
+  hudStatus.textContent = 'Preparing queue for u/' + username + '...';
+
+  const hudStats = document.createElement('div');
+  Object.assign(hudStats.style, { color: '#94a3b8', fontSize: '11.5px', marginBottom: '10px' });
+  hudStats.textContent = 'OK: 0 · Skipped: 0 · Resumed: 0';
+
+  const btnRow = document.createElement('div');
+  Object.assign(btnRow.style, { display: 'flex', gap: '8px' });
+  const mkBtn = (txt, bg) => {
+    const b = document.createElement('button'); b.textContent = txt;
+    Object.assign(b.style, { flex: '1', padding: '6px 10px', border: 'none', borderRadius: '7px', background: bg, color: '#fff', fontWeight: '600', fontSize: '12px', cursor: 'pointer' });
+    return b;
+  };
+  const pauseBtn = mkBtn('Pause', '#334155');
+  const stopBtn = mkBtn('Stop', '#b91c1c');
+  pauseBtn.onclick = () => {
+    paused = !paused;
+    pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+    hudStatus.textContent = paused ? 'Paused — click Resume anytime.' : 'Resuming...';
+  };
+  stopBtn.onclick = () => { stopped = true; hudStatus.textContent = 'Stopping cleanly (progress saved)...'; };
+  btnRow.append(pauseBtn, stopBtn);
+  hud.append(topRow, bWrap, hudStatus, hudStats, btnRow);
+  document.body.appendChild(hud);
+
+${queueBuilder}
+
+  if (!queue.length) {
+    hudStatus.textContent = 'Queue is empty — nothing to process.';
+    console.log('[de-reddit] Empty queue.');
+    return;
+  }
+
+  const STORE_KEY = 'dereddit_done_' + username + '_' + MODE;
+  const doneSet = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]'));
+  const saveDone = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify([...doneSet])); } catch {} };
+
+  async function apiPost(endpoint, params, attempt = 1) {
+    const body = new URLSearchParams({ ...params, uh, api_type: 'json' });
+    let res;
+    try {
+      res = await fetch(endpoint, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body
+      });
+    } catch {
+      if (attempt <= 3) { hudStatus.textContent = 'Network hiccup — retrying in 10s...'; await sleep(10000); return apiPost(endpoint, params, attempt + 1); }
+      return { ok: false, fatal: false, reason: 'network_error' };
+    }
+    if (res.status === 401 || res.status === 403) return { ok: false, fatal: true, reason: 'HTTP ' + res.status + ' (session expired or suspended)' };
+    if (res.status === 429) {
+      const ra = parseInt(res.headers.get('retry-after') || '60', 10);
+      const waitMs = (isNaN(ra) ? 60 : Math.max(ra, 30)) * 1000 + 5000;
+      if (attempt <= 5) { hudStatus.textContent = 'Rate limited (429) — cooling down ' + Math.round(waitMs / 1000) + 's...'; await sleep(waitMs); return apiPost(endpoint, params, attempt + 1); }
+      return { ok: false, fatal: false, reason: '429_exhausted' };
+    }
+    if (res.status >= 500 && attempt <= 3) { hudStatus.textContent = 'Reddit 5xx — retrying in 10s...'; await sleep(10000); return apiPost(endpoint, params, attempt + 1); }
+    const json = await res.json().catch(() => null);
+    const errs = json?.json?.errors || [];
+    if (errs.length) {
+      const flat = errs.map((e) => e.join(':')).join(' | ');
+      if (/RATELIMIT/i.test(flat) && attempt <= 5) { hudStatus.textContent = 'Reddit RATELIMIT — waiting 65s...'; await sleep(65000); return apiPost(endpoint, params, attempt + 1); }
+      return { ok: false, fatal: false, reason: flat };
+    }
+    return { ok: res.ok, fatal: false, reason: res.ok ? 'ok' : ('HTTP ' + res.status) };
+  }
+
+  let okCount = 0, skipCount = 0, resumedCount = 0;
+  for (let i = 0; i < queue.length; i++) {
+    while (paused && !stopped) await sleep(400);
+    if (stopped) break;
+    const item = queue[i];
+    const pct = Math.round(((i + 1) / queue.length) * 100);
+    bFill.style.width = pct + '%'; pSpan.textContent = pct + '%';
+
+    if (!DRY_RUN && doneSet.has(item.id)) {
+      resumedCount++;
+      hudStats.textContent = 'OK: ' + okCount + ' · Skipped: ' + skipCount + ' · Resumed: ' + resumedCount;
+      continue;
+    }
+    if (DRY_RUN) {
+      okCount++;
+      hudStatus.textContent = '[DRY RUN ' + (i + 1) + '/' + queue.length + '] ' + item.id + (item.canEdit ? ' (editable)' : ' (delete-only)');
+      hudStats.textContent = 'OK: ' + okCount + ' · Skipped: ' + skipCount + ' · Resumed: ' + resumedCount;
+      if (i % 50 === 0) await sleep(5);
+      continue;
+    }
+
+    let failed = false;
+    if ((MODE === 'overwrite_only' || MODE === 'overwrite_and_delete') && item.canEdit) {
+      const text = OVERWRITE_STYLE === 'gibberish' ? gibberish() : CUSTOM_TEXT;
+      hudStatus.textContent = '[' + (i + 1) + '/' + queue.length + '] Overwriting ' + item.id + '...';
+      const r = await apiPost('/api/editusertext', { thing_id: item.id, text });
+      if (r.fatal) { hudStatus.textContent = 'STOPPED: ' + r.reason; console.error('[de-reddit]', r.reason); break; }
+      if (!r.ok) { failed = true; console.warn('[de-reddit] Edit skipped:', item.id, r.reason); }
+      await sleep(jitter());
+    }
+    if (stopped) break;
+    if (MODE === 'delete_only' || MODE === 'overwrite_and_delete') {
+      hudStatus.textContent = '[' + (i + 1) + '/' + queue.length + '] Deleting ' + item.id + '...';
+      const r = await apiPost('/api/del', { id: item.id });
+      if (r.fatal) { hudStatus.textContent = 'STOPPED: ' + r.reason; console.error('[de-reddit]', r.reason); break; }
+      if (!r.ok) { failed = true; console.warn('[de-reddit] Delete skipped:', item.id, r.reason); }
+      await sleep(jitter());
+    }
+
+    if (failed) skipCount++;
+    else { okCount++; doneSet.add(item.id); saveDone(); }
+    hudStats.textContent = 'OK: ' + okCount + ' · Skipped: ' + skipCount + ' · Resumed: ' + resumedCount;
+  }
+
+  hudStatus.textContent = stopped
+    ? 'Stopped — progress saved. Paste again anytime to resume.'
+    : (DRY_RUN ? 'Dry run done! Uncheck Dry Run in de-reddit to execute.' : 'Done! Refresh your profile to verify.');
+  console.log('[de-reddit] Finished:', { mode: MODE, dryRun: DRY_RUN, total: queue.length, okCount, skipCount, resumedCount });
+})();`;
+      }
+
+      function updateGenerator() {
+        srcCsvBtn.classList.toggle('active', state.sourceMode === 'csv');
+        srcQuickBtn.classList.toggle('active', state.sourceMode === 'quick');
+
+        const mode = strategySel.value;
+        const needsOverwrite = mode !== 'delete_only';
+        styleField.classList.toggle('hidden', !needsOverwrite);
+        customTextWrap.classList.toggle('hidden', !(needsOverwrite && styleSel.value === 'custom'));
+
+        const csvBox = document.getElementById('csvSourceStatus');
+        const totalLoaded = state.commentIds.length + state.textPostIds.length + state.mediaPostIds.length;
+
+        if (state.sourceMode === 'csv') {
+          csvBox.classList.remove('hidden');
+          if (totalLoaded > 0) {
+            csvBox.className = 'alert-box ok';
+            csvBox.textContent = `CSV IDs loaded: ${state.commentIds.length.toLocaleString()} comments, ${state.textPostIds.length.toLocaleString()} editable text posts, and ${state.mediaPostIds.length.toLocaleString()} link/media/crossposts.`;
+          } else {
+            csvBox.className = 'alert-box warn';
+            csvBox.textContent = '';
+            const span = document.createElement('span');
+            span.textContent = 'No comments.csv or posts.csv loaded yet. Load your export in Tab 1 or pick CSVs here: ';
+            const btn = document.createElement('button');
+            btn.className = 'sm'; btn.style.marginLeft = '6px'; btn.textContent = 'Load CSV Files';
+            btn.onclick = () => filesInput.click();
+            csvBox.append(span, btn);
+          }
+        } else {
+          csvBox.classList.add('hidden');
+        }
+
+        // Runtime estimate
+        const delaySec = (parseInt(delaySel.value, 10) || 2200) / 1000;
+        const runtimeBox = document.getElementById('runtimeBox');
+        if (state.sourceMode === 'csv') {
+          const cCnt = chkComments.checked ? state.commentIds.length : 0;
+          const tpCnt = chkPosts.checked ? state.textPostIds.length : 0;
+          const mpCnt = chkPosts.checked ? state.mediaPostIds.length : 0;
+          let ops = 0;
+          if (mode === 'overwrite_only') ops = cCnt + tpCnt;
+          else if (mode === 'delete_only') ops = cCnt + tpCnt + mpCnt;
+          else ops = (cCnt + tpCnt) * 2 + mpCnt;
+          const mins = Math.max(1, Math.round((ops * delaySec) / 60));
+          runtimeBox.className = ops > 0 ? 'alert-box ok' : 'alert-box warn';
+          runtimeBox.textContent = ops > 0
+            ? `Estimated live run: ${ops.toLocaleString()} API actions (~${mins} min at ${delaySec}s/action). Keep your browser awake — progress auto-saves every item so you can Pause/Resume anytime.`
+            : 'Load comments.csv / posts.csv (or switch to Quick Mode) to generate an active queue.';
+        } else {
+          runtimeBox.className = 'alert-box ok';
+          runtimeBox.textContent = 'Quick Mode fetches your live profile listings on old.reddit.com (up to ~1,000 comments + ~1,000 posts). Ideal if you do not have a Data Export ZIP.';
+        }
+
+        const badge = document.getElementById('safetyBadge');
+        if (chkDryRun.checked) {
+          badge.className = 'pill warn';
+          badge.textContent = 'DRY RUN · SAFE PREVIEW';
+        } else {
+          badge.className = 'pill danger';
+          badge.textContent = 'LIVE MODE · WILL MODIFY / DELETE';
+        }
+
+        const code = buildPayloadScript();
+        scriptOut.value = code;
+        document.getElementById('scriptSizeBadge').textContent = `${(new Blob([code]).size / 1024).toFixed(1)} KB`;
+      }
+
+      async function copyText(str, btn, okLabel) {
+        try {
+          await navigator.clipboard.writeText(str);
+          const orig = btn.textContent;
+          btn.textContent = okLabel;
+          setTimeout(() => { btn.textContent = orig; }, 1800);
+        } catch {
+          alert('Clipboard blocked by browser — select the text manually and press Ctrl+C.');
+        }
+      }
+
+      document.getElementById('copyScriptBtn').addEventListener('click', () =>
+        copyText(scriptOut.value, document.getElementById('copyScriptBtn'), 'Copied!')
+      );
+      document.getElementById('downloadScriptBtn').addEventListener('click', () => {
+        const blob = new Blob([scriptOut.value], { type: 'application/javascript' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `de-reddit-${strategySel.value}.js`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      document.getElementById('copyResetBtn').addEventListener('click', () => {
+        const oneLiner = "Object.keys(localStorage).filter(k=>k.startsWith('dereddit_')).forEach(k=>localStorage.removeItem(k));console.log('de-reddit checkpoints cleared');";
+        copyText(oneLiner, document.getElementById('copyResetBtn'), 'Copied Reset!');
+      });
+
+      // ==================== TAB 3: EXIT CHECKLIST ====================
+      const CL_KEY = 'dereddit_checklist_v1';
+      const CHECKLIST_DATA = [
+        {
+          group: '1. Prepare & Scrub History',
+          items: [
+            { id: 'c1', title: 'Download & unzip your Reddit Data Export', sub: 'Request at reddit.com/settings/data-request (Other + Full date range) so you bypass the 1,000-item cap.' },
+            { id: 'c2', title: 'Confirm no temporary ban is active', sub: 'Log in on desktop and confirm the suspension banner is gone — edits & deletes are blocked during bans.' },
+            { id: 'c3', title: 'Run Pass 1 (Overwrite Only) on old.reddit.com', sub: 'Use Tab 2 with Dry Run first, then run live overwrite across all editable comments and text posts.' },
+            { id: 'c4', title: 'Wait 6–24 hours, then run Pass 2 (Delete Only)', sub: 'Giving Reddit caches time to settle helps overwritten text stick before final deletion.' },
+            { id: 'c5', title: 'Check chat_history.csv for private DMs', sub: 'DMs and Reddit Chats survive account deletion under [deleted]. Manually delete or redact any sensitive messages first.' }
+          ]
+        },
+        {
+          group: '2. Disconnect & Delete Account',
+          items: [
+            { id: 'c6', title: 'Disconnect Google / Apple Sign-In & linked phone number', sub: 'Reddit Settings → Account. Set a standalone password if prompted so deletion succeeds.' },
+            { id: 'c7', title: 'Disable 2FA in Reddit Settings', sub: 'Safety & Privacy → Two-factor authentication (keep your Authenticator code open until deletion completes).' },
+            { id: 'c8', title: 'Permanently delete your Reddit account', sub: 'Settings → Account → Delete Account.' }
+          ]
+        },
+        {
+          group: '3. Security, Recovery Keys & Inbox',
+          items: [
+            { id: 'c9', title: 'Remove the old Reddit entry from your Authenticator app', sub: 'Delete it only after confirming account deletion succeeded.' },
+            { id: 'c10', title: 'Delete saved Reddit 2FA recovery / backup codes from cloud storage', sub: 'Search Google Drive, OneDrive, iCloud, or local notes for Reddit backup codes, delete them, and empty Trash.' },
+            { id: 'c11', title: 'Remove saved Reddit logins from password managers', sub: 'Check Edge Wallet (edge://wallet/passwords), Google Password Manager, Firefox (about:logins), or Bitwarden.' },
+            { id: 'c12', title: 'Bulk-delete all Reddit emails in Gmail (Desktop)', sub: 'Search from:(reddit.com OR redditmail.com) → switch sort to Most recent → Select All → Select all matching → Trash → Empty Trash now.' }
+          ]
+        },
+        {
+          group: '4. Wipe Browser & Mobile Traces',
+          items: [
+            { id: 'c13', title: 'Microsoft Edge (PC)', sub: 'Clear reddit & redd.it in edge://settings/siteData; search reddit in edge://history (Page Down → Ctrl+A → Delete).' },
+            { id: 'c14', title: 'Google Chrome (PC)', sub: 'Clear reddit & redd.it in chrome://settings/content/all; search & delete reddit in chrome://history.' },
+            { id: 'c15', title: 'Mozilla Firefox (PC)', sub: 'Press Ctrl+Shift+H → search reddit.com → right-click → Forget About This Site (repeat for redd.it).' },
+            { id: 'c16', title: 'Chrome (Android) & Reddit Mobile App', sub: 'Chrome: ⋮ → Settings → Site settings → Data stored → clear reddit & redd.it. App: App Info → Clear storage → Uninstall.' }
+          ]
+        },
+        {
+          group: '5. Optional Fresh-Start Guardrails',
+          items: [
+            { id: 'c17', title: 'If you ever create a minimal account later', sub: 'Wait until any prior suspension ended, clear cookies, avoid commercial VPN IPs at signup, register with Email + Password (not Google Sign-In), and disable all email notifications under Settings → Emails.' }
+          ]
+        }
+      ];
+
+      let checkedMap = JSON.parse(localStorage.getItem(CL_KEY) || '{}');
+      function saveChecklist() {
+        try { localStorage.setItem(CL_KEY, JSON.stringify(checkedMap)); } catch {}
+      }
+
+      function renderChecklist() {
+        const root = document.getElementById('checklistRoot');
+        root.textContent = '';
+        let total = 0, done = 0;
+
+        for (const sec of CHECKLIST_DATA) {
+          const g = document.createElement('div');
+          g.className = 'cl-group';
+          const h = document.createElement('h3');
+          h.textContent = sec.group;
+          g.appendChild(h);
+
+          for (const it of sec.items) {
+            total++;
+            const isDone = Boolean(checkedMap[it.id]);
+            if (isDone) done++;
+
+            const row = document.createElement('label');
+            row.className = 'cl-item' + (isDone ? ' done' : '');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = isDone;
+            cb.addEventListener('change', () => {
+              checkedMap[it.id] = cb.checked;
+              saveChecklist();
+              renderChecklist();
+            });
+            const txt = document.createElement('div');
+            const t = document.createElement('div'); t.className = 'cl-title'; t.textContent = it.title;
+            const s = document.createElement('div'); s.className = 'cl-sub'; s.textContent = it.sub;
+            txt.append(t, s);
+            row.append(cb, txt);
+            g.appendChild(row);
+          }
+          root.appendChild(g);
+        }
+
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById('clProgressFill').style.width = pct + '%';
+        document.getElementById('clProgressText').textContent = `${done} / ${total} (${pct}%)`;
+      }
+
+      document.getElementById('resetChecklistBtn').addEventListener('click', () => {
+        checkedMap = {};
+        saveChecklist();
+        renderChecklist();
+      });
+      document.getElementById('copyGmailQueryBtn').addEventListener('click', () =>
+        copyText('from:(reddit.com OR redditmail.com)', document.getElementById('copyGmailQueryBtn'), 'Copied Query!')
+      );
+
+      // Initial render
+      renderChecklist();
+      updateGenerator();
+    })();
+  </script>
+</body>
+</html>

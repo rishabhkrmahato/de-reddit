@@ -1,0 +1,36 @@
+{
+  "name": "de-reddit \u2014 Audit, Scrub & Exit Reddit",
+  "short_name": "de-reddit",
+  "description": "100% client-side, zero-subscription tool to audit your Reddit Data Export, overwrite & delete your entire history past the 1,000-item cap, and wipe traces cleanly.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1016",
+  "theme_color": "#0f1016",
+  "orientation": "any",
+  "categories": [
+    "utilities",
+    "productivity",
+    "privacy"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
