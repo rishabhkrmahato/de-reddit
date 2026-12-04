@@ -1,0 +1,30 @@
+# Project: de-reddit
+
+**Goal:** 100% client-side Reddit Data Export auditor and full-history overwrite/delete script generator that bypasses Reddit's 1,000-item listing cap with zero API keys. Runs offline from `index.html`, as an installable PWA, on GitHub Pages (`rishabhkrmahato.github.io/de-reddit/`), or via `drrkm.pages.dev/io/de-reddit/`.
+
+**Stack & Build:** Zero-build single-file vanilla HTML/CSS/JS (`index.html`), native `DecompressionStream` ZIP unpacker, standalone DevTools console script (`quick-nuke.js`), Service Worker (`sw.js`), Web App Manifest (`manifest.webmanifest`). No GitHub Actions workflows.
+
+## Key Files
+
+- `index.html` — Main app: `.zip`/folder/CSV export parser, Guided & Nerd modes, script generator, interactive exit checklist, and SW registration.
+- `quick-nuke.js` — Standalone console script for accounts under ~1,000 items (`DRY_RUN = true` default, `localStorage` checkpoints).
+- `sw.js` — Service worker (`CACHE_NAME = 'de-reddit-v3.1'`); network-first navigations and stale-while-revalidate local asset caching.
+- `manifest.webmanifest` — PWA configuration referencing `./icons/*`.
+- `icons/` — App SVG favicon and PNG/maskable PWA icons (`192`, `512`).
+- `README.md` / `LICENSE` — Plain-English field guide, exit checklist, and MIT license.
+
+## Env / Secrets (Names Only)
+
+None
+
+## Current State & Quirks
+
+- **HEAD / Tag:** `94dc718` (`tag: v3.1` — `v3.1 Improve cleanup run status handling`).
+- **Deploy Trigger:** Static hosting (no CI/build step); pushing to `main` updates static Pages output directly.
+- **PWA Cache:** Must bump `CACHE_NAME` in `sw.js` (`de-reddit-v3.1`) whenever `index.html`, `quick-nuke.js`, `manifest.webmanifest`, or `icons/` change.
+- **Runtime Scope:** Generated scripts run in a desktop browser DevTools Console on `old.reddit.com` using legacy session endpoints (`/api/editusertext`, `/api/del`); Reddit Chat (Matrix) redaction is out of scope.
+- **SW Registration:** `sw.js` only registers on `https:`, `localhost`, or `127.0.0.1`; `file://` offline usage still works without SW.
+
+## Next Up (Queue)
+
+- None queued yet — add next task here (published as a zero-maintenance finished tool).
