@@ -452,7 +452,7 @@
             <h4>Before you start</h4>
             <ul>
               <li><strong>Serving a temporary suspension?</strong> Wait until it expires before scrubbing or deleting—Reddit locks edits while banned (the script also auto-detects active bans and stops safely).</li>
-              <li><strong>Desktop browser required for the wipe:</strong> Audit &amp; checklist work anywhere, including phones; running the wipe needs a desktop DevTools Console on <code class="inline">old.reddit.com</code>.</li>
+              <li><strong>Desktop browser required for the wipe:</strong> Audit &amp; checklist work anywhere, including phones; running the wipe needs a desktop DevTools Console on <code class="inline">www.reddit.com</code> (or <code class="inline">old.reddit.com</code>).</li>
               <li>
                 <strong>Under 1,000 items &amp; no ZIP yet?</strong>
                 <div style="margin-top:6px;">
@@ -539,7 +539,7 @@
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <h2>Generate Your Wipe Script</h2>
-            <p class="muted" style="margin:0;" id="wipeSubtitle">Safest defaults are pre-selected. Pick your pass, copy, and paste into <code class="inline">old.reddit.com</code>.</p>
+            <p class="muted" style="margin:0;" id="wipeSubtitle">Safest defaults are pre-selected. Pick your pass, copy, and paste into <code class="inline">www.reddit.com</code>.</p>
           </div>
           <span id="desktopBadge" class="pill hidden">Desktop browser ready</span>
         </div>
@@ -646,7 +646,7 @@
             <button class="primary lg" id="copyScriptBtn" disabled>Copy Wipe Script</button>
             <button class="sm" id="peekScriptBtn">Peek at script</button>
             <button class="sm hidden" id="downloadScriptBtn" disabled>Download .js</button>
-            <button class="sm ghost hidden" id="copyResetBtn" title="Copy one-liner to clear saved localStorage checkpoints on old.reddit.com">Copy Checkpoint Reset</button>
+            <button class="sm ghost hidden" id="copyResetBtn" title="Copy one-liner to clear saved localStorage checkpoints on www.reddit.com">Copy Checkpoint Reset</button>
           </div>
         </div>
 
@@ -663,8 +663,8 @@
           <div class="step-box">
             <div class="step-num">1</div>
             <div class="step-body">
-              <strong>Open <code class="inline">old.reddit.com</code></strong><br />
-              Log into your account at <a href="https://old.reddit.com" target="_blank" rel="noopener noreferrer"><code class="inline">https://old.reddit.com</code></a> (not <code class="inline">www.reddit.com</code>). Confirm no temporary ban banner is active.
+              <strong>Open <code class="inline">www.reddit.com</code></strong><br />
+              Log into your account at <a href="https://www.reddit.com" target="_blank" rel="noopener noreferrer"><code class="inline">https://www.reddit.com</code></a> (<code class="inline">old.reddit.com</code> also works if your account has access). Confirm no temporary ban banner is active.
             </div>
           </div>
           <div class="step-box">
@@ -685,7 +685,7 @@
             <div class="step-num">4</div>
             <div class="step-body">
               <strong>Run in the Background or Pause Anytime</strong><br />
-              Keep <code class="inline">old.reddit.com</code> in its own un-minimized window (with PC sleep off for long runs) so browser tab sleeping doesn't throttle it. Progress saves after every item—Stop and resume anytime.
+              Keep <code class="inline">www.reddit.com</code> in its own un-minimized window (with PC sleep off for long runs) so browser tab sleeping doesn't throttle it. Progress saves per domain after every item—Stop and resume anytime on the same domain.
             </div>
           </div>
         </div>
@@ -712,7 +712,7 @@
       </div>
 
       <div class="row-between" style="margin-top:22px;">
-        <span class="muted small">Finished Pass 1 &amp; Pass 2 on old.reddit.com?</span>
+        <span class="muted small">Finished Pass 1 &amp; Pass 2 on Reddit?</span>
         <button class="primary lg" id="goChecklistBottomBtn">Next: Final Exit Checklist →</button>
       </div>
     </section>
@@ -828,8 +828,14 @@
       const desktopBadge = document.getElementById('desktopBadge');
       function updateDeviceUI() {
         const isMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-        const isCoarseSmall = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 900);
-        const isMobile = isMobileUA || isCoarseSmall;
+        const isIpadDesktop = /Macintosh/i.test(navigator.userAgent) && (navigator.maxTouchPoints || 0) > 1;
+        const isTouchPrimary = Boolean(
+          window.matchMedia &&
+          window.matchMedia('(pointer: coarse)').matches &&
+          !window.matchMedia('(any-pointer: fine)').matches
+        );
+        const isSmallTouchScreen = (navigator.maxTouchPoints || 0) > 0 && Math.min(screen.width || 9999, screen.height || 9999) <= 500;
+        const isMobile = isMobileUA || isIpadDesktop || isTouchPrimary || isSmallTouchScreen;
         mobileNotice.classList.toggle('hidden', !isMobile);
         desktopBadge.classList.toggle('hidden', isMobile);
       }
@@ -888,7 +894,7 @@
         } else {
           const codeEl = document.createElement('code');
           codeEl.className = 'inline';
-          codeEl.textContent = 'old.reddit.com';
+          codeEl.textContent = 'www.reddit.com';
           wipeSubtitle.append(
             document.createTextNode('Safest defaults are pre-selected (2.2s delay, random gibberish). Pick your pass, copy, and paste into '),
             codeEl,
@@ -1722,8 +1728,8 @@
         const skippedMediaCount = (incPosts && mode === 'overwrite_only') ? state.mediaPostIds.length : 0;
 
         const headerNote = isCsv
-          ? `// de-reddit v3.2 | Data Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (mode === 'overwrite_only' ? state.textPostIds.length : (state.textPostIds.length + state.mediaPostIds.length)) : 0} posts)`
-          : `// de-reddit v3.2 | Quick Profile Mode (<1,000 items, no export required)`;
+          ? `// de-reddit v3.3 | Data Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (mode === 'overwrite_only' ? state.textPostIds.length : (state.textPostIds.length + state.mediaPostIds.length)) : 0} posts)`
+          : `// de-reddit v3.3 | Quick Profile Mode (<1,000 items, no export required)`;
 
         const queueBuilder = isCsv
           ? `  const splitIds = (s) => (s ? s.split(',').filter(Boolean) : []);
@@ -1786,7 +1792,7 @@
   }`;
 
         return `${headerNote}
-// Run while logged in at https://old.reddit.com (F12 -> Console)
+// Run while logged in at https://www.reddit.com (or old.reddit.com) (F12 -> Console)
 (async () => {
   const MODE = ${JSON.stringify(mode)};
   const OVERWRITE_STYLE = ${JSON.stringify(style)};
@@ -1839,10 +1845,11 @@
     (document.body || document.documentElement).appendChild(box);
   };
 
-  if (location.hostname !== 'old.reddit.com') {
-    const msg = 'Open https://old.reddit.com while logged in before running this script (current host: ' + location.hostname + ').';
+  const ALLOWED_HOSTS = ['www.reddit.com', 'old.reddit.com'];
+  if (!ALLOWED_HOSTS.includes(location.hostname)) {
+    const msg = 'Open https://www.reddit.com while logged in before running this script (current host: ' + location.hostname + ').';
     console.error('[de-reddit] ' + msg);
-    showEarlyError('Wrong Reddit domain', msg, 'https://old.reddit.com', 'Open old.reddit.com →');
+    showEarlyError('Wrong domain', msg, 'https://www.reddit.com', 'Open www.reddit.com →');
     return;
   }
 
@@ -1889,9 +1896,9 @@
   const domUser = domUserEl ? domUserEl.textContent.trim() : '';
   const safeDomUser = domUser && !/log\\s*in|sign\\s*up/i.test(domUser) ? domUser : '';
   const username = me?.name || safeDomUser;
-  const uh = window.r?.config?.modhash || document.querySelector('input[name="uh"]')?.value || me?.modhash;
+  const uh = me?.modhash || window.r?.config?.modhash || document.querySelector('input[name="uh"]')?.value;
   if (!username || !uh) {
-    const msg = 'Not logged in or modhash unavailable. Log in and refresh https://old.reddit.com, then try again.';
+    const msg = 'Not logged in or modhash unavailable. Log in and refresh https://www.reddit.com, then try again.';
     console.error('[de-reddit] ' + msg);
     showEarlyError('Login required', msg);
     return;
@@ -1986,7 +1993,7 @@
     cpRow.append(cpTxt, cpClr);
     hud.appendChild(cpRow);
   }
-  document.body.appendChild(hud);
+  (document.body || document.documentElement).appendChild(hud);
 
 ${queueBuilder}
 
@@ -2260,7 +2267,7 @@ ${queueBuilder}
           if (ops > 0) {
             const mins = Math.max(1, Math.round((ops * (delaySec + 0.4)) / 60));
             runtimeBox.className = 'alert-box ok';
-            runtimeBox.textContent = `Estimated live run: ${ops.toLocaleString()} actions (~${mins} min at ${delaySec}s/action). Keep old.reddit.com in its own un-minimized window — progress auto-saves every item so you can Pause/Resume anytime.`;
+            runtimeBox.textContent = `Estimated live run: ${ops.toLocaleString()} actions (~${mins} min at ${delaySec}s/action). Keep www.reddit.com in its own un-minimized window — progress auto-saves every item so you can Pause/Resume anytime.`;
             runtimeBox.classList.remove('hidden');
           } else {
             canCopy = false;
@@ -2282,7 +2289,7 @@ ${queueBuilder}
             runtimeBox.classList.remove('hidden');
           } else {
             runtimeBox.className = 'alert-box ok';
-            runtimeBox.textContent = 'Quick Mode fetches your live profile listings on old.reddit.com (up to ~1,000 comments + ~1,000 posts). Ideal if you do not have a Data Export ZIP.';
+            runtimeBox.textContent = 'Quick Mode fetches your live profile listings on www.reddit.com (up to ~1,000 comments + ~1,000 posts). Ideal if you do not have a Data Export ZIP.';
             runtimeBox.classList.remove('hidden');
           }
         }
@@ -2382,7 +2389,7 @@ ${queueBuilder}
           items: [
             { id: 'c1', title: 'Download your Reddit Data Export .zip', sub: 'Request at reddit.com/settings/data-request (Other + Full date range) so you bypass the 1,000-item cap.' },
             { id: 'c2', title: 'Confirm no temporary ban is active', sub: 'Log in on desktop and confirm the suspension banner is gone — edits & deletes are blocked during bans.' },
-            { id: 'c3', title: 'Run Pass 1 (Overwrite Only) on old.reddit.com', sub: 'Use Step 2 with Dry Run first, then run live overwrite across all editable comments and text posts.' },
+            { id: 'c3', title: 'Run Pass 1 (Overwrite Only) on www.reddit.com', sub: 'Use Step 2 with Dry Run first, then run live overwrite across all editable comments and text posts.' },
             { id: 'c4', title: 'Wait 6–24 hours, then run Pass 2 (Delete Only)', sub: 'Giving Reddit caches time to settle helps overwritten text stick before final deletion.' },
             { id: 'c5', title: 'Check chat_history.csv for private DMs', sub: 'DMs and Reddit Chats survive account deletion under [deleted]. Manually delete or redact any sensitive messages first.' }
           ]

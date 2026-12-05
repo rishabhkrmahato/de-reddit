@@ -66,11 +66,11 @@ Open the [live app](https://drrkm.pages.dev/io/de-reddit/) (or local `index.html
 
 <br />
 
-### 3. Paste into `old.reddit.com` DevTools Console
+### 3. Paste into `www.reddit.com` DevTools Console
 
-Log into **`https://old.reddit.com`** in your desktop browser → press **`F12`** *(or `Cmd+Option+J` on Mac)* → open **Console** *(type `allow pasting` if prompted)* → paste the copied script and press Enter.
+Log into **`https://www.reddit.com`** *(or `old.reddit.com` if your account has access)* in your desktop browser → press **`F12`** *(or `Cmd+Option+J` on Mac)* → open **Console** *(type `allow pasting` if prompted)* → paste the copied script and press Enter.
 
-* **Running in the background:** For large histories (30–90 min), keep `old.reddit.com` in its **own separate, un-minimized window** and temporarily set PC sleep to **Never** so browser tab sleeping doesn't throttle timers.
+* **Running in the background:** For large histories (30–90 min), keep `www.reddit.com` in its **own separate, un-minimized window** and temporarily set PC sleep to **Never** so browser tab sleeping doesn't throttle timers.
 * **Pause & resume anytime:** A floating HUD tracks progress, live ETA, and checkpoints every finished item locally in `localStorage`. You can stop, close the tab, and paste again later right where you left off.
 
 <br />
@@ -146,7 +146,7 @@ Log into **`https://old.reddit.com`** in your desktop browser → press **`F12`*
 ### 1. Scrub & Delete Account
 - [ ] Download your Reddit Data Export `.zip` (`reddit.com/settings/data-request`).
 - [ ] Confirm no temporary suspension is active.
-- [ ] Run **Pass 1 (`Overwrite Only`)** on `old.reddit.com`, wait 6–24 hours, then run **Pass 2 (`Delete Only`)**.
+- [ ] Run **Pass 1 (`Overwrite Only`)** on `www.reddit.com`, wait 6–24 hours, then run **Pass 2 (`Delete Only`)**.
 - [ ] Check `chat_history.csv` and redact any sensitive DMs before deleting.
 - [ ] Unlink **Google / Apple Sign-In** and any **linked phone number** in Reddit Settings (set a standalone password if prompted).
 - [ ] Turn off **2FA** inside Reddit Safety & Privacy settings (keep your authenticator code open until deletion completes).
@@ -173,7 +173,7 @@ Log into **`https://old.reddit.com`** in your desktop browser → press **`F12`*
 
 ## Zero-Maintenance Note
 
-This repository is intentionally built with **zero dependencies, zero backend servers, and zero Developer API keys**, talking directly to Reddit's long-standing legacy session endpoints (`/api/editusertext` and `/api/del`). It is published as a finished, self-contained tool — not an actively maintained SaaS product. If Reddit changes an endpoint down the road or you want to add new features, feel free to **fork it under the [MIT License](./LICENSE)** and make it yours.
+This repository is intentionally built with **zero dependencies, zero backend servers, and zero Developer API keys**, running directly on `www.reddit.com` (and `old.reddit.com`) against Reddit's long-standing legacy session endpoints (`/api/editusertext` and `/api/del`). It is published as a finished, self-contained tool — not an actively maintained SaaS product. If Reddit changes an endpoint down the road or you want to add new features, feel free to **fork it under the [MIT License](./LICENSE)** and make it yours.
 
 <br />
 

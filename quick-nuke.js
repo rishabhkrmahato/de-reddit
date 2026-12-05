@@ -1,12 +1,12 @@
 /*
- * de-reddit v3.2 | quick-nuke.js (Standalone Mode — No Data Export Required)
+ * de-reddit v3.3 | quick-nuke.js (Standalone Mode — No Data Export Required)
  * ------------------------------------------------------------------------
  * Best for accounts with under ~1,000 comments and ~1,000 posts.
  * If you have MORE than 1,000 items, use index.html with your Reddit Data Export .zip
  * to bypass Reddit's 1,000-item profile listing cap.
  *
  * HOW TO USE:
- * 1. Log in at https://old.reddit.com in your desktop browser.
+ * 1. Log in at https://www.reddit.com (or old.reddit.com) in your desktop browser.
  * 2. Press F12 -> Console tab (type "allow pasting" if prompted).
  * 3. Adjust SETTINGS below (DRY_RUN defaults to true for safety).
  * 4. Paste this entire file into Console and press Enter.
@@ -74,10 +74,11 @@
     showEarlyError('Invalid MODE', msg);
     return;
   }
-  if (location.hostname !== 'old.reddit.com') {
-    const msg = 'Open https://old.reddit.com while logged in before running this script (current host: ' + location.hostname + ').';
+  const ALLOWED_HOSTS = ['www.reddit.com', 'old.reddit.com'];
+  if (!ALLOWED_HOSTS.includes(location.hostname)) {
+    const msg = 'Open https://www.reddit.com while logged in before running this script (current host: ' + location.hostname + ').';
     console.error('[de-reddit] ' + msg);
-    showEarlyError('Wrong Reddit domain', msg, 'https://old.reddit.com', 'Open old.reddit.com →');
+    showEarlyError('Wrong domain', msg, 'https://www.reddit.com', 'Open www.reddit.com →');
     return;
   }
 
@@ -147,12 +148,12 @@
   const safeDomUser = domUser && !/log\s*in|sign\s*up/i.test(domUser) ? domUser : '';
   const username = me?.name || safeDomUser;
   const uh =
+    me?.modhash ||
     window.r?.config?.modhash ||
-    document.querySelector('input[name="uh"]')?.value ||
-    me?.modhash;
+    document.querySelector('input[name="uh"]')?.value;
 
   if (!username || !uh) {
-    const msg = 'Not logged in or modhash unavailable. Log in and refresh https://old.reddit.com, then try again.';
+    const msg = 'Not logged in or modhash unavailable. Log in and refresh https://www.reddit.com, then try again.';
     console.error('[de-reddit] ' + msg);
     showEarlyError('Login required', msg);
     return;
@@ -274,7 +275,7 @@
     hud.appendChild(cpRow);
   }
 
-  document.body.appendChild(hud);
+  (document.body || document.documentElement).appendChild(hud);
 
   // 4. API helper with 403 private/banned sub detection, 429/RATELIMIT handling, and abort awareness
   let consec403 = 0;
