@@ -1,5 +1,5 @@
 /*
- * de-reddit v3.1 | quick-nuke.js (Standalone Mode — No Data Export Required)
+ * de-reddit v3.2 | quick-nuke.js (Standalone Mode — No Data Export Required)
  * ------------------------------------------------------------------------
  * Best for accounts with under ~1,000 comments and ~1,000 posts.
  * If you have MORE than 1,000 items, use index.html with your Reddit Data Export .zip
@@ -22,19 +22,63 @@
   const DRY_RUN = true;               // Change to false when ready to actually modify/delete
   // ==================================================
 
+  // Abort any prior in-progress run & clear existing HUD before preflight checks
+  if (window.__deredditRun && typeof window.__deredditRun.abort === 'function') {
+    window.__deredditRun.abort();
+  }
+  const prevHud = document.getElementById('dereddit-hud');
+  if (prevHud) prevHud.remove();
+
+  const showEarlyError = (title, detail, linkUrl, linkLabel) => {
+    const prev = document.getElementById('dereddit-hud');
+    if (prev) prev.remove();
+    const box = document.createElement('div');
+    box.id = 'dereddit-hud';
+    Object.assign(box.style, {
+      position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
+      width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '14px 16px', borderRadius: '12px',
+      background: '#14161e', color: '#f1f5f9', border: '1px solid #2d3142', borderTop: '3px solid #ef4444',
+      boxShadow: '0 12px 32px rgba(0,0,0,0.48)',
+      fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', fontSize: '13px', lineHeight: '1.45'
+    });
+    const hdr = document.createElement('div');
+    Object.assign(hdr.style, { fontWeight: '700', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', color: '#fca5a5' });
+    const tEl = document.createElement('span');
+    tEl.textContent = 'de-reddit · ' + title;
+    const xBtn = document.createElement('button');
+    xBtn.textContent = '×';
+    xBtn.title = 'Close';
+    Object.assign(xBtn.style, { background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '16px', lineHeight: '1', cursor: 'pointer', padding: '0 2px' });
+    xBtn.onclick = () => box.remove();
+    hdr.append(tEl, xBtn);
+    const msg = document.createElement('div');
+    Object.assign(msg.style, { color: '#cbd5e1', fontSize: '12px' });
+    msg.textContent = detail;
+    box.append(hdr, msg);
+    if (linkUrl && linkLabel) {
+      const a = document.createElement('a');
+      a.href = linkUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = linkLabel;
+      Object.assign(a.style, { display: 'inline-block', marginTop: '8px', color: '#ff5722', fontWeight: '600', fontSize: '12px', textDecoration: 'underline' });
+      box.appendChild(a);
+    }
+    (document.body || document.documentElement).appendChild(box);
+  };
+
   const ALLOWED_MODES = ['overwrite_only', 'delete_only', 'overwrite_and_delete'];
   if (!ALLOWED_MODES.includes(MODE)) {
-    console.error('[de-reddit] Invalid MODE:', MODE, 'Expected one of:', ALLOWED_MODES.join(', '));
+    const msg = 'Invalid MODE: ' + MODE + '. Expected one of: ' + ALLOWED_MODES.join(', ');
+    console.error('[de-reddit] ' + msg);
+    showEarlyError('Invalid MODE', msg);
     return;
   }
   if (location.hostname !== 'old.reddit.com') {
-    console.error('[de-reddit] Open https://old.reddit.com while logged in before running this script.');
+    const msg = 'Open https://old.reddit.com while logged in before running this script (current host: ' + location.hostname + ').';
+    console.error('[de-reddit] ' + msg);
+    showEarlyError('Wrong Reddit domain', msg, 'https://old.reddit.com', 'Open old.reddit.com →');
     return;
-  }
-
-  // Abort any prior in-progress run before starting a new one (prevents ghost background loops)
-  if (window.__deredditRun && typeof window.__deredditRun.abort === 'function') {
-    window.__deredditRun.abort();
   }
 
   let paused = false;
@@ -87,24 +131,39 @@
   async function fetchMe() {
     try {
       const r = await fetch('/api/me.json', { credentials: 'include' });
-      if (r.ok) return (await r.json())?.data || null;
-    } catch {}
-    return null;
+      if (r.status !== 200) return { ok: false, status: r.status, networkError: false };
+      const json = await r.json().catch(() => null);
+      if (!json || typeof json !== 'object') return { ok: false, status: r.status, networkError: false };
+      return { ok: true, data: json.data || null };
+    } catch {
+      return { ok: false, status: 0, networkError: true };
+    }
   }
 
-  const me = await fetchMe();
-  const username = me?.name || document.querySelector('.user a')?.textContent?.trim();
+  const meRes = await fetchMe();
+  const me = meRes.ok ? meRes.data : null;
+  const domUserEl = document.querySelector('.user a:not(.login-required)');
+  const domUser = domUserEl ? domUserEl.textContent.trim() : '';
+  const safeDomUser = domUser && !/log\s*in|sign\s*up/i.test(domUser) ? domUser : '';
+  const username = me?.name || safeDomUser;
   const uh =
     window.r?.config?.modhash ||
     document.querySelector('input[name="uh"]')?.value ||
     me?.modhash;
 
   if (!username || !uh) {
-    console.error('[de-reddit] Not logged in or modhash unavailable. Refresh https://old.reddit.com while logged in and try again.');
+    const msg = 'Not logged in or modhash unavailable. Log in and refresh https://old.reddit.com, then try again.';
+    console.error('[de-reddit] ' + msg);
+    showEarlyError('Login required', msg);
     return;
   }
   if (me?.is_suspended) {
-    console.error('[de-reddit] This account is currently suspended. Wait until the suspension expires before running.');
+    let msg = 'Reddit blocks edits and deletes during a suspension. Wait until the suspension expires before running.';
+    if (typeof me.suspension_expiration_utc === 'number' && me.suspension_expiration_utc > 0) {
+      msg += ' Expires: ' + new Date(me.suspension_expiration_utc * 1000).toLocaleString();
+    }
+    console.error('[de-reddit] ' + msg);
+    showEarlyError('Account suspended', msg);
     return;
   }
 
@@ -219,6 +278,7 @@
 
   // 4. API helper with 403 private/banned sub detection, 429/RATELIMIT handling, and abort awareness
   let consec403 = 0;
+  let consecBadJson = 0;
 
   async function apiPost(endpoint, params, attempt = 1) {
     if (stopped) return { ok: false, fatal: false, aborted: true, reason: 'stopped' };
@@ -229,7 +289,7 @@
       res = await fetch(endpoint, {
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Modhash': uh },
         body
       });
     } catch {
@@ -246,16 +306,29 @@
     }
 
     if (res.status === 403) {
-      consec403++;
       const checkMe = await fetchMe();
-      if (!checkMe?.name) {
+      if (checkMe.networkError) {
+        return { ok: false, fatal: false, transient: true, reason: 'HTTP 403 + network hiccup during session check' };
+      }
+      if (checkMe.status === 401 || (checkMe.ok && !checkMe.data?.name)) {
         return { ok: false, fatal: true, reason: 'HTTP 403 (logged out — refresh & log in)' };
       }
-      if (checkMe.is_suspended) {
+      if (checkMe.ok && checkMe.data?.is_suspended) {
         return { ok: false, fatal: true, reason: 'HTTP 403 (account suspended)' };
       }
+      if (!checkMe.ok) {
+        if (checkMe.status === 403) {
+          consec403++;
+          if (consec403 >= 15) return { ok: false, fatal: true, reason: '15 consecutive HTTP 403 errors — stopping for safety' };
+        }
+        return { ok: false, fatal: false, transient: true, reason: 'HTTP 403 (session verify failed: HTTP ' + checkMe.status + ')' };
+      }
+      consec403++;
       if (consec403 >= 15) {
         return { ok: false, fatal: true, reason: '15 consecutive HTTP 403 errors — stopping for safety' };
+      }
+      if (endpoint === '/api/editusertext') {
+        return { ok: false, fatal: false, permanentEditBlock: true, reason: 'HTTP 403 (sub ban / private / quarantined — edit blocked)' };
       }
       return { ok: false, fatal: false, alreadyGone: true, reason: 'HTTP 403 (private/banned/quarantined sub — skipped)' };
     }
@@ -279,6 +352,15 @@
     }
 
     const json = await res.json().catch(() => null);
+    if (json !== null) {
+      consecBadJson = 0;
+    } else if (res.ok) {
+      consecBadJson++;
+      if (consecBadJson >= 5) {
+        return { ok: false, fatal: true, reason: '5 consecutive non-JSON responses (session redirect or challenge page)' };
+      }
+      return { ok: false, fatal: false, transient: true, reason: 'Non-JSON HTTP ' + res.status + ' response' };
+    }
     const errors = json?.json?.errors || [];
     if (errors.length > 0) {
       const flat = errors.map((e) => e.join(':')).join(' | ');
@@ -344,7 +426,11 @@
       }
 
       const data = await res.json().catch(() => null);
-      const children = data?.data?.children || [];
+      if (!data || !data.data) {
+        truncated = true;
+        break;
+      }
+      const children = data.data.children || [];
       if (!children.length) break;
 
       for (const c of children) {
@@ -354,10 +440,10 @@
           (Boolean(c.data.is_self) && Boolean(c.data.selftext && c.data.selftext.trim().length > 0));
         list.push({ id: c.data.name, canEdit });
       }
-      after = data?.data?.after;
+      after = data.data.after;
       setStatus('Collected ' + list.length + ' ' + type + '...');
       if (!after) break;
-      await sleep(700);
+      await sleep(900);
     }
 
     if (truncated) {
@@ -402,7 +488,7 @@
 
   const updateHudMeta = (idx) => {
     const remaining = Math.max(0, queue.length - (idx + 1));
-    const etaMin = DRY_RUN ? 0 : Math.ceil((remaining * actionsPerItem * DELAY_MS) / 60000);
+    const etaMin = DRY_RUN ? 0 : Math.ceil((remaining * actionsPerItem * (DELAY_MS + 400)) / 60000);
     const etaStr = DRY_RUN ? '' : (' · ~' + etaMin + 'm left');
     hudStats.textContent = 'OK: ' + okCount + ' · Skipped: ' + skipCount + ' · Resumed: ' + resumedCount + etaStr;
   };

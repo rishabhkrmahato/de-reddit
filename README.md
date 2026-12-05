@@ -144,7 +144,7 @@ Log into **`https://old.reddit.com`** in your desktop browser → press **`F12`*
 <br />
 
 ### 1. Scrub & Delete Account
-- [x] Download your Reddit Data Export `.zip` (`reddit.com/settings/data-request`).
+- [ ] Download your Reddit Data Export `.zip` (`reddit.com/settings/data-request`).
 - [ ] Confirm no temporary suspension is active.
 - [ ] Run **Pass 1 (`Overwrite Only`)** on `old.reddit.com`, wait 6–24 hours, then run **Pass 2 (`Delete Only`)**.
 - [ ] Check `chat_history.csv` and redact any sensitive DMs before deleting.

@@ -6,9 +6,9 @@
 
 ## Key Files
 
-- `index.html` — Main app: `.zip`/folder/CSV export parser, Guided & Nerd modes, script generator, interactive exit checklist, and SW registration.
-- `quick-nuke.js` — Standalone console script for accounts under ~1,000 items (`DRY_RUN = true` default, `localStorage` checkpoints).
-- `sw.js` — Service worker (`CACHE_NAME = 'de-reddit-v3.1'`); network-first navigations and stale-while-revalidate local asset caching.
+- `index.html` — Main app: `file.slice()` ZIP/folder/CSV parser, cold-landing intro, Guided & Nerd modes, script generator, interactive exit checklist, and SW registration.
+- `quick-nuke.js` — Standalone console script for accounts under ~1,000 items (`DRY_RUN = true` default, `localStorage` checkpoints, 1:1 parity with `buildPayloadScript()`).
+- `sw.js` — Service worker (`CACHE_NAME = 'de-reddit-v3.2'`); network-first navigations and stale-while-revalidate local asset caching with top-level `waitUntil`.
 - `manifest.webmanifest` — PWA configuration referencing `./icons/*`.
 - `icons/` — App SVG favicon and PNG/maskable PWA icons (`192`, `512`).
 - `README.md` / `LICENSE` — Plain-English field guide, exit checklist, and MIT license.
@@ -19,10 +19,10 @@ None
 
 ## Current State & Quirks
 
-- **HEAD / Tag:** `94dc718` (`tag: v3.1` — `v3.1 Improve cleanup run status handling`).
+- **HEAD / Version:** Local `v3.2` pass over `94dc718` (`tag: v3.1`).
 - **Deploy Trigger:** Static hosting (no CI/build step); pushing to `main` updates static Pages output directly.
-- **PWA Cache:** Must bump `CACHE_NAME` in `sw.js` (`de-reddit-v3.1`) whenever `index.html`, `quick-nuke.js`, `manifest.webmanifest`, or `icons/` change.
-- **Runtime Scope:** Generated scripts run in a desktop browser DevTools Console on `old.reddit.com` using legacy session endpoints (`/api/editusertext`, `/api/del`); Reddit Chat (Matrix) redaction is out of scope.
+- **PWA Cache:** Must bump `CACHE_NAME` in `sw.js` (`de-reddit-v3.2`) whenever `index.html`, `quick-nuke.js`, `manifest.webmanifest`, or `icons/` change.
+- **Runtime Scope:** Generated scripts run in a desktop browser DevTools Console on `old.reddit.com` using legacy session endpoints (`/api/editusertext`, `/api/del`) with `X-Modhash`, non-JSON/403 guards, and visible early-exit HUD; Reddit Chat (Matrix) redaction is out of scope.
 - **SW Registration:** `sw.js` only registers on `https:`, `localhost`, or `127.0.0.1`; `file://` offline usage still works without SW.
 
 ## Next Up (Queue)

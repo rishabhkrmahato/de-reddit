@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f1016" id="metaTheme" />
   <meta name="description" content="100% local, zero-subscription tool to audit your Reddit Data Export, overwrite and delete your full history past the 1,000-item cap, and clean up traces." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://drrkm.pages.dev/io/de-reddit/" />
+  <meta property="og:title" content="de-reddit — Audit, Scrub &amp; Exit Reddit" />
+  <meta property="og:description" content="100% local, zero-subscription tool to audit your Reddit Data Export, overwrite and delete your full history past the 1,000-item cap, and clean up traces." />
+  <meta property="og:image" content="https://rishabhkrmahato.github.io/de-reddit/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="de-reddit — Audit, Scrub &amp; Exit Reddit" />
+  <meta name="twitter:description" content="100% local, zero-subscription tool to audit your Reddit Data Export, overwrite and delete your full history past the 1,000-item cap, and clean up traces." />
+  <meta name="twitter:image" content="https://rishabhkrmahato.github.io/de-reddit/icons/icon-512.png" />
   <title>de-reddit — Audit, Scrub &amp; Exit Reddit</title>
   <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -175,6 +184,7 @@
       margin-top: 18px;
       border-top: 1px solid var(--border);
     }
+    .side-section.no-divider { border-top: none; padding-top: 6px; }
     .side-heading {
       margin: 0 0 3px; font-size: 0.92rem; font-weight: 700;
       color: var(--muted); letter-spacing: -0.01em;
@@ -259,6 +269,10 @@
     }
     .explain-item h4 { margin: 0 0 4px; font-size: 0.83rem; color: var(--text); font-weight: 600; }
     .explain-item p { margin: 0; font-size: 0.79rem; color: var(--muted); line-height: 1.48; }
+    .explain-item ul { margin: 0; padding-left: 16px; font-size: 0.79rem; color: var(--muted); line-height: 1.48; }
+    .explain-item li { margin-bottom: 6px; }
+    .explain-item li:last-child { margin-bottom: 0; }
+    .explain-item strong { color: var(--text); }
 
     /* Bars & Charts */
     .stat-list { list-style: none; padding: 0; margin: 0; }
@@ -408,7 +422,7 @@
             <input type="file" id="filesInput" accept=".csv,.zip" multiple class="hidden" />
           </div>
           <p class="muted small" style="margin:12px 0 0;">
-            Don't have your export yet? Request it free at <code class="inline">reddit.com/settings/data-request</code> (choose <strong>Other</strong> + <strong>Full date range</strong>).
+            Don't have your export yet? Request it free at <a href="https://www.reddit.com/settings/data-request" target="_blank" rel="noopener noreferrer"><code class="inline">reddit.com/settings/data-request</code></a> (choose <strong>Other</strong> + <strong>Full date range</strong>).
           </p>
         </div>
 
@@ -422,6 +436,30 @@
               <button class="sm primary" id="goNukeBtn">Next: Prepare Wipe →</button>
               <button class="sm ghost" id="clearDataBtn">Clear</button>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="landingIntro" class="side-section">
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="explain-item">
+            <h4>Why this exists</h4>
+            <p>
+              Deleting a Reddit account only flips your username to <code class="inline">[deleted]</code> and leaves every comment and post online forever. After nearly two years, 55,000+ votes, and a context-blind automated ban, I hit the same wall everyone else does: Reddit locked down self-serve Developer API keys, breaking free scrubbers and pushing people toward monthly subscriptions just to leave once. <code class="inline">de-reddit</code> stays 100% local, zero-API-key, and free forever—drop your export <code class="inline">.zip</code>, audit your time, scrub past the 1,000-item cap, and walk away cleanly.
+            </p>
+          </div>
+          <div class="explain-item">
+            <h4>Before you start</h4>
+            <ul>
+              <li><strong>Serving a temporary suspension?</strong> Wait until it expires before scrubbing or deleting—Reddit locks edits while banned (the script also auto-detects active bans and stops safely).</li>
+              <li><strong>Desktop browser required for the wipe:</strong> Audit &amp; checklist work anywhere, including phones; running the wipe needs a desktop DevTools Console on <code class="inline">old.reddit.com</code>.</li>
+              <li>
+                <strong>Under 1,000 items &amp; no ZIP yet?</strong>
+                <div style="margin-top:6px;">
+                  <button type="button" class="sm" id="landingQuickModeBtn">Skip ZIP → Open Quick Mode</button>
+                </div>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
@@ -471,6 +509,13 @@
           <span class="muted small">Ready to scrub your history past Reddit's 1,000-item cap?</span>
           <button class="primary lg" id="goNukeBottomBtn">Next: Prepare Wipe Script →</button>
         </div>
+
+        <details id="whyCollapsed" class="hidden" style="margin-top:16px;">
+          <summary>Why this exists</summary>
+          <p class="muted small" style="margin:8px 0 0;line-height:1.5;">
+            Deleting a Reddit account only flips your username to <code class="inline">[deleted]</code> and leaves every comment and post online forever. After nearly two years, 55,000+ votes, and a context-blind automated ban, I hit the same wall everyone else does: Reddit locked down self-serve Developer API keys, breaking free scrubbers and pushing people toward monthly subscriptions just to leave once. <code class="inline">de-reddit</code> stays 100% local, zero-API-key, and free forever—drop your export <code class="inline">.zip</code>, audit your time, scrub past the 1,000-item cap, and walk away cleanly.
+          </p>
+        </details>
       </div>
     </section>
 
@@ -619,7 +664,7 @@
             <div class="step-num">1</div>
             <div class="step-body">
               <strong>Open <code class="inline">old.reddit.com</code></strong><br />
-              Log into your account at <code class="inline">https://old.reddit.com</code> (not <code class="inline">www.reddit.com</code>). Confirm no temporary ban banner is active.
+              Log into your account at <a href="https://old.reddit.com" target="_blank" rel="noopener noreferrer"><code class="inline">https://old.reddit.com</code></a> (not <code class="inline">www.reddit.com</code>). Confirm no temporary ban banner is active.
             </div>
           </div>
           <div class="step-box">
@@ -692,7 +737,7 @@
       </div>
 
       <!-- SIDE-CHARACTER SECTION: Field Guide -->
-      <div class="side-section" style="margin-top:8px;">
+      <div class="side-section no-divider" style="margin-top:8px;">
         <details>
           <summary>Quick Field Guide: Things Reddit Won't Tell You</summary>
           <ul>
@@ -790,9 +835,12 @@
       }
       updateDeviceUI();
       window.addEventListener('resize', updateDeviceUI);
-      document.getElementById('copyPcLinkBtn').addEventListener('click', () =>
-        copyText('https://drrkm.pages.dev/io/de-reddit/', document.getElementById('copyPcLinkBtn'), 'Link Copied!')
-      );
+      document.getElementById('copyPcLinkBtn').addEventListener('click', () => {
+        const shareUrl = location.protocol.startsWith('http')
+          ? location.href.split('#')[0]
+          : 'https://drrkm.pages.dev/io/de-reddit/';
+        copyText(shareUrl, document.getElementById('copyPcLinkBtn'), 'Link Copied!');
+      });
 
       // ==================== GUIDED VS NERD UI MODE (STATE ISOLATED) ====================
       const UI_MODE_KEY = 'dereddit_ui_mode';
@@ -834,9 +882,19 @@
         codeWrap.classList.toggle('hidden', !isNerd && !guidedPeekScript);
         peekScriptBtn.textContent = guidedPeekScript ? 'Hide script' : 'Peek at script';
 
-        wipeSubtitle.textContent = isNerd
-          ? 'Full control mode — customize source, delay, overwrite text, targets, and inspect raw JavaScript.'
-          : 'Safest defaults are pre-selected (2.2s delay, random gibberish). Pick your pass, copy, and paste into old.reddit.com.';
+        wipeSubtitle.textContent = '';
+        if (isNerd) {
+          wipeSubtitle.textContent = 'Full control mode — customize source, delay, overwrite text, targets, and inspect raw JavaScript.';
+        } else {
+          const codeEl = document.createElement('code');
+          codeEl.className = 'inline';
+          codeEl.textContent = 'old.reddit.com';
+          wipeSubtitle.append(
+            document.createTextNode('Safest defaults are pre-selected (2.2s delay, random gibberish). Pick your pass, copy, and paste into '),
+            codeEl,
+            document.createTextNode('.')
+          );
+        }
 
         updateGenerator();
       }
@@ -873,6 +931,11 @@
       document.getElementById('goNukeBtn').addEventListener('click', () => switchTab('nuke'));
       document.getElementById('goNukeBottomBtn').addEventListener('click', () => switchTab('nuke'));
       document.getElementById('goChecklistBottomBtn').addEventListener('click', () => switchTab('checklist'));
+      document.getElementById('landingQuickModeBtn').addEventListener('click', () => {
+        state.sourceMode = 'quick';
+        applyUiMode('nerd');
+        switchTab('nuke');
+      });
 
       // ==================== ZERO-DEPENDENCY BROWSER ZIP READER ====================
       const RELEVANT_FILES = new Set([
@@ -884,18 +947,20 @@
       ]);
 
       async function extractRelevantCsvsFromZip(file) {
-        const buf = await file.arrayBuffer();
-        const bytes = new Uint8Array(buf);
-        const view = new DataView(buf);
-        const len = bytes.length;
+        const len = file.size;
         if (len < 22) throw new Error('Not a valid ZIP archive.');
 
-        const minPos = Math.max(0, len - 65557);
+        const tailSize = Math.min(len, 65557);
+        const tailStart = len - tailSize;
+        const tailBuf = await file.slice(tailStart, len).arrayBuffer();
+        const tailBytes = new Uint8Array(tailBuf);
+        const tailView = new DataView(tailBuf);
+
         let eocd = -1;
-        for (let i = len - 22; i >= minPos; i--) {
-          if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) {
-            const cmtLen = view.getUint16(i + 20, true);
-            if (i + 22 + cmtLen === len) {
+        for (let i = tailSize - 22; i >= 0; i--) {
+          if (tailBytes[i] === 0x50 && tailBytes[i + 1] === 0x4b && tailBytes[i + 2] === 0x05 && tailBytes[i + 3] === 0x06) {
+            const cmtLen = tailView.getUint16(i + 20, true);
+            if (i + 22 + cmtLen === tailSize) {
               eocd = i;
               break;
             }
@@ -903,29 +968,37 @@
         }
         if (eocd === -1) throw new Error('ZIP directory not found.');
 
-        const totalEntries = view.getUint16(eocd + 10, true);
-        const cdSize = view.getUint32(eocd + 12, true);
-        const cdOffset = view.getUint32(eocd + 16, true);
+        const totalEntries = tailView.getUint16(eocd + 10, true);
+        const cdSize = tailView.getUint32(eocd + 12, true);
+        const cdOffset = tailView.getUint32(eocd + 16, true);
         if (totalEntries === 0xFFFF || cdSize === 0xFFFFFFFF || cdOffset === 0xFFFFFFFF) {
           throw new Error('ZIP64 archives are not supported directly in-browser.');
         }
+        if (cdOffset + cdSize > len) {
+          throw new Error('ZIP directory is truncated or corrupted.');
+        }
+
+        const cdBuf = await file.slice(cdOffset, cdOffset + cdSize).arrayBuffer();
+        const cdBytes = new Uint8Array(cdBuf);
+        const cdView = new DataView(cdBuf);
 
         const decoder = new TextDecoder('utf-8');
         const extracted = [];
-        let ptr = cdOffset;
+        let ptr = 0;
 
-        for (let idx = 0; idx < totalEntries && ptr + 46 <= len; idx++) {
-          if (view.getUint32(ptr, true) !== 0x02014b50) break;
-          const flags = view.getUint16(ptr + 8, true);
-          const method = view.getUint16(ptr + 10, true);
-          const compSize = view.getUint32(ptr + 20, true);
-          const uncompSize = view.getUint32(ptr + 24, true);
-          const nameLen = view.getUint16(ptr + 28, true);
-          const extraLen = view.getUint16(ptr + 30, true);
-          const commentLen = view.getUint16(ptr + 32, true);
-          const localOffset = view.getUint32(ptr + 42, true);
+        for (let idx = 0; idx < totalEntries && ptr + 46 <= cdBytes.length; idx++) {
+          if (cdView.getUint32(ptr, true) !== 0x02014b50) break;
+          const flags = cdView.getUint16(ptr + 8, true);
+          const method = cdView.getUint16(ptr + 10, true);
+          const compSize = cdView.getUint32(ptr + 20, true);
+          const uncompSize = cdView.getUint32(ptr + 24, true);
+          const nameLen = cdView.getUint16(ptr + 28, true);
+          const extraLen = cdView.getUint16(ptr + 30, true);
+          const commentLen = cdView.getUint16(ptr + 32, true);
+          const localOffset = cdView.getUint32(ptr + 42, true);
 
-          const fullName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+          if (ptr + 46 + nameLen > cdBytes.length) break;
+          const fullName = decoder.decode(cdBytes.subarray(ptr + 46, ptr + 46 + nameLen));
           ptr += 46 + nameLen + extraLen + commentLen;
 
           if (fullName.endsWith('/') || fullName.endsWith('\\')) continue;
@@ -936,13 +1009,20 @@
           if (compSize === 0xFFFFFFFF || uncompSize === 0xFFFFFFFF || localOffset === 0xFFFFFFFF) {
             throw new Error('ZIP64 entries are not supported directly in-browser.');
           }
-          if (localOffset + 30 > len || view.getUint32(localOffset, true) !== 0x04034b50) {
+          if (localOffset + 30 > len) {
             if (base === 'comments.csv' || base === 'posts.csv') throw new Error('Invalid local ZIP header for ' + base);
             continue;
           }
 
-          const localNameLen = view.getUint16(localOffset + 26, true);
-          const localExtraLen = view.getUint16(localOffset + 28, true);
+          const localHdrBuf = await file.slice(localOffset, localOffset + 30).arrayBuffer();
+          const localHdrView = new DataView(localHdrBuf);
+          if (localHdrView.getUint32(0, true) !== 0x04034b50) {
+            if (base === 'comments.csv' || base === 'posts.csv') throw new Error('Invalid local ZIP header for ' + base);
+            continue;
+          }
+
+          const localNameLen = localHdrView.getUint16(26, true);
+          const localExtraLen = localHdrView.getUint16(28, true);
           const dataStart = localOffset + 30 + localNameLen + localExtraLen;
           const dataEnd = dataStart + compSize;
           if (dataEnd > len) {
@@ -951,18 +1031,18 @@
           }
 
           try {
-            const rawSlice = bytes.subarray(dataStart, dataEnd);
             let text = '';
             if (compSize === 0) {
               text = '';
             } else if (method === 0) {
-              text = decoder.decode(rawSlice);
+              const rawBuf = await file.slice(dataStart, dataEnd).arrayBuffer();
+              text = decoder.decode(rawBuf);
             } else if (method === 8) {
               if (typeof DecompressionStream === 'undefined') {
                 throw new Error('Your browser does not support native ZIP decompression.');
               }
               const ds = new DecompressionStream('deflate-raw');
-              const stream = new Blob([rawSlice]).stream().pipeThrough(ds);
+              const stream = file.slice(dataStart, dataEnd).stream().pipeThrough(ds);
               text = await new Response(stream).text();
             } else {
               throw new Error('Unsupported ZIP compression method (' + method + ').');
@@ -1113,17 +1193,17 @@
       zipInput.addEventListener('change', (e) => {
         const list = Array.from(e.target.files || []);
         e.target.value = '';
-        handleFiles(list);
+        handleFiles(list, { replaceAll: true });
       });
       folderInput.addEventListener('change', (e) => {
         const list = Array.from(e.target.files || []);
         e.target.value = '';
-        handleFiles(list);
+        handleFiles(list, { replaceAll: true });
       });
       filesInput.addEventListener('change', (e) => {
         const list = Array.from(e.target.files || []);
         e.target.value = '';
-        handleFiles(list);
+        handleFiles(list, { replaceAll: false });
       });
 
       dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
@@ -1133,6 +1213,7 @@
         dropzone.classList.remove('dragover');
         const items = Array.from(e.dataTransfer.items || []);
         const collected = [];
+        let replaceAll = false;
 
         async function readEntry(entry) {
           if (entry.isFile) {
@@ -1151,15 +1232,17 @@
         // Capture all entries synchronously BEFORE awaiting (browsers clear DataTransfer after first await)
         if (items.length && items[0].webkitGetAsEntry) {
           const entries = items.map((it) => it.webkitGetAsEntry()).filter(Boolean);
+          replaceAll = entries.some((entry) => entry.isDirectory);
           for (const entry of entries) await readEntry(entry);
         } else {
           collected.push(...Array.from(e.dataTransfer.files || []));
         }
-        handleFiles(collected);
+        handleFiles(collected, { replaceAll });
       });
 
-      async function handleFiles(files) {
+      async function handleFiles(files, opts = {}) {
         if (!files.length) return;
+        const { replaceAll = false } = opts;
         setZipStatus(null, '');
 
         const zips = files.filter((f) => f.name.toLowerCase().endsWith('.zip'));
@@ -1167,12 +1250,14 @@
         const unsupported = files.filter((f) => !f.name.toLowerCase().endsWith('.zip') && !f.name.toLowerCase().endsWith('.csv'));
 
         let loadedAny = false;
+        let didReset = false;
 
         if (zips.length) {
           setZipStatus('info', `Unpacking ${zips[0].name} locally in memory...`);
           try {
             const extracted = await extractRelevantCsvsFromZip(zips[0]);
             resetLoadedData(); // Prevent mixing prior account/archive files
+            didReset = true;
             for (const item of extracted) {
               const rows = parseCSV(item.text);
               rawTables[item.name] = rows;
@@ -1189,23 +1274,28 @@
         }
 
         if (csvs.length) {
-          let matchedCsvs = 0;
-          for (const f of csvs) {
-            const name = f.name.toLowerCase();
-            if (!RELEVANT_FILES.has(name)) continue;
-            const text = await f.text();
-            const rows = parseCSV(text);
-            rawTables[name] = rows;
-            state.filesLoaded.set(name, rows.length);
-            matchedCsvs++;
-            loadedAny = true;
-          }
-          if (!zips.length && matchedCsvs === 0) {
+          const validCsvs = csvs.filter((f) => RELEVANT_FILES.has(f.name.toLowerCase()));
+          if (!zips.length && validCsvs.length === 0) {
             setZipStatus(
               'warn',
               'None of the selected CSVs matched Reddit export files (expected comments.csv, posts.csv, post_votes.csv, etc.). Drop the original .zip or extracted export folder.'
             );
             return;
+          }
+          if (validCsvs.length > 0 && !didReset) {
+            const hasOverlap = state.filesLoaded.size > 0 && validCsvs.some((f) => state.filesLoaded.has(f.name.toLowerCase()));
+            if (replaceAll || hasOverlap) {
+              resetLoadedData();
+              didReset = true;
+            }
+          }
+          for (const f of validCsvs) {
+            const name = f.name.toLowerCase();
+            const text = await f.text();
+            const rows = parseCSV(text);
+            rawTables[name] = rows;
+            state.filesLoaded.set(name, rows.length);
+            loadedAny = true;
           }
         }
 
@@ -1222,6 +1312,11 @@
           computeAudit();
           renderAudit();
           updateGenerator();
+          if (!checkedMap.c1) {
+            checkedMap.c1 = true;
+            saveChecklist();
+            renderChecklist();
+          }
         }
       }
 
@@ -1233,11 +1328,13 @@
         }
         state.commentIds = Array.from(cSet);
 
+        const pSeen = new Set();
         const tpSet = new Set();
         const mpSet = new Set();
         for (const r of (rawTables['posts.csv'] || [])) {
           const id = cleanId(r.id);
-          if (!id) continue;
+          if (!id || pSeen.has(id)) continue;
+          pSeen.add(id);
           if (r.body && r.body.trim().length > 0) tpSet.add(id);
           else mpSet.add(id);
         }
@@ -1254,8 +1351,24 @@
       }
 
       function computeAudit() {
-        const comments = rawTables['comments.csv'] || [];
-        const posts = rawTables['posts.csv'] || [];
+        const seenCommentIds = new Set();
+        const comments = [];
+        for (const c of (rawTables['comments.csv'] || [])) {
+          const id = cleanId(c.id);
+          if (!id || seenCommentIds.has(id)) continue;
+          seenCommentIds.add(id);
+          comments.push(c);
+        }
+
+        const seenPostIds = new Set();
+        const posts = [];
+        for (const p of (rawTables['posts.csv'] || [])) {
+          const id = cleanId(p.id);
+          if (!id || seenPostIds.has(id)) continue;
+          seenPostIds.add(id);
+          posts.push(p);
+        }
+
         const pVotes = rawTables['post_votes.csv'] || [];
         const cVotes = rawTables['comment_votes.csv'] || [];
 
@@ -1380,8 +1493,13 @@
       function renderAudit() {
         const wrap = document.getElementById('loadedFilesWrap');
         const results = document.getElementById('auditResults');
+        const landingIntro = document.getElementById('landingIntro');
+        const whyCollapsed = document.getElementById('whyCollapsed');
         const chips = document.getElementById('fileChips');
         chips.textContent = '';
+
+        if (landingIntro) landingIntro.classList.toggle('hidden', state.filesLoaded.size > 0);
+        if (whyCollapsed) whyCollapsed.classList.toggle('hidden', state.filesLoaded.size === 0);
 
         if (!state.filesLoaded.size) {
           wrap.classList.add('hidden');
@@ -1604,8 +1722,8 @@
         const skippedMediaCount = (incPosts && mode === 'overwrite_only') ? state.mediaPostIds.length : 0;
 
         const headerNote = isCsv
-          ? `// de-reddit v3.1 | Data Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (mode === 'overwrite_only' ? state.textPostIds.length : (state.textPostIds.length + state.mediaPostIds.length)) : 0} posts)`
-          : `// de-reddit v3.1 | Quick Profile Mode (<1,000 items, no export required)`;
+          ? `// de-reddit v3.2 | Data Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (mode === 'overwrite_only' ? state.textPostIds.length : (state.textPostIds.length + state.mediaPostIds.length)) : 0} posts)`
+          : `// de-reddit v3.2 | Quick Profile Mode (<1,000 items, no export required)`;
 
         const queueBuilder = isCsv
           ? `  const splitIds = (s) => (s ? s.split(',').filter(Boolean) : []);
@@ -1627,7 +1745,11 @@
       for (let attempt = 1; attempt <= 4 && !stopped; attempt++) {
         try { res = await fetch(url, { credentials: 'include' }); } catch { res = null; }
         if (res && res.ok) break;
-        if (res && (res.status === 401 || res.status === 403)) { truncated = true; break; }
+        if (res && (res.status === 401 || res.status === 403)) {
+          console.error('[de-reddit] Cannot read ' + type + ' listing: HTTP ' + res.status);
+          truncated = true;
+          break;
+        }
         const waitMs = res && res.status === 429
           ? (Math.max(parseInt(res.headers.get('retry-after') || '45', 10) || 45, 25) * 1000)
           : 8000;
@@ -1636,17 +1758,18 @@
       }
       if (stopped || !res || !res.ok) { if (!stopped) truncated = true; break; }
       const data = await res.json().catch(() => null);
-      const children = data?.data?.children || [];
+      if (!data || !data.data) { truncated = true; break; }
+      const children = data.data.children || [];
       if (!children.length) break;
       for (const c of children) {
         if (!c?.data?.name) continue;
         const canEdit = type === 'comments' || (Boolean(c.data.is_self) && Boolean(c.data.selftext && c.data.selftext.trim().length > 0));
         list.push({ id: c.data.name, canEdit });
       }
-      after = data?.data?.after;
+      after = data.data.after;
       setStatus('Collected ' + list.length + ' ' + type + '...');
       if (!after) break;
-      await sleep(700);
+      await sleep(900);
     }
     if (truncated) { listingFailed = true; console.warn('[de-reddit] Listing pagination for ' + type + ' ended early due to a network/HTTP error.'); }
     if (list.length >= 950) console.warn('[de-reddit] Hit Reddit ~1,000-item listing cap on ' + type + '. Use Data Export Mode for older items.');
@@ -1671,14 +1794,56 @@
   const DELAY_MS = ${delayMs};
   const DRY_RUN = ${dryRun};
 
-  if (location.hostname !== 'old.reddit.com') {
-    console.error('[de-reddit] Open https://old.reddit.com while logged in before running this script.');
-    return;
-  }
-
   // Abort any prior active run before starting a new one (prevents ghost background loops)
   if (window.__deredditRun && typeof window.__deredditRun.abort === 'function') {
     window.__deredditRun.abort();
+  }
+  const existingHud = document.getElementById('dereddit-hud');
+  if (existingHud) existingHud.remove();
+
+  const showEarlyError = (title, detail, linkUrl, linkLabel) => {
+    const prev = document.getElementById('dereddit-hud');
+    if (prev) prev.remove();
+    const box = document.createElement('div');
+    box.id = 'dereddit-hud';
+    Object.assign(box.style, {
+      position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
+      width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '14px 16px', borderRadius: '12px',
+      background: '#14161e', color: '#f1f5f9', border: '1px solid #2d3142', borderTop: '3px solid #ef4444',
+      boxShadow: '0 12px 32px rgba(0,0,0,0.48)',
+      fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', fontSize: '13px', lineHeight: '1.45'
+    });
+    const hdr = document.createElement('div');
+    Object.assign(hdr.style, { fontWeight: '700', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', color: '#fca5a5' });
+    const tEl = document.createElement('span');
+    tEl.textContent = 'de-reddit · ' + title;
+    const xBtn = document.createElement('button');
+    xBtn.textContent = '×';
+    xBtn.title = 'Close';
+    Object.assign(xBtn.style, { background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '16px', lineHeight: '1', cursor: 'pointer', padding: '0 2px' });
+    xBtn.onclick = () => box.remove();
+    hdr.append(tEl, xBtn);
+    const msg = document.createElement('div');
+    Object.assign(msg.style, { color: '#cbd5e1', fontSize: '12px' });
+    msg.textContent = detail;
+    box.append(hdr, msg);
+    if (linkUrl && linkLabel) {
+      const a = document.createElement('a');
+      a.href = linkUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = linkLabel;
+      Object.assign(a.style, { display: 'inline-block', marginTop: '8px', color: '#ff5722', fontWeight: '600', fontSize: '12px', textDecoration: 'underline' });
+      box.appendChild(a);
+    }
+    (document.body || document.documentElement).appendChild(box);
+  };
+
+  if (location.hostname !== 'old.reddit.com') {
+    const msg = 'Open https://old.reddit.com while logged in before running this script (current host: ' + location.hostname + ').';
+    console.error('[de-reddit] ' + msg);
+    showEarlyError('Wrong Reddit domain', msg, 'https://old.reddit.com', 'Open old.reddit.com →');
+    return;
   }
 
   let paused = false, stopped = false;
@@ -1709,20 +1874,35 @@
   async function fetchMe() {
     try {
       const r = await fetch('/api/me.json', { credentials: 'include' });
-      if (r.ok) return (await r.json())?.data || null;
-    } catch {}
-    return null;
+      if (r.status !== 200) return { ok: false, status: r.status, networkError: false };
+      const json = await r.json().catch(() => null);
+      if (!json || typeof json !== 'object') return { ok: false, status: r.status, networkError: false };
+      return { ok: true, data: json.data || null };
+    } catch {
+      return { ok: false, status: 0, networkError: true };
+    }
   }
 
-  const me = await fetchMe();
-  const username = me?.name || document.querySelector('.user a')?.textContent?.trim();
+  const meRes = await fetchMe();
+  const me = meRes.ok ? meRes.data : null;
+  const domUserEl = document.querySelector('.user a:not(.login-required)');
+  const domUser = domUserEl ? domUserEl.textContent.trim() : '';
+  const safeDomUser = domUser && !/log\\s*in|sign\\s*up/i.test(domUser) ? domUser : '';
+  const username = me?.name || safeDomUser;
   const uh = window.r?.config?.modhash || document.querySelector('input[name="uh"]')?.value || me?.modhash;
   if (!username || !uh) {
-    console.error('[de-reddit] Not logged in or modhash unavailable. Refresh https://old.reddit.com while logged in and try again.');
+    const msg = 'Not logged in or modhash unavailable. Log in and refresh https://old.reddit.com, then try again.';
+    console.error('[de-reddit] ' + msg);
+    showEarlyError('Login required', msg);
     return;
   }
   if (me?.is_suspended) {
-    console.error('[de-reddit] Account is currently suspended. Wait until the ban expires before running.');
+    let msg = 'Reddit blocks edits and deletes during a suspension. Wait until the suspension expires before running.';
+    if (typeof me.suspension_expiration_utc === 'number' && me.suspension_expiration_utc > 0) {
+      msg += ' Expires: ' + new Date(me.suspension_expiration_utc * 1000).toLocaleString();
+    }
+    console.error('[de-reddit] ' + msg);
+    showEarlyError('Account suspended', msg);
     return;
   }
 
@@ -1822,7 +2002,7 @@ ${queueBuilder}
     return;
   }
 
-  let consec403 = 0;
+  let consec403 = 0, consecBadJson = 0;
 
   async function apiPost(endpoint, params, attempt = 1) {
     if (stopped) return { ok: false, fatal: false, aborted: true, reason: 'stopped' };
@@ -1831,7 +2011,7 @@ ${queueBuilder}
     try {
       res = await fetch(endpoint, {
         method: 'POST', credentials: 'include',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Modhash': uh }, body
       });
     } catch {
       if (attempt <= 3 && !stopped) { setStatus('Network hiccup — retrying in 10s...'); await sleep(10000); return apiPost(endpoint, params, attempt + 1); }
@@ -1841,11 +2021,28 @@ ${queueBuilder}
     if (res.status === 401) return { ok: false, fatal: true, reason: 'HTTP 401 (session expired — log in again)' };
 
     if (res.status === 403) {
-      consec403++;
       const checkMe = await fetchMe();
-      if (!checkMe?.name) return { ok: false, fatal: true, reason: 'HTTP 403 (logged out — refresh & log in)' };
-      if (checkMe.is_suspended) return { ok: false, fatal: true, reason: 'HTTP 403 (account suspended)' };
+      if (checkMe.networkError) {
+        return { ok: false, fatal: false, transient: true, reason: 'HTTP 403 + network hiccup during session check' };
+      }
+      if (checkMe.status === 401 || (checkMe.ok && !checkMe.data?.name)) {
+        return { ok: false, fatal: true, reason: 'HTTP 403 (logged out — refresh & log in)' };
+      }
+      if (checkMe.ok && checkMe.data?.is_suspended) {
+        return { ok: false, fatal: true, reason: 'HTTP 403 (account suspended)' };
+      }
+      if (!checkMe.ok) {
+        if (checkMe.status === 403) {
+          consec403++;
+          if (consec403 >= 15) return { ok: false, fatal: true, reason: '15 consecutive HTTP 403 errors — stopping for safety' };
+        }
+        return { ok: false, fatal: false, transient: true, reason: 'HTTP 403 (session verify failed: HTTP ' + checkMe.status + ')' };
+      }
+      consec403++;
       if (consec403 >= 15) return { ok: false, fatal: true, reason: '15 consecutive HTTP 403 errors — stopping for safety' };
+      if (endpoint === '/api/editusertext') {
+        return { ok: false, fatal: false, permanentEditBlock: true, reason: 'HTTP 403 (sub ban / private / quarantined — edit blocked)' };
+      }
       return { ok: false, fatal: false, alreadyGone: true, reason: 'HTTP 403 (private/banned/quarantined sub — skipped)' };
     }
     consec403 = 0;
@@ -1859,6 +2056,15 @@ ${queueBuilder}
     if (res.status >= 500 && attempt <= 3 && !stopped) { setStatus('Reddit 5xx (' + res.status + ') — retrying in 10s...'); await sleep(10000); return apiPost(endpoint, params, attempt + 1); }
 
     const json = await res.json().catch(() => null);
+    if (json !== null) {
+      consecBadJson = 0;
+    } else if (res.ok) {
+      consecBadJson++;
+      if (consecBadJson >= 5) {
+        return { ok: false, fatal: true, reason: '5 consecutive non-JSON responses (session redirect or challenge page)' };
+      }
+      return { ok: false, fatal: false, transient: true, reason: 'Non-JSON HTTP ' + res.status + ' response' };
+    }
     const errs = json?.json?.errors || [];
     if (errs.length) {
       const flat = errs.map((e) => e.join(':')).join(' | ');
@@ -1882,7 +2088,7 @@ ${queueBuilder}
   const actionsPerItem = MODE === 'overwrite_and_delete' ? 2 : 1;
   const updateStats = (idx) => {
     const rem = Math.max(0, queue.length - (idx + 1));
-    const eta = DRY_RUN ? '' : (' · ~' + Math.ceil((rem * actionsPerItem * DELAY_MS) / 60000) + 'm left');
+    const eta = DRY_RUN ? '' : (' · ~' + Math.ceil((rem * actionsPerItem * (DELAY_MS + 400)) / 60000) + 'm left');
     hudStats.textContent = 'OK: ' + okCount + ' · Skipped: ' + skipCount + ' · Resumed: ' + resumedCount + eta;
   };
 
@@ -1967,6 +2173,17 @@ ${queueBuilder}
             note.textContent = `Note: Pass 1 skips your ${state.mediaPostIds.length.toLocaleString()} image/video/link/crosspost(s) since Reddit doesn't allow editing them — Pass 2 deletes all of them.`;
             boxEl.appendChild(note);
           }
+        } else if (state.filesLoaded.size > 0) {
+          boxEl.className = 'alert-box ok';
+          const msg = document.createElement('span');
+          msg.textContent = 'Export loaded cleanly with 0 comments and 0 posts — nothing to scrub! Jump straight to Step 3 (Exit Checklist). ';
+          const bCl = document.createElement('button');
+          bCl.type = 'button';
+          bCl.className = 'sm primary';
+          bCl.style.marginLeft = '6px';
+          bCl.textContent = 'Open Step 3: Exit Checklist →';
+          bCl.onclick = () => switchTab('checklist');
+          boxEl.append(msg, bCl);
         } else {
           boxEl.className = 'alert-box warn';
           const msg = document.createElement('span');
@@ -2027,6 +2244,8 @@ ${queueBuilder}
 
         const delaySec = cfg.delayMs / 1000;
         const runtimeBox = document.getElementById('runtimeBox');
+        const totalLoaded = state.commentIds.length + state.textPostIds.length + state.mediaPostIds.length;
+        const isLurker = cfg.sourceMode === 'csv' && state.filesLoaded.size > 0 && totalLoaded === 0;
         let canCopy = true;
 
         if (cfg.sourceMode === 'csv') {
@@ -2039,13 +2258,12 @@ ${queueBuilder}
           else ops = (cCnt + tpCnt) * 2 + mpCnt;
 
           if (ops > 0) {
-            const mins = Math.max(1, Math.round((ops * delaySec) / 60));
+            const mins = Math.max(1, Math.round((ops * (delaySec + 0.4)) / 60));
             runtimeBox.className = 'alert-box ok';
             runtimeBox.textContent = `Estimated live run: ${ops.toLocaleString()} actions (~${mins} min at ${delaySec}s/action). Keep old.reddit.com in its own un-minimized window — progress auto-saves every item so you can Pause/Resume anytime.`;
             runtimeBox.classList.remove('hidden');
           } else {
             canCopy = false;
-            const totalLoaded = state.commentIds.length + state.textPostIds.length + state.mediaPostIds.length;
             if (totalLoaded > 0) {
               runtimeBox.className = 'alert-box warn';
               runtimeBox.textContent = (!cfg.incComments && !cfg.incPosts)
@@ -2085,12 +2303,36 @@ ${queueBuilder}
         scriptOut.value = code;
         document.getElementById('scriptSizeBadge').textContent = canCopy
           ? `${(new Blob([code]).size / 1024).toFixed(1)} KB`
-          : 'Load export to enable';
+          : (isLurker ? 'Nothing to scrub' : 'Load export to enable');
       }
 
-      async function copyText(str, btn, okLabel) {
-        try {
-          await navigator.clipboard.writeText(str);
+      async function copyText(str, btn, okLabel, revealEl = null) {
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(str);
+            copied = true;
+          } catch {}
+        }
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.setAttribute('readonly', '');
+          Object.assign(ta.style, {
+            position: 'fixed', top: '-9999px', left: '-9999px', opacity: '0'
+          });
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, str.length);
+          try {
+            copied = document.execCommand('copy');
+          } catch {
+            copied = false;
+          }
+          ta.remove();
+        }
+        if (copied) {
           if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
           if (btn._copyTimer) clearTimeout(btn._copyTimer);
           btn.textContent = okLabel;
@@ -2098,13 +2340,22 @@ ${queueBuilder}
             btn.textContent = btn.dataset.origLabel;
             btn._copyTimer = null;
           }, 1800);
-        } catch {
-          alert('Clipboard blocked by browser — select the text manually and press Ctrl+C.');
+          return;
+        }
+        if (revealEl === scriptOut) {
+          guidedPeekScript = true;
+          codeWrap.classList.remove('hidden');
+          if (uiMode !== 'nerd') peekScriptBtn.textContent = 'Hide script';
+          scriptOut.focus();
+          scriptOut.select();
+          alert('Clipboard blocked by browser — script is selected below; press Ctrl+C (or Cmd+C) to copy.');
+        } else {
+          window.prompt('Clipboard blocked by browser — press Ctrl+C (or Cmd+C) to copy:', str);
         }
       }
 
       copyScriptBtn.addEventListener('click', () => {
-        if (!copyScriptBtn.disabled) copyText(scriptOut.value, copyScriptBtn, 'Copied Script!');
+        if (!copyScriptBtn.disabled) copyText(scriptOut.value, copyScriptBtn, 'Copied Script!', scriptOut);
       });
       downloadScriptBtn.addEventListener('click', () => {
         if (downloadScriptBtn.disabled) return;
@@ -2123,7 +2374,7 @@ ${queueBuilder}
 
       // ==================== TAB 3: EXIT CHECKLIST ====================
       const CL_KEY = 'dereddit_checklist_v2';
-      const DEFAULT_CHECKED = { c1: true };
+      const DEFAULT_CHECKED = {};
 
       const CHECKLIST_DATA = [
         {

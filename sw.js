@@ -1,4 +1,4 @@
-const CACHE_NAME = 'de-reddit-v3.1';
+const CACHE_NAME = 'de-reddit-v3.2';
 const ASSETS = [
   './',
   './index.html',
@@ -33,39 +33,44 @@ self.addEventListener('fetch', (event) => {
 
   // Network-first for page navigations so GitHub Pages updates apply immediately when online
   if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy)));
-          }
-          return res;
-        })
-        .catch(() =>
-          caches.match('./index.html', { ignoreSearch: true }).then((cached) => cached || Response.error())
-        )
-    );
+    let cacheWrite = Promise.resolve();
+    const responsePromise = fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          cacheWrite = caches.open(CACHE_NAME)
+            .then((cache) => cache.put('./index.html', copy))
+            .catch(() => {});
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match('./index.html', { ignoreSearch: true }).then((cached) => cached || Response.error())
+      );
+
+    event.respondWith(responsePromise);
+    event.waitUntil(responsePromise.then(() => cacheWrite));
     return;
   }
 
   // Stale-while-revalidate for static assets
+  const networkFetch = fetch(event.request)
+    .then((res) => {
+      if (res && res.status === 200 && res.type === 'basic') {
+        const copy = res.clone();
+        return caches.open(CACHE_NAME)
+          .then((cache) => cache.put(event.request, copy))
+          .catch(() => {})
+          .then(() => res);
+      }
+      return res;
+    })
+    .catch(() => null);
+
+  event.waitUntil(networkFetch);
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => null);
-
-      if (cached) {
-        event.waitUntil(networkFetch);
-        return cached;
-      }
+      if (cached) return cached;
       return networkFetch.then((res) => res || Response.error());
     })
   );
