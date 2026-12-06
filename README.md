@@ -117,7 +117,7 @@ Log into **`https://www.reddit.com`** *(or `old.reddit.com` if your account has 
   * **Survives deletion:** Public comments, public posts, legacy Private Messages, and Reddit Chat messages (they remain readable to others under `[deleted]`).
   * **Auto-destroyed on deletion:** Saved posts/comments lists, subreddit subscriptions, drafts, and private settings — so you do not need to waste requests unsaving hundreds of posts first.
 
-* **What about Reddit Chat DMs?** Reddit's chat layer runs on Matrix with short-lived bearer tokens that change frequently. To keep `de-reddit` zero-maintenance, chat redaction is intentionally excluded — if you have private chats you want removed before deleting your account, check out [`Alig1493/redact-reddit`](https://github.com/Alig1493/redact-reddit).
+* **What about Reddit Chat DMs?** Reddit's chat layer runs on Matrix with short-lived bearer tokens that change frequently. To keep `de-reddit` zero-maintenance, chat redaction is intentionally excluded — open `chat_history.csv` from your export locally to check for any sensitive conversations, and manually delete those messages inside Reddit Chat before deleting your account.
 
 * **What your Data Export does (and doesn't) include:** The ZIP includes `comments.csv`, `posts.csv`, `saved_posts.csv`, `subscribed_subreddits.csv`, `chat_history.csv`, votes, and IP logs. Note that `saved_posts.csv` stores **links only** (not cached media or other people's deleted text), and anything you already deleted in the past won't appear in the export.
 
