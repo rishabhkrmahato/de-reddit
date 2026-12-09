@@ -181,6 +181,15 @@ This repository is intentionally built with **zero dependencies, zero backend se
 
 <div align="center">
 
+<a href="https://alternativeto.net/software/de-reddit/about/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://alternativeto.net/static/badges/badge-compact-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://alternativeto.net/static/badges/badge-compact-light.svg" />
+    <img src="https://alternativeto.net/static/badges/badge-compact-light.svg" alt="Listed on AlternativeTo" height="44" />
+  </picture>
+</a>
+<br /><br />
+
 Built by [**rishabhkrm**](https://drrkm.pages.dev) &nbsp;·&nbsp; [**Inspect Source**](https://github.com/rishabhkrmahato/de-reddit) &nbsp;·&nbsp; [**MIT License**](./LICENSE)
 
 </div>
