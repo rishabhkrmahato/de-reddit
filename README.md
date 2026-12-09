@@ -17,7 +17,7 @@
 
 <br />
 
-[**Launch Live App (PWA)**](https://drrkm.pages.dev/io/de-reddit/) &nbsp;·&nbsp; [**GitHub Pages Mirror**](https://rishabhkrmahato.github.io/de-reddit/) &nbsp;·&nbsp; [**Quick Script (<1,000 items)**](./quick-nuke.js)
+[**Launch Live App (PWA)**](https://drrkm.pages.dev/dereddit) &nbsp;·&nbsp; [**GitHub Pages Mirror**](https://rishabhkrmahato.github.io/de-reddit/) &nbsp;·&nbsp; [**Quick Script (<1,000 items)**](./quick-nuke.js)
 
 </div>
 
@@ -53,16 +53,16 @@ So I built `de-reddit` — a zero-bloat, zero-tracking local tool and exit field
 
 Go to **`https://www.reddit.com/settings/data-request`**, select **Other** + **Full date range**, and download the `.zip` once Reddit delivers it.
 
-*(Under ~1,000 comments and don't want to wait? Switch to **Nerd Mode → Quick Mode** inside the app, or use [`quick-nuke.js`](./quick-nuke.js).)*
+*(Under ~1,000 comments and don't want to wait? Switch to **Advanced Mode → Quick Mode** inside the app, or use [`quick-nuke.js`](./quick-nuke.js).)*
 
 <br />
 
 ### 2. Drop the `.zip` straight into `de-reddit`
 
-Open the [live app](https://drrkm.pages.dev/io/de-reddit/) (or local `index.html`) and drop Reddit's original `.zip` onto Step 1 — no manual unzipping needed. Folder and CSV drops work as fallback too.
+Open the [live app](https://drrkm.pages.dev/dereddit) (or local `index.html`) and drop Reddit's original `.zip` onto Step 2 — no manual unzipping needed. Folder and CSV drops work as fallback too.
 
-* **Guided Mode (Default):** Clean Next → Next → Next flow using the safest recommended defaults (Two-Pass: **Pass 1 Overwrite with random gibberish**, wait 6–24h, **Pass 2 Delete**).
-* **Nerd Mode:** Unlocks full charts, delay tuning, custom overwrite text, Single-Pass / Quick Mode, live code inspection, `.js` download, and checkpoint controls.
+* **Easy Mode (Default OOBE Wizard):** Clean 6-step setup flow (`1. Start` → `2. Export` → `3. Pass 1` → `4. Wait & Chats` → `5. Pass 2` → `6. Exit`) using the safest recommended defaults (Two-Pass: **Pass 1 Overwrite with random gibberish**, wait 6–24h, **Pass 2 Delete**), with your active step saved locally across next-day returns.
+* **Advanced Mode:** Unlocks the full 3-tab workbench with charts, delay tuning, custom overwrite text, Single-Pass / Quick Mode, live code inspection, `.js` download, and checkpoint controls.
 
 <br />
 
@@ -117,7 +117,7 @@ Log into **`https://www.reddit.com`** *(or `old.reddit.com` if your account has 
   * **Survives deletion:** Public comments, public posts, legacy Private Messages, and Reddit Chat messages (they remain readable to others under `[deleted]`).
   * **Auto-destroyed on deletion:** Saved posts/comments lists, subreddit subscriptions, drafts, and private settings — so you do not need to waste requests unsaving hundreds of posts first.
 
-* **What about Reddit Chat DMs?** Reddit's chat layer runs on Matrix with short-lived bearer tokens that change frequently. To keep `de-reddit` zero-maintenance, chat redaction is intentionally excluded — open `chat_history.csv` from your export locally to check for any sensitive conversations, and manually delete those messages inside Reddit Chat before deleting your account.
+* **What about Reddit Chat DMs?** Reddit's chat layer runs on Matrix with short-lived bearer tokens that change frequently. To keep `de-reddit` zero-maintenance, chat redaction is intentionally excluded — open `chat_history.csv` from your export locally to check for any sensitive conversations. Hiding a chat does not delete it—delete sent messages one by one inside Reddit Chat; Modmail messages cannot be deleted at all.
 
 * **What your Data Export does (and doesn't) include:** The ZIP includes `comments.csv`, `posts.csv`, `saved_posts.csv`, `subscribed_subreddits.csv`, `chat_history.csv`, votes, and IP logs. Note that `saved_posts.csv` stores **links only** (not cached media or other people's deleted text), and anything you already deleted in the past won't appear in the export.
 
@@ -147,7 +147,7 @@ Log into **`https://www.reddit.com`** *(or `old.reddit.com` if your account has 
 - [ ] Download your Reddit Data Export `.zip` (`reddit.com/settings/data-request`).
 - [ ] Confirm no temporary suspension is active.
 - [ ] Run **Pass 1 (`Overwrite Only`)** on `www.reddit.com`, wait 6–24 hours, then run **Pass 2 (`Delete Only`)**.
-- [ ] Check `chat_history.csv` and redact any sensitive DMs before deleting.
+- [ ] Check `chat_history.csv` and manually delete sensitive messages in Reddit Chat (hiding a chat does not delete it—delete sent messages one by one; Modmail cannot be deleted).
 - [ ] Unlink **Google / Apple Sign-In** and any **linked phone number** in Reddit Settings (set a standalone password if prompted).
 - [ ] Turn off **2FA** inside Reddit Safety & Privacy settings (keep your authenticator code open until deletion completes).
 - [ ] Permanently delete the account: **Settings → Account → Delete Account**.

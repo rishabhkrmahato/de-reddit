@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f1016" id="metaTheme" />
+  <meta name="theme-color" content="#000000" id="metaTheme" />
   <meta name="description" content="100% local, zero-subscription tool to audit your Reddit Data Export, overwrite and delete your full history past the 1,000-item cap, and clean up traces." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://drrkm.pages.dev/io/de-reddit/" />
+  <meta property="og:url" content="https://drrkm.pages.dev/dereddit" />
   <meta property="og:title" content="de-reddit — Audit, Scrub &amp; Exit Reddit" />
   <meta property="og:description" content="100% local, zero-subscription tool to audit your Reddit Data Export, overwrite and delete your full history past the 1,000-item cap, and clean up traces." />
   <meta property="og:image" content="https://rishabhkrmahato.github.io/de-reddit/icons/icon-512.png" />
@@ -23,9 +23,10 @@
       --bg: #f6f7fb;
       --surface: #ffffff;
       --surface-2: #f1f3f9;
-      --border: #e2e6f0;
+      --surface-3: #e4e8f2;
+      --border: #dfe4f0;
       --text: #11131a;
-      --muted: #5a6275;
+      --muted: #555e72;
       --accent: #e53e00;
       --accent-btn: #d93800;
       --accent-soft: rgba(229, 62, 0, 0.10);
@@ -37,19 +38,22 @@
       --danger-soft: rgba(185, 28, 28, 0.11);
       --code-bg: #11131a;
       --code-text: #e2e8f0;
-      --shadow: 0 2px 10px rgba(15, 16, 22, 0.05);
+      --pill-active: #ffffff;
+      --shadow: 0 2px 12px rgba(15, 16, 22, 0.05);
       --hero-shadow: 0 10px 30px rgba(15, 16, 22, 0.08);
-      --radius: 14px;
+      --radius: 22px;
+      --ease-m3: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     [data-theme="dark"] {
-      --bg: #0f1016;
-      --surface: #171923;
-      --surface-2: #1f2230;
-      --border: #2a2e40;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #000000;
+      --surface: #111216;
+      --surface-2: #191b22;
+      --surface-3: #222530;
+      --border: #262936;
+      --text: #f8fafc;
+      --muted: #9aa3b5;
       --accent: #ff5722;
-      --accent-btn: #d93800;
+      --accent-btn: #e03e00;
       --accent-soft: rgba(255, 87, 34, 0.14);
       --ok: #4ade80;
       --ok-soft: rgba(74, 222, 128, 0.13);
@@ -57,10 +61,11 @@
       --warn-soft: rgba(251, 191, 36, 0.13);
       --danger: #f87171;
       --danger-soft: rgba(248, 113, 113, 0.14);
-      --code-bg: #0b0c11;
+      --code-bg: #08090c;
       --code-text: #e2e8f0;
-      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
-      --hero-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+      --pill-active: #222530;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+      --hero-shadow: 0 14px 38px rgba(0, 0, 0, 0.72);
     }
 
     * { box-sizing: border-box; }
@@ -71,6 +76,8 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
+    h1, h2, h3, h4 { text-wrap: balance; }
+    p, li { text-wrap: pretty; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
     a.muted-link { color: var(--muted); font-weight: inherit; }
@@ -86,10 +93,10 @@
     /* Header */
     header {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 14px; flex-wrap: wrap; margin-bottom: 20px;
+      gap: 14px; flex-wrap: wrap; margin-bottom: 22px;
     }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .brand img { width: 40px; height: 40px; border-radius: 10px; display: block; flex-shrink: 0; }
+    .brand img { width: 42px; height: 42px; border-radius: 13px; display: block; flex-shrink: 0; }
     .brand-text { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
     .brand-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand h1 { margin: 0; font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
@@ -97,79 +104,189 @@
 
     .pill {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
       line-height: 1.35; background: var(--ok-soft); color: var(--ok);
     }
     .pill.warn { background: var(--warn-soft); color: var(--warn); }
     .pill.danger { background: var(--danger-soft); color: var(--danger); }
     .pill.accent { background: var(--accent-soft); color: var(--accent); }
+    .pill.neutral { background: var(--surface-3); color: var(--muted); }
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* Segmented mode toggle (Guided / Nerd) */
+    /* Segmented mode toggle (Easy / Advanced) */
     .seg-toggle {
       display: inline-flex; align-items: center;
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 3px; gap: 2px;
+      border-radius: 999px; padding: 3px; gap: 2px;
     }
     .seg-toggle button {
       border: none; background: transparent; color: var(--muted);
-      padding: 5px 11px; font-size: 0.78rem; font-weight: 700; border-radius: 7px;
+      padding: 6px 14px; font-size: 0.79rem; font-weight: 700; border-radius: 999px;
     }
     .seg-toggle button:hover { background: transparent; color: var(--text); }
     .seg-toggle button.active {
-      background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+      background: var(--pill-active); color: var(--text); box-shadow: var(--shadow);
     }
 
-    /* Buttons */
+    /* Pill Buttons */
     button, .btn {
       font-family: inherit; font-size: 0.86rem; font-weight: 600;
-      border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text);
-      padding: 8px 14px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+      padding: 9px 17px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: transform 120ms var(--ease-m3), background 180ms var(--ease-m3), border-color 180ms var(--ease-m3), filter 180ms var(--ease-m3);
     }
-    button:hover { background: var(--surface-2); }
-    button:active { transform: translateY(1px); }
+    button:hover { background: var(--surface-3); }
+    button:active { transform: scale(0.985); }
     button.primary {
       background: var(--accent-btn); color: #ffffff; border-color: transparent;
+      box-shadow: 0 4px 14px rgba(224, 62, 0, 0.28);
     }
     button.primary:hover { filter: brightness(1.08); background: var(--accent-btn); }
-    button.lg { padding: 11px 20px; font-size: 0.94rem; border-radius: 11px; }
+    button.tonal {
+      background: var(--accent-soft); color: var(--accent); border-color: transparent;
+    }
+    button.tonal:hover { filter: brightness(1.08); background: var(--accent-soft); }
+    button.lg { padding: 12px 24px; font-size: 0.95rem; border-radius: 999px; }
+    button.xl { padding: 14px 28px; font-size: 0.98rem; border-radius: 999px; width: 100%; }
     button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
     button.ghost:hover { background: var(--surface-2); color: var(--text); }
-    button.sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
-    button.xs { padding: 3px 9px; font-size: 0.73rem; border-radius: 6px; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; filter: none; transform: none; }
+    button.sm { padding: 6px 13px; font-size: 0.78rem; border-radius: 999px; }
+    button.xs { padding: 4px 10px; font-size: 0.73rem; border-radius: 999px; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; filter: none; transform: none; box-shadow: none; }
 
-    /* Step Tabs */
+    /* Step Tabs (Advanced Mode) */
     .tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: var(--surface-2); padding: 5px; border-radius: 13px;
+      background: var(--surface-2); padding: 5px; border-radius: 999px;
       border: 1px solid var(--border); margin-bottom: 22px;
     }
     .tab-btn {
       border: none; background: transparent; color: var(--muted);
-      padding: 10px 10px; border-radius: 9px; font-size: 0.88rem;
+      padding: 10px 12px; border-radius: 999px; font-size: 0.88rem;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .tab-btn.active {
-      background: var(--surface); color: var(--text);
+      background: var(--pill-active); color: var(--text);
       box-shadow: var(--shadow);
     }
     .panel { display: none; }
-    .panel.active { display: block; animation: fadeIn 0.18s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .panel.active { display: block; animation: stepFadeIn 220ms var(--ease-m3); }
+    @keyframes stepFadeIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+
+    /* OOBE Setup Wizard (Easy Mode) */
+    .oobe-shell { max-width: 680px; margin: 0 auto; }
+    .oobe-stepper { margin-bottom: 18px; }
+    .oobe-stepper-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 10px;
+    }
+    .oobe-step-title { font-size: 0.94rem; font-weight: 700; letter-spacing: -0.01em; }
+    .oobe-step-count {
+      font-size: 0.77rem; font-weight: 700; color: var(--muted);
+      font-variant-numeric: tabular-nums; padding: 3px 11px;
+      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .oobe-stepper-grid {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px;
+    }
+    .oobe-step-btn {
+      border: none; background: transparent; padding: 4px 2px 6px; border-radius: 12px;
+      display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+      color: var(--muted); font-size: 0.72rem; font-weight: 600;
+      text-align: center; transition: color 220ms var(--ease-m3);
+    }
+    .oobe-step-btn:hover { background: transparent; color: var(--text); }
+    .oobe-seg-bar {
+      height: 5px; border-radius: 999px; background: var(--surface-3);
+      transition: background 220ms var(--ease-m3), transform 220ms var(--ease-m3);
+    }
+    .oobe-step-btn.done .oobe-seg-bar { background: rgba(229, 62, 0, 0.45); }
+    [data-theme="dark"] .oobe-step-btn.done .oobe-seg-bar { background: rgba(255, 87, 34, 0.45); }
+    .oobe-step-btn.active { color: var(--text); font-weight: 700; }
+    .oobe-step-btn.active .oobe-seg-bar { background: var(--accent); transform: scaleY(1.2); }
+    .oobe-seg-num { display: none; font-variant-numeric: tabular-nums; }
+    .oobe-seg-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 560px) {
+      .oobe-seg-lbl { display: none; }
+      .oobe-seg-num { display: block; }
+    }
+
+    .oobe-screen { display: none; }
+    .oobe-screen.active { display: block; animation: stepFadeIn 220ms var(--ease-m3); }
+    .oobe-hero {
+      padding: 26px 26px; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--border);
+      box-shadow: var(--hero-shadow); margin-bottom: 16px;
+    }
+    .oobe-welcome-badge {
+      width: 64px; height: 64px; border-radius: 18px;
+      display: block; margin: 0 auto 14px; box-shadow: var(--shadow);
+    }
+    .oobe-headline {
+      margin: 0 0 8px; font-size: clamp(1.36rem, 3.6vw, 1.72rem);
+      font-weight: 800; letter-spacing: -0.025em; line-height: 1.2;
+    }
+    .oobe-lead { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .oobe-truth-list { display: flex; flex-direction: column; gap: 10px; margin: 20px 0 22px; text-align: left; }
+    .oobe-truth-row {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 13px 15px; border-radius: 16px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .oobe-truth-icon {
+      width: 28px; height: 28px; border-radius: 999px; flex-shrink: 0;
+      background: var(--accent-soft); color: var(--accent);
+      font-weight: 800; font-size: 0.82rem;
+      display: flex; align-items: center; justify-content: center; margin-top: 1px;
+    }
+    .oobe-truth-body { font-size: 0.84rem; line-height: 1.48; color: var(--muted); }
+    .oobe-truth-body strong { color: var(--text); display: block; margin-bottom: 2px; font-size: 0.88rem; }
+    .oobe-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+    .oobe-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-top: 18px;
+    }
+    .oobe-step-card {
+      padding: 16px 18px; border-radius: 18px;
+      background: var(--surface-2); border: 1px solid var(--border); margin: 14px 0;
+    }
+    .oobe-reload-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding: 12px 16px;
+      border-radius: 22px; border: 1.5px dashed var(--border);
+      background: var(--surface-2); margin-bottom: 16px;
+      transition: border-color 180ms var(--ease-m3), background 180ms var(--ease-m3);
+    }
+    .oobe-reload-bar.dragover { border-color: var(--accent); background: var(--accent-soft); }
+    .oobe-free-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 18px; border-radius: 18px;
+      background: var(--ok-soft); border: 1px solid rgba(34, 197, 94, 0.34);
+      color: var(--ok); margin-bottom: 16px;
+    }
+    .tonal-warn {
+      padding: 16px 18px; border-radius: 18px;
+      background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, 0.32);
+      color: var(--text); margin: 14px 0;
+    }
+    .tonal-warn h3 { margin: 0 0 6px; font-size: 0.96rem; color: var(--warn); }
+    .quiet-link-btn {
+      background: transparent; border: none; padding: 4px 8px;
+      color: var(--muted); font-size: 0.81rem; font-weight: 600;
+    }
+    .quiet-link-btn:hover { background: transparent; color: var(--accent); text-decoration: underline; }
 
     /* Cards, Hero Cards & Side-Character Sections */
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 18px 20px;
+      border-radius: var(--radius); padding: 20px 22px;
       box-shadow: var(--shadow); margin-bottom: 16px;
     }
     .hero-card {
-      padding: 22px 24px;
+      padding: 24px 26px;
       border-top: 2px solid var(--accent);
       box-shadow: var(--hero-shadow);
       margin-bottom: 22px;
@@ -197,66 +314,55 @@
     @media (max-width: 780px) {
       .grid-4 { grid-template-columns: repeat(2, 1fr); }
       .grid-3, .grid-2 { grid-template-columns: 1fr; }
-      .hero-card { padding: 18px 16px; }
+      .hero-card { padding: 20px 16px; }
     }
     @media (max-width: 640px) {
       .tab-btn { font-size: 0.78rem; padding: 9px 6px; }
     }
+    @media (max-width: 480px) {
+      .oobe-kpi-grid { grid-template-columns: 1fr; }
+      .oobe-hero { padding: 20px 16px; }
+    }
     @media (max-width: 420px) {
-      .tabs { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: 1fr; border-radius: 20px; }
       .tab-btn { font-size: 0.85rem; padding: 9px 10px; }
     }
 
     .kpi {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 15px 16px; box-shadow: var(--shadow);
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 18px; padding: 15px 16px;
     }
-    .kpi-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-val { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 2px; }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 0.78rem; color: var(--muted); }
 
     /* Dropzone */
     .dropzone {
-      border: 2px dashed var(--border); border-radius: var(--radius);
+      border: 2px dashed var(--border); border-radius: 20px;
       padding: 28px 20px; text-align: center; background: var(--surface-2);
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: border-color 180ms var(--ease-m3), background 180ms var(--ease-m3);
     }
     .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
     .dropzone-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
     .file-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
     .chip {
-      font-size: 0.75rem; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;
       background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-
-    /* Guided pass cards */
-    .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0 14px; }
-    @media (max-width: 680px) { .choice-grid { grid-template-columns: 1fr; } }
-    .choice-card {
-      text-align: left; display: block; width: 100%;
-      padding: 13px 15px; border-radius: 12px;
-      border: 2px solid var(--border); background: var(--surface-2);
-      color: var(--text); cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-    .choice-card:hover { background: var(--surface-2); border-color: var(--muted); }
-    .choice-card.selected { border-color: var(--accent); background: var(--accent-soft); }
-    .choice-title { font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .choice-desc { font-size: 0.8rem; color: var(--muted); font-weight: 400; margin-top: 4px; line-height: 1.4; }
 
     /* Visual step list (Always visible, subtle side-character styling) */
     .steps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 720px) { .steps-grid { grid-template-columns: 1fr; } }
     .step-box {
       display: flex; gap: 10px; align-items: flex-start;
-      padding: 11px 12px; border-radius: 10px;
-      background: transparent; border: 1px solid var(--border);
+      padding: 12px 14px; border-radius: 16px;
+      background: var(--surface-2); border: 1px solid var(--border);
     }
     .step-num {
-      width: 22px; height: 22px; border-radius: 999px; flex-shrink: 0;
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--muted); font-weight: 700; font-size: 0.74rem;
+      width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0;
+      background: var(--surface-3); border: 1px solid var(--border);
+      color: var(--text); font-weight: 700; font-size: 0.74rem;
       display: flex; align-items: center; justify-content: center; margin-top: 1px;
     }
     .step-body { font-size: 0.81rem; line-height: 1.45; color: var(--muted); }
@@ -264,12 +370,12 @@
 
     /* Baby Explain cards */
     .explain-item {
-      padding: 11px 13px; border-radius: 10px;
-      background: transparent; border: 1px solid var(--border);
+      padding: 14px 16px; border-radius: 18px;
+      background: var(--surface-2); border: 1px solid var(--border);
     }
-    .explain-item h4 { margin: 0 0 4px; font-size: 0.83rem; color: var(--text); font-weight: 600; }
-    .explain-item p { margin: 0; font-size: 0.79rem; color: var(--muted); line-height: 1.48; }
-    .explain-item ul { margin: 0; padding-left: 16px; font-size: 0.79rem; color: var(--muted); line-height: 1.48; }
+    .explain-item h4 { margin: 0 0 5px; font-size: 0.85rem; color: var(--text); font-weight: 700; }
+    .explain-item p { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.48; }
+    .explain-item ul { margin: 0; padding-left: 16px; font-size: 0.8rem; color: var(--muted); line-height: 1.48; }
     .explain-item li { margin-bottom: 6px; }
     .explain-item li:last-child { margin-bottom: 0; }
     .explain-item strong { color: var(--text); }
@@ -278,7 +384,7 @@
     .stat-list { list-style: none; padding: 0; margin: 0; }
     .stat-list li {
       display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
-      padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem;
     }
     .stat-list li:last-child { border-bottom: none; }
     .stat-list strong { font-variant-numeric: tabular-nums; }
@@ -293,8 +399,8 @@
     .timeline .bar-row { grid-template-columns: 68px 1fr 48px; margin-bottom: 5px; }
 
     .alert-box {
-      padding: 10px 13px; border-radius: 10px; font-size: 0.83rem;
-      margin-bottom: 8px; border: 1px solid transparent;
+      padding: 12px 15px; border-radius: 16px; font-size: 0.83rem;
+      margin-bottom: 8px; border: 1px solid transparent; line-height: 1.48;
     }
     .alert-box.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245, 158, 11, 0.25); }
     .alert-box.ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(34, 197, 94, 0.25); }
@@ -306,40 +412,41 @@
     @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
     .field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; color: var(--muted); }
     select, input[type="text"], textarea {
-      width: 100%; padding: 9px 11px; border-radius: 9px;
+      width: 100%; padding: 10px 13px; border-radius: 14px;
       border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
       font-family: inherit; font-size: 0.88rem;
     }
     textarea.code-out {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem; line-height: 1.45; min-height: 240px; resize: vertical;
-      background: var(--code-bg); color: var(--code-text); border-color: #2a2e40;
+      font-size: 0.78rem; line-height: 1.45; min-height: 230px; resize: vertical;
+      background: var(--code-bg); color: var(--code-text); border-color: var(--border);
+      border-radius: 16px;
     }
     .checks { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 6px; }
     .check-label { display: inline-flex; align-items: center; gap: 7px; font-size: 0.86rem; cursor: pointer; user-select: none; }
     .check-label input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
 
     .mode-switch {
-      display: inline-flex; background: var(--surface-2); padding: 4px; border-radius: 10px;
+      display: inline-flex; background: var(--surface-2); padding: 4px; border-radius: 999px;
       border: 1px solid var(--border); gap: 4px; margin-bottom: 14px; flex-wrap: wrap;
     }
-    .mode-switch button { border: none; background: transparent; color: var(--muted); padding: 6px 12px; font-size: 0.82rem; border-radius: 7px; }
-    .mode-switch button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+    .mode-switch button { border: none; background: transparent; color: var(--muted); padding: 7px 15px; font-size: 0.82rem; border-radius: 999px; }
+    .mode-switch button.active { background: var(--pill-active); color: var(--text); box-shadow: var(--shadow); }
 
     /* Checklist (accessible: optional action button sits outside <label>) */
-    .progress-wrap { display: flex; align-items: center; gap: 12px; margin: 10px 0 18px; }
-    .progress-bar { flex: 1; height: 9px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--ok); width: 0%; transition: width 0.2s ease; }
+    .progress-wrap { display: flex; align-items: center; gap: 12px; margin: 12px 0 18px; }
+    .progress-bar { flex: 1; height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--ok); width: 0%; transition: width 220ms var(--ease-m3); border-radius: 999px; }
     .cl-group { margin-bottom: 18px; }
     .cl-group:last-child { margin-bottom: 0; }
-    .cl-group h3 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 8px; }
+    .cl-group h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 9px; }
     .cl-item {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-      margin-bottom: 7px; background: var(--surface-2);
-      transition: opacity 0.15s ease, background 0.15s ease;
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 16px;
+      margin-bottom: 8px; background: var(--surface-2);
+      transition: opacity 180ms var(--ease-m3), background 180ms var(--ease-m3);
     }
-    .cl-item.done { opacity: 0.6; }
+    .cl-item.done { opacity: 0.58; }
     .cl-item.done .cl-title { text-decoration: line-through; }
     .cl-label {
       display: flex; align-items: flex-start; gap: 11px; flex: 1; min-width: 0; cursor: pointer;
@@ -352,12 +459,12 @@
 
     code.inline {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem; padding: 1px 6px; border-radius: 5px;
-      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 0.78rem; padding: 1px 6px; border-radius: 6px;
+      background: var(--surface-3); border: 1px solid var(--border);
     }
 
-    details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; background: transparent; }
-    details summary { cursor: pointer; font-weight: 600; font-size: 0.85rem; color: var(--muted); }
+    details { border: 1px solid var(--border); border-radius: 18px; padding: 12px 16px; background: var(--surface); }
+    details summary { cursor: pointer; font-weight: 600; font-size: 0.86rem; color: var(--muted); }
     details[open] summary { color: var(--text); }
     details ul { margin: 10px 0 4px; padding-left: 18px; font-size: 0.82rem; color: var(--muted); }
     details li { margin-bottom: 6px; }
@@ -374,6 +481,15 @@
       display: flex; flex-direction: column; gap: 5px; align-items: center;
     }
     footer .brand-links a { font-weight: 600; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -391,364 +507,592 @@
       </div>
       <div class="header-actions">
         <div class="seg-toggle" role="group" aria-label="Interface Mode">
-          <button id="uiGuidedBtn" class="active" aria-pressed="true" title="Clean step-by-step flow with safest recommended defaults">Guided</button>
-          <button id="uiNerdBtn" aria-pressed="false" title="Unlock all knobs, full charts, Quick Mode, custom text &amp; live code">Nerd</button>
+          <button type="button" id="uiEasyBtn" class="active" aria-pressed="true" title="Clean 6-step setup wizard with safest recommended defaults">Easy</button>
+          <button type="button" id="uiAdvancedBtn" aria-pressed="false" title="Unlock all knobs, full charts, Quick Mode, custom text &amp; live code">Advanced</button>
         </div>
-        <button id="installBtn" class="sm hidden" title="Install as an offline desktop/mobile app">Install App</button>
-        <button id="themeBtn" class="sm" title="Switch Light / Dark theme">Theme</button>
+        <button type="button" id="installBtn" class="sm hidden" title="Install as an offline desktop/mobile app">Install App</button>
+        <button type="button" id="themeBtn" class="sm" title="Switch Light / Dark theme">Theme</button>
       </div>
     </header>
 
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="audit" role="tab" aria-selected="true" aria-controls="tab-audit">1. Audit</button>
-      <button class="tab-btn" data-tab="nuke" role="tab" aria-selected="false" aria-controls="tab-nuke">2. Wipe Script</button>
-      <button class="tab-btn" data-tab="checklist" role="tab" aria-selected="false" aria-controls="tab-checklist">3. Exit Checklist</button>
-    </nav>
-
-    <!-- ==================== TAB 1: AUDIT ==================== -->
-    <section id="tab-audit" class="panel active" role="tabpanel">
-      <div class="card hero-card">
-        <div class="dropzone" id="dropzone">
-          <h2 style="margin-bottom:4px;">Drop your Reddit Data Export <code class="inline">.zip</code> here</h2>
-          <p class="muted" style="margin:0;">
-            No manual unzipping needed — drop the original archive straight from Reddit (or drop an unzipped folder / CSVs). Everything stays offline inside this tab.
-          </p>
-          <div class="dropzone-actions">
-            <button class="primary" id="pickZipBtn">Select Export .zip</button>
-            <button id="pickFolderBtn">Select Folder</button>
-            <button id="pickFilesBtn">Select CSVs</button>
-            <input type="file" id="zipInput" accept=".zip,application/zip,application/x-zip-compressed" class="hidden" />
-            <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden" />
-            <input type="file" id="filesInput" accept=".csv,.zip" multiple class="hidden" />
-          </div>
-          <p class="muted small" style="margin:12px 0 0;">
-            Don't have your export yet? Request it free at <a href="https://www.reddit.com/settings/data-request" target="_blank" rel="noopener noreferrer"><code class="inline">reddit.com/settings/data-request</code></a> (choose <strong>Other</strong> + <strong>Full date range</strong>).
-          </p>
+    <!-- ==================== EASY MODE: 6-SCREEN OOBE WIZARD ==================== -->
+    <main id="oobeShell" class="oobe-shell">
+      <nav class="oobe-stepper" aria-label="Setup progress">
+        <div class="oobe-stepper-head">
+          <span class="oobe-step-title" id="oobeStepTitle">1. Start</span>
+          <span class="oobe-step-count" id="oobeStepCounter">Step 1 of 6</span>
         </div>
+        <div class="oobe-stepper-grid" id="oobeStepperGrid">
+          <button type="button" class="oobe-step-btn active" data-step="1" aria-label="1. Start" aria-current="step"><span class="oobe-seg-bar"></span><span class="oobe-seg-num">1</span><span class="oobe-seg-lbl">1. Start</span></button>
+          <button type="button" class="oobe-step-btn" data-step="2" aria-label="2. Export"><span class="oobe-seg-bar"></span><span class="oobe-seg-num">2</span><span class="oobe-seg-lbl">2. Export</span></button>
+          <button type="button" class="oobe-step-btn" data-step="3" aria-label="3. Pass 1"><span class="oobe-seg-bar"></span><span class="oobe-seg-num">3</span><span class="oobe-seg-lbl">3. Pass 1</span></button>
+          <button type="button" class="oobe-step-btn" data-step="4" aria-label="4. Wait & Chats"><span class="oobe-seg-bar"></span><span class="oobe-seg-num">4</span><span class="oobe-seg-lbl">4. Wait &amp; Chats</span></button>
+          <button type="button" class="oobe-step-btn" data-step="5" aria-label="5. Pass 2"><span class="oobe-seg-bar"></span><span class="oobe-seg-num">5</span><span class="oobe-seg-lbl">5. Pass 2</span></button>
+          <button type="button" class="oobe-step-btn" data-step="6" aria-label="6. Exit"><span class="oobe-seg-bar"></span><span class="oobe-seg-num">6</span><span class="oobe-seg-lbl">6. Exit</span></button>
+        </div>
+      </nav>
 
-        <div id="zipStatusBox" class="alert-box hidden" style="margin-top:12px;margin-bottom:0;"></div>
+      <!-- SCREEN 1: WELCOME -->
+      <section id="oobeStep1" class="oobe-screen active" aria-labelledby="oobeWelcomeHeadline">
+        <div class="oobe-hero" style="text-align:center;">
+          <img src="./icons/favicon.svg" alt="de-reddit badge" class="oobe-welcome-badge" />
+          <h2 class="oobe-headline" id="oobeWelcomeHeadline">Leave Reddit without leaving your words behind</h2>
+          <p class="oobe-lead">A private, zero-API-key exit flow that audits your export and scrubs every comment and post past Reddit's 1,000-item cap.</p>
 
-        <div id="loadedFilesWrap" class="hidden">
-          <div class="row-between" style="margin-top:14px;">
-            <span class="small muted" id="loadedSummaryText"></span>
+          <div class="oobe-truth-list">
+            <div class="oobe-truth-row">
+              <div class="oobe-truth-icon">1</div>
+              <div class="oobe-truth-body">
+                <strong>Why two passes</strong>
+                Deleting hides content on Reddit; overwriting first scrubs databases &amp; scrapers; Pass 2 also deletes uneditable images, links, and post titles.
+              </div>
+            </div>
+            <div class="oobe-truth-row">
+              <div class="oobe-truth-icon">2</div>
+              <div class="oobe-truth-body">
+                <strong>100% local &amp; zero API keys</strong>
+                Everything unpacks in browser memory and vanishes on tab close.
+              </div>
+            </div>
+            <div class="oobe-truth-row">
+              <div class="oobe-truth-icon">3</div>
+              <div class="oobe-truth-body">
+                <strong>Desktop required for wipe</strong>
+                Audit &amp; checklist work on mobile; the wipe runs in a desktop browser Console.
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="primary xl" id="oobeStartBtn">Get Started →</button>
+          <div style="margin-top:12px;">
+            <button type="button" class="quiet-link-btn" id="oobeQuickModeBtn">Under 1,000 items &amp; no export ZIP? Switch to Advanced → Quick Mode</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: LOAD YOUR EXPORT -->
+      <section id="oobeStep2" class="oobe-screen">
+        <div class="oobe-hero">
+          <span class="pill accent">Step 2 · Local Data Export</span>
+          <h2 style="margin:10px 0 4px;">Load your Reddit Data Export</h2>
+          <p class="muted" style="margin:0 0 14px;">Drop Reddit's <code class="inline">.zip</code> archive (or an unzipped folder / CSVs) to unlock your full history locally.</p>
+
+          <div id="oobeStep2DropHost"></div>
+
+          <div id="oobeAuditResults" class="hidden" style="margin-top:16px;">
+            <div class="row-between" style="margin-bottom:4px;">
+              <span class="small muted" id="oobeLoadedSummary"></span>
+              <button type="button" class="xs ghost" id="oobeClearDataBtn">Clear</button>
+            </div>
+            <div class="oobe-kpi-grid" id="oobeKpiGrid"></div>
+
+            <h3 style="margin:12px 0 8px; font-size:0.9rem;">Urgent Pre-Delete Alerts</h3>
+            <div id="oobeAlertsWrap"></div>
+
+            <div id="oobeLurkerNotice" class="alert-box ok hidden" style="margin-top:12px;">
+              <div style="font-weight:700; margin-bottom:4px;">0 comments and 0 posts found — lurker export!</div>
+              <div class="small" style="margin-bottom:10px;">Nothing needs overwriting or deleting on your public profile. You can jump straight to checking private chats or the final exit checklist.</div>
+              <div class="row-gap">
+                <button type="button" class="sm tonal" id="oobeLurkerChatsBtn">Jump to Step 4: Chats →</button>
+                <button type="button" class="sm primary" id="oobeLurkerExitBtn">Jump to Step 6: Exit →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="oobe-nav">
+            <button type="button" id="oobeBack2Btn">← Back</button>
             <div class="row-gap">
-              <button class="sm" id="toggleDeepAuditBtn">Show full breakdown &amp; charts</button>
-              <button class="sm primary" id="goNukeBtn">Next: Prepare Wipe →</button>
-              <button class="sm ghost" id="clearDataBtn">Clear</button>
+              <button type="button" class="quiet-link-btn" id="oobeSkip2Btn">Skip for now</button>
+              <button type="button" class="primary" id="oobeNext2Btn" disabled>Continue to Pass 1 →</button>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div id="landingIntro" class="side-section">
-        <div class="grid-2" style="margin-bottom:0;">
-          <div class="explain-item">
-            <h4>Why this exists</h4>
-            <p>
-              Deleting a Reddit account only flips your username to <code class="inline">[deleted]</code> and leaves every comment and post online forever. After nearly two years, 55,000+ votes, and a context-blind automated ban, I hit the same wall everyone else does: Reddit locked down self-serve Developer API keys, breaking free scrubbers and pushing people toward monthly subscriptions just to leave once. <code class="inline">de-reddit</code> stays 100% local, zero-API-key, and free forever—drop your export <code class="inline">.zip</code>, audit your time, scrub past the 1,000-item cap, and walk away cleanly.
-            </p>
+      <!-- SCREEN 3: PASS 1 OVERWRITE -->
+      <section id="oobeStep3" class="oobe-screen">
+        <div id="oobeMobileHost3"></div>
+        <div class="oobe-hero">
+          <div class="row-between" style="margin-bottom:6px;">
+            <h2 style="margin:0;">Pass 1: Overwrite Everything</h2>
+            <span id="oobeSafetyBadge3" class="pill warn">DRY RUN · SAFE PREVIEW</span>
           </div>
-          <div class="explain-item">
-            <h4>Before you start</h4>
-            <ul>
-              <li><strong>Serving a temporary suspension?</strong> Wait until it expires before scrubbing or deleting—Reddit locks edits while banned (the script also auto-detects active bans and stops safely).</li>
-              <li><strong>Desktop browser required for the wipe:</strong> Audit &amp; checklist work anywhere, including phones; running the wipe needs a desktop DevTools Console on <code class="inline">www.reddit.com</code> (or <code class="inline">old.reddit.com</code>).</li>
-              <li>
-                <strong>Under 1,000 items &amp; no ZIP yet?</strong>
-                <div style="margin-top:6px;">
-                  <button type="button" class="sm" id="landingQuickModeBtn">Skip ZIP → Open Quick Mode</button>
-                </div>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
+          <p class="muted" style="margin:0 0 12px;">Replaces editable comments &amp; text posts with random gibberish (<code class="inline">2.2s</code> delay) and leaves media/links for Pass 2.</p>
 
-      <div id="auditResults" class="hidden">
-        <div class="grid-4" id="kpiGrid"></div>
+          <div id="oobePrompt3" class="alert-box warn"></div>
 
-        <div class="card" style="margin-bottom:16px;">
-          <h3>Pre-Delete Alerts</h3>
-          <div id="alertsWrap"></div>
-        </div>
-
-        <!-- Deep breakdown (tucked away in Guided mode, open by default in Nerd mode) -->
-        <div id="deepAuditWrap">
-          <div class="grid-2">
-            <div class="card" style="margin-bottom:0;">
-              <div class="row-between" style="margin-bottom:8px;">
-                <h3 style="margin:0;">Habits &amp; Reality Check</h3>
-                <button class="sm" id="copyStatsBtn">Copy Privacy-Safe Stats</button>
+          <div class="oobe-step-card">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div class="mode-switch" style="margin-bottom:0;">
+                <button type="button" id="oobeDryBtn3" class="active" aria-pressed="true">Step A: Test First (Dry Run)</button>
+                <button type="button" id="oobeLiveBtn3" aria-pressed="false">Step B: Run Live</button>
               </div>
-              <ul class="stat-list" id="habitsList"></ul>
+              <span class="muted small" id="oobeSizeBadge3"></span>
             </div>
-            <div class="card" style="margin-bottom:0;">
-              <h3>Monthly Activity Timeline <span class="muted small">(Oldest → Newest)</span></h3>
-              <div class="timeline" id="monthlyChart"></div>
+
+            <div id="oobeEta3" class="alert-box ok hidden" style="margin-bottom:12px;"></div>
+
+            <div class="row-gap">
+              <button type="button" class="primary lg" id="oobeCopyBtn3" style="flex:1;" disabled>Copy Pass 1 Script</button>
+              <button type="button" class="sm ghost" id="oobePeekBtn3">Peek at script</button>
             </div>
+
+            <div id="oobeCodeHost3" style="margin-top:10px;"></div>
           </div>
 
-          <div class="grid-2">
-            <div class="card" style="margin-bottom:0;">
-              <h3>Time of Day <span class="muted small">(Your local timezone)</span></h3>
-              <div id="todChart"></div>
-            </div>
-            <div class="card" style="margin-bottom:0;">
-              <h3>Days of Week</h3>
-              <div id="dowChart"></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 style="margin-bottom:4px;">Parsed Export Files</h3>
-            <div class="file-chips" id="fileChips"></div>
+          <div class="oobe-nav">
+            <button type="button" id="oobeBack3Btn">← Back</button>
+            <button type="button" class="primary" id="oobeNext3Btn">Pass 1 Done — Next →</button>
           </div>
         </div>
 
-        <div class="row-between" style="margin-top:8px;">
-          <span class="muted small">Ready to scrub your history past Reddit's 1,000-item cap?</span>
-          <button class="primary lg" id="goNukeBottomBtn">Next: Prepare Wipe Script →</button>
-        </div>
-
-        <details id="whyCollapsed" class="hidden" style="margin-top:16px;">
-          <summary>Why this exists</summary>
-          <p class="muted small" style="margin:8px 0 0;line-height:1.5;">
-            Deleting a Reddit account only flips your username to <code class="inline">[deleted]</code> and leaves every comment and post online forever. After nearly two years, 55,000+ votes, and a context-blind automated ban, I hit the same wall everyone else does: Reddit locked down self-serve Developer API keys, breaking free scrubbers and pushing people toward monthly subscriptions just to leave once. <code class="inline">de-reddit</code> stays 100% local, zero-API-key, and free forever—drop your export <code class="inline">.zip</code>, audit your time, scrub past the 1,000-item cap, and walk away cleanly.
-          </p>
+        <details>
+          <summary>How to run in Desktop Console (30s)</summary>
+          <ul>
+            <li>Open <a href="https://www.reddit.com" target="_blank" rel="noopener noreferrer"><code class="inline">www.reddit.com</code></a> in its <strong>own un-minimized window</strong> and set PC sleep to <strong>Never</strong> so background timers aren't throttled.</li>
+            <li>Press <code class="inline">F12</code> (or <code class="inline">Cmd+Option+J</code> on Mac) → open <strong>Console</strong> → type <code class="inline">allow pasting</code> if prompted.</li>
+            <li>Paste the copied script and hit Enter. Run <strong>Dry Run</strong> once first, then switch to <strong>Run Live</strong> and paste again.</li>
+            <li>A floating HUD tracks live progress, cooldowns, and saves checkpoints after every item so you can pause or stop anytime.</li>
+          </ul>
         </details>
-      </div>
-    </section>
+      </section>
 
-    <!-- ==================== TAB 2: WIPE SCRIPT ==================== -->
-    <section id="tab-nuke" class="panel" role="tabpanel">
-      <!-- Subtle creative mobile nudge (touch/mobile devices only) -->
-      <div id="mobileNotice" class="card hidden" style="border-color: var(--warn); background: var(--warn-soft);">
-        <div class="row-between" style="align-items:flex-start;">
-          <div style="flex:1; min-width:220px;">
-            <h3 style="margin:0 0 4px; color: var(--text);">On your phone? Switch to a PC for the actual wipe</h3>
-            <p class="small" style="margin:0; color: var(--text); opacity:0.9;">
-              Good news: you can inspect your stats and exit checklist right here. Bad news: phone browsers don't have a real DevTools console to run the wipe. Open this link on a desktop browser when you're ready to pull the trigger.
+      <!-- SCREEN 4: WAIT 6-24H & CLEAR PRIVATE CHATS -->
+      <section id="oobeStep4" class="oobe-screen">
+        <div class="oobe-hero">
+          <span class="pill accent">Overnight Pause · Progress Saved</span>
+          <h2 style="margin:10px 0 6px;">Wait 6–24 hours &amp; clear private chats</h2>
+          <p class="muted" style="margin:0 0 14px;">
+            Pause here until tomorrow so Reddit's caches and third-party scrapers absorb your overwritten text before deletion. Your progress (<code class="inline">Step 4 of 6</code>) is auto-saved on this device—reopening tomorrow lands right here.
+          </p>
+
+          <div class="tonal-warn">
+            <h3>Private Chats &amp; Modmail Warning</h3>
+            <p class="small" id="oobeChatStatsText" style="margin:0 0 8px; color: var(--text);"></p>
+            <p class="small" style="margin:0; line-height:1.5; color: var(--muted);">
+              <strong style="color:var(--text);">DMs and Reddit Chats survive account deletion under <code class="inline">[deleted]</code>.</strong> Hiding a chat does not delete it—open Reddit Chat and delete each sent message one by one. Note: Modmail messages cannot be deleted at all.
             </p>
           </div>
-          <button class="sm primary" id="copyPcLinkBtn" style="flex-shrink:0;">Copy Link for PC</button>
-        </div>
-      </div>
 
-      <!-- HERO CARD: Wipe Script Generator -->
-      <div class="card hero-card">
-        <div class="row-between" style="margin-bottom:10px;">
-          <div>
-            <h2>Generate Your Wipe Script</h2>
-            <p class="muted" style="margin:0;" id="wipeSubtitle">Safest defaults are pre-selected. Pick your pass, copy, and paste into <code class="inline">www.reddit.com</code>.</p>
-          </div>
-          <span id="desktopBadge" class="pill hidden">Desktop browser ready</span>
-        </div>
-
-        <!-- ===== GUIDED MODE CONTROLS ===== -->
-        <div id="guidedControls">
-          <div id="guidedSourceBox" class="alert-box warn"></div>
-
-          <div style="margin-top:14px;">
-            <div class="small muted" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">1. Pick your pass</div>
-            <div class="choice-grid">
-              <button type="button" class="choice-card selected" id="pass1Card" aria-pressed="true">
-                <div class="choice-title">
-                  <span>Pass 1: Overwrite Everything</span>
-                  <span class="pill accent">Run First</span>
-                </div>
-                <div class="choice-desc">Replaces every editable comment &amp; text post with random gibberish at a safe human pace (2.2s delay).</div>
-              </button>
-              <button type="button" class="choice-card" id="pass2Card" aria-pressed="false">
-                <div class="choice-title">
-                  <span>Pass 2: Delete Everything</span>
-                  <span class="pill">6–24h Later</span>
-                </div>
-                <div class="choice-desc">Deletes all comments, text posts, media, links &amp; crossposts after Reddit's caches have absorbed Pass 1.</div>
-              </button>
-            </div>
-          </div>
-
-          <div style="margin-bottom:12px;">
-            <div class="small muted" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:6px;">2. Safety check</div>
-            <div class="mode-switch" style="margin-bottom:0;">
-              <button type="button" id="guidedDryBtn" class="active" aria-pressed="true">Test First (Dry Run · Safe)</button>
-              <button type="button" id="guidedLiveBtn" aria-pressed="false">Run Live (Modifies Account)</button>
-            </div>
+          <div class="oobe-nav">
+            <button type="button" id="oobeBack4Btn">← Back</button>
+            <button type="button" class="primary" id="oobeNext4Btn">Ready for Pass 2 →</button>
           </div>
         </div>
+      </section>
 
-        <!-- ===== NERD MODE CONTROLS ===== -->
-        <div id="nerdControls" class="hidden">
-          <div class="mode-switch">
-            <button id="srcCsvBtn" class="active" aria-pressed="true">Data Export Mode (Unlimited)</button>
-            <button id="srcQuickBtn" aria-pressed="false">Quick Mode (&lt;1,000 items · No Export)</button>
+      <!-- SCREEN 5: PASS 2 DELETE -->
+      <section id="oobeStep5" class="oobe-screen">
+        <div id="oobeMobileHost5"></div>
+        <div class="oobe-hero">
+          <div id="oobeStep5ReloadBar" class="oobe-reload-bar hidden">
+            <div style="flex:1; min-width:210px;">
+              <div style="font-weight:700; font-size:0.86rem;">Welcome back — reload your export locally</div>
+              <div class="muted small">Drop your export <code class="inline">.zip</code> again to reload your IDs locally without leaving Step 5.</div>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="sm primary" id="oobeReloadZipBtn">Select .zip</button>
+              <button type="button" class="sm" id="oobeReloadFolderBtn">Folder</button>
+              <button type="button" class="sm" id="oobeReloadFilesBtn">CSVs</button>
+            </div>
           </div>
+          <div id="oobeStep5StatusBox" class="alert-box hidden" style="margin-bottom:14px;"></div>
 
-          <div id="csvSourceStatus" class="alert-box warn"></div>
+          <div class="row-between" style="margin-bottom:6px;">
+            <h2 style="margin:0;">Pass 2: Delete Everything</h2>
+            <span id="oobeSafetyBadge5" class="pill warn">DRY RUN · SAFE PREVIEW</span>
+          </div>
+          <p class="muted" style="margin:0 0 12px;">Deletes every comment, text post, post title, image, video, gallery, link, and crosspost.</p>
 
-          <div class="form-grid" style="margin-top:12px;">
-            <div class="field">
-              <label for="strategySel">Wipe Strategy</label>
-              <select id="strategySel">
-                <option value="overwrite_only" selected>Two-Pass · Pass 1: Overwrite Only (Recommended first)</option>
-                <option value="delete_only">Two-Pass · Pass 2: Delete Only (Run 6–24h after Pass 1)</option>
-                <option value="overwrite_and_delete">Single-Pass: Overwrite + Delete Immediately</option>
-              </select>
-            </div>
+          <div id="oobePrompt5" class="alert-box warn"></div>
 
-            <div class="field">
-              <label for="delaySel">Base Delay Between Actions (+ random jitter)</label>
-              <select id="delaySel">
-                <option value="1800">1.8 seconds (Faster — slightly higher 429 risk)</option>
-                <option value="2200" selected>2.2 seconds (Recommended balance)</option>
-                <option value="3000">3.0 seconds (Gentle / conservative)</option>
-                <option value="4000">4.0 seconds (Ultra-safe)</option>
-              </select>
-            </div>
-
-            <div class="field" id="styleField">
-              <label for="styleSel">Overwrite Text Style</label>
-              <select id="styleSel">
-                <option value="gibberish" selected>Random Gibberish (Unique random words per item)</option>
-                <option value="generic">Generic Placeholder ([purged])</option>
-                <option value="custom">Custom Text (Type your own below)</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label>Targets &amp; Safety</label>
-              <div class="checks">
-                <label class="check-label"><input type="checkbox" id="chkComments" checked /> Comments</label>
-                <label class="check-label"><input type="checkbox" id="chkPosts" checked /> Posts / Crossposts</label>
-                <label class="check-label"><input type="checkbox" id="chkDryRun" checked /> <strong>Dry Run (Safe preview)</strong></label>
+          <div class="oobe-step-card">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div class="mode-switch" style="margin-bottom:0;">
+                <button type="button" id="oobeDryBtn5" class="active" aria-pressed="true">Test First (Dry Run)</button>
+                <button type="button" id="oobeLiveBtn5" aria-pressed="false">Run Live</button>
               </div>
+              <span class="muted small" id="oobeSizeBadge5"></span>
             </div>
-          </div>
 
-          <div class="field hidden" id="customTextWrap" style="margin-top:12px;">
-            <label for="customText">Custom Overwrite Text</label>
-            <input type="text" id="customText" value="[purged]" maxlength="400" placeholder="Enter your custom replacement text..." />
-            <p class="muted small" style="margin:5px 0 0;">
-              Privacy tip: Avoid using an exact unique sentence that you also publish under your real name elsewhere. Keep it concise to reduce spam-filter flags.
-            </p>
-          </div>
-        </div>
+            <div id="oobeEta5" class="alert-box ok hidden" style="margin-bottom:12px;"></div>
 
-        <!-- Runtime summary (hidden when empty in CSV mode to avoid duplicate warnings) -->
-        <div id="runtimeBox" class="alert-box ok hidden" style="margin-top:12px;"></div>
-
-        <div class="row-between" style="margin:16px 0 6px;">
-          <div class="row-gap">
-            <span id="safetyBadge" class="pill warn">DRY RUN · SAFE PREVIEW</span>
-            <span class="muted small" id="scriptSizeBadge"></span>
-          </div>
-          <div class="row-gap">
-            <button class="primary lg" id="copyScriptBtn" disabled>Copy Wipe Script</button>
-            <button class="sm" id="peekScriptBtn">Peek at script</button>
-            <button class="sm hidden" id="downloadScriptBtn" disabled>Download .js</button>
-            <button class="sm ghost hidden" id="copyResetBtn" title="Copy one-liner to clear saved localStorage checkpoints on www.reddit.com">Copy Checkpoint Reset</button>
-          </div>
-        </div>
-
-        <div id="codeWrap" class="hidden" style="margin-top:10px;">
-          <textarea id="scriptOut" class="code-out" readonly spellcheck="false"></textarea>
-        </div>
-      </div>
-
-      <!-- SIDE-CHARACTER SECTION 1: Always-visible universal run instructions -->
-      <div class="side-section">
-        <h3 class="side-heading">How to Run This in Your Desktop Browser</h3>
-        <p class="side-sub">Works in any desktop browser (Chrome, Edge, Firefox, Brave, Vivaldi, Safari, etc.) once you click <strong>Copy Wipe Script</strong> above.</p>
-        <div class="steps-grid">
-          <div class="step-box">
-            <div class="step-num">1</div>
-            <div class="step-body">
-              <strong>Open <code class="inline">www.reddit.com</code></strong><br />
-              Log into your account at <a href="https://www.reddit.com" target="_blank" rel="noopener noreferrer"><code class="inline">https://www.reddit.com</code></a> (<code class="inline">old.reddit.com</code> also works if your account has access). Confirm no temporary ban banner is active.
+            <div class="row-gap">
+              <button type="button" class="primary lg" id="oobeCopyBtn5" style="flex:1;" disabled>Copy Pass 2 Delete Script</button>
+              <button type="button" class="sm ghost" id="oobePeekBtn5">Peek at script</button>
             </div>
+
+            <div id="oobeCodeHost5" style="margin-top:10px;"></div>
           </div>
-          <div class="step-box">
-            <div class="step-num">2</div>
-            <div class="step-body">
-              <strong>Open the Browser Console</strong><br />
-              Press <code class="inline">F12</code> (or <code class="inline">Cmd+Option+J</code> on Mac) and open the <strong>Console</strong> tab. If prompted, type <code class="inline">allow pasting</code> and hit Enter.
-            </div>
-          </div>
-          <div class="step-box">
-            <div class="step-num">3</div>
-            <div class="step-body">
-              <strong>Paste &amp; Press Enter</strong><br />
-              Run <strong>Dry Run</strong> once first to verify your login &amp; count, then switch to <strong>Run Live</strong>, copy again, and paste.
-            </div>
-          </div>
-          <div class="step-box">
-            <div class="step-num">4</div>
-            <div class="step-body">
-              <strong>Run in the Background or Pause Anytime</strong><br />
-              Keep <code class="inline">www.reddit.com</code> in its own un-minimized window (with PC sleep off for long runs) so browser tab sleeping doesn't throttle it. Progress saves per domain after every item—Stop and resume anytime on the same domain.
-            </div>
+
+          <div class="oobe-nav">
+            <button type="button" id="oobeBack5Btn">← Back</button>
+            <button type="button" class="primary" id="oobeNext5Btn">Pass 2 Done — Final Exit →</button>
           </div>
         </div>
-      </div>
 
-      <!-- SIDE-CHARACTER SECTION 2: Plain-English safety explanation -->
-      <div class="side-section">
-        <h3 class="side-heading">Wait — How Does This Actually Work? (And Is It Safe?)</h3>
-        <p class="side-sub">Plain-English breakdown for anyone curious or cautious before pasting code into a browser console.</p>
-        <div class="grid-3">
-          <div class="explain-item">
-            <h4>1. Think of a polite robot finger</h4>
-            <p>Imagine opening your profile and clicking <strong>Edit → type random words → Save → Delete</strong> 2,000 times by hand. That is literally all this script does—it presses Reddit's own buttons for you at a slow human pace while you watch.</p>
-          </div>
-          <div class="explain-item">
-            <h4>2. Zero servers, zero passwords</h4>
-            <p>Your <code class="inline">.zip</code> is unpacked inside your browser's temporary memory and vanishes the moment you close this tab. Nothing is uploaded anywhere, and this page never asks for your Reddit password.</p>
-          </div>
-          <div class="explain-item">
-            <h4>3. Why browsers flash a paste warning</h4>
-            <p>Browsers warn everyone before pasting console code (<code class="inline">allow pasting</code>) to block unreadable scam scripts. Every line generated here is plain JavaScript you can read yourself—or paste into any AI to audit—and the full source is linked below.</p>
+        <details>
+          <summary>How to run in Desktop Console (30s)</summary>
+          <ul>
+            <li>Open <a href="https://www.reddit.com" target="_blank" rel="noopener noreferrer"><code class="inline">www.reddit.com</code></a> in its <strong>own un-minimized window</strong> and set PC sleep to <strong>Never</strong>.</li>
+            <li>Press <code class="inline">F12</code> (or <code class="inline">Cmd+Option+J</code> on Mac) → <strong>Console</strong> → type <code class="inline">allow pasting</code> if prompted → Paste &amp; Enter.</li>
+            <li>Keep Dry Run on once to confirm your queue, then tap <strong>Run Live</strong>, copy again, and run on Reddit.</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- SCREEN 6: PULL THE PLUG & BURN TRACES -->
+      <section id="oobeStep6" class="oobe-screen">
+        <div class="oobe-hero">
+          <div id="oobeStep6ChecklistHost"></div>
+          <div class="oobe-nav">
+            <button type="button" id="oobeBack6Btn">← Back</button>
+            <span class="muted small">Progress saves automatically in this browser.</span>
           </div>
         </div>
-      </div>
 
-      <div class="row-between" style="margin-top:22px;">
-        <span class="muted small">Finished Pass 1 &amp; Pass 2 on Reddit?</span>
-        <button class="primary lg" id="goChecklistBottomBtn">Next: Final Exit Checklist →</button>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: EXIT CHECKLIST ==================== -->
-    <section id="tab-checklist" class="panel" role="tabpanel">
-      <div class="card hero-card">
-        <div class="row-between">
-          <div>
-            <h2>Complete De-Reddit Exit Checklist</h2>
-            <p class="muted" style="margin:0;">Saved locally in your browser so you can tick through at your own pace.</p>
-          </div>
-          <button class="sm ghost" id="resetChecklistBtn">Reset Checklist</button>
-        </div>
-
-        <div class="progress-wrap">
-          <div class="progress-bar"><div class="progress-fill" id="clProgressFill"></div></div>
-          <span class="small muted" id="clProgressText" style="min-width:74px;text-align:right;font-weight:600;">0 / 0</span>
-        </div>
-
-        <div id="checklistRoot"></div>
-      </div>
-
-      <!-- SIDE-CHARACTER SECTION: Field Guide -->
-      <div class="side-section no-divider" style="margin-top:8px;">
         <details>
           <summary>Quick Field Guide: Things Reddit Won't Tell You</summary>
           <ul>
             <li><strong>Temporary bans lock edits &amp; deletes:</strong> Wait until the suspension expires before scrubbing and deleting, or your text stays online forever.</li>
-            <li><strong>DMs &amp; Chats survive account deletion:</strong> Both legacy Private Messages and Reddit Chat messages remain visible to the other person under <code class="inline">[deleted]</code>. Saved lists and subreddit subscriptions are auto-destroyed on deletion.</li>
+            <li><strong>DMs &amp; Chats survive account deletion:</strong> Both legacy Private Messages and Reddit Chat messages remain visible under <code class="inline">[deleted]</code>. Hiding a chat does not delete it—delete sent messages one by one in Reddit Chat; Modmail cannot be deleted.</li>
             <li><strong>Data Export saved posts are links only:</strong> <code class="inline">saved_posts.csv</code> keeps URLs, not cached images or other users' deleted text.</li>
             <li><strong>Username traps (if starting fresh later):</strong> Opening <code class="inline">reddit.com/user/NAME</code> in incognito shows <em>"This user has deleted their account"</em> (permanently burned), an <em>18+ Mature Content</em> wall (already taken), or <em>"Sorry, nobody on Reddit goes by that name"</em> (likely free).</li>
           </ul>
         </details>
-      </div>
-    </section>
+      </section>
+    </main>
+
+    <!-- ==================== ADVANCED MODE: 3-TAB WORKBENCH ==================== -->
+    <div id="advShell" class="hidden">
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="audit" role="tab" aria-selected="true" aria-controls="tab-audit">1. Audit</button>
+        <button type="button" class="tab-btn" data-tab="nuke" role="tab" aria-selected="false" aria-controls="tab-nuke">2. Wipe Script</button>
+        <button type="button" class="tab-btn" data-tab="checklist" role="tab" aria-selected="false" aria-controls="tab-checklist">3. Exit Checklist</button>
+      </nav>
+
+      <!-- ==================== TAB 1: AUDIT ==================== -->
+      <section id="tab-audit" class="panel active" role="tabpanel">
+        <div class="card hero-card">
+          <div id="advDropHost">
+            <div id="dropzoneWrap">
+              <div class="dropzone" id="dropzone">
+                <h2 style="margin-bottom:4px;">Drop your Reddit Data Export <code class="inline">.zip</code> here</h2>
+                <p class="muted" style="margin:0;">
+                  No manual unzipping needed — drop the original archive straight from Reddit (or drop an unzipped folder / CSVs). Everything stays offline inside this tab.
+                </p>
+                <div class="dropzone-actions">
+                  <button type="button" class="primary" id="pickZipBtn">Select Export .zip</button>
+                  <button type="button" id="pickFolderBtn">Select Folder</button>
+                  <button type="button" id="pickFilesBtn">Select CSVs</button>
+                  <input type="file" id="zipInput" accept=".zip,application/zip,application/x-zip-compressed" class="hidden" />
+                  <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden" />
+                  <input type="file" id="filesInput" accept=".csv,.zip" multiple class="hidden" />
+                </div>
+                <p class="muted small" style="margin:12px 0 0;">
+                  Don't have your export yet? Request it free at <a href="https://www.reddit.com/settings/data-request" target="_blank" rel="noopener noreferrer"><code class="inline">reddit.com/settings/data-request</code></a> (choose <strong>Other</strong> + <strong>Full date range</strong>).
+                </p>
+              </div>
+              <div id="zipStatusBox" class="alert-box hidden" style="margin-top:12px;margin-bottom:0;"></div>
+            </div>
+          </div>
+
+          <div id="loadedFilesWrap" class="hidden">
+            <div class="row-between" style="margin-top:14px;">
+              <span class="small muted" id="loadedSummaryText"></span>
+              <div class="row-gap">
+                <button type="button" class="sm primary" id="goNukeBtn">Next: Prepare Wipe →</button>
+                <button type="button" class="sm ghost" id="clearDataBtn">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="landingIntro" class="side-section">
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="explain-item">
+              <h4>Why this exists</h4>
+              <p>
+                Deleting a Reddit account only flips your username to <code class="inline">[deleted]</code> and leaves every comment and post online forever. After nearly two years, 55,000+ votes, and a context-blind automated ban, I hit the same wall everyone else does: Reddit locked down self-serve Developer API keys, breaking free scrubbers and pushing people toward monthly subscriptions just to leave once. <code class="inline">de-reddit</code> stays 100% local, zero-API-key, and free forever—drop your export <code class="inline">.zip</code>, audit your time, scrub past the 1,000-item cap, and walk away cleanly.
+              </p>
+            </div>
+            <div class="explain-item">
+              <h4>Before you start</h4>
+              <ul>
+                <li><strong>Serving a temporary suspension?</strong> Wait until it expires before scrubbing or deleting—Reddit locks edits while banned (the script also auto-detects active bans and stops safely).</li>
+                <li><strong>Desktop browser required for the wipe:</strong> Audit &amp; checklist work anywhere, including phones; running the wipe needs a desktop DevTools Console on <code class="inline">www.reddit.com</code> (or <code class="inline">old.reddit.com</code>).</li>
+                <li>
+                  <strong>Under 1,000 items &amp; no ZIP yet?</strong>
+                  <div style="margin-top:6px;">
+                    <button type="button" class="sm" id="landingQuickModeBtn">Skip ZIP → Open Quick Mode</button>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="auditResults" class="hidden">
+          <div class="grid-4" id="kpiGrid"></div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <h3>Pre-Delete Alerts</h3>
+            <div id="alertsWrap"></div>
+          </div>
+
+          <div id="deepAuditWrap">
+            <div class="grid-2">
+              <div class="card" style="margin-bottom:0;">
+                <div class="row-between" style="margin-bottom:8px;">
+                  <h3 style="margin:0;">Habits &amp; Reality Check</h3>
+                  <button type="button" class="sm" id="copyStatsBtn">Copy Privacy-Safe Stats</button>
+                </div>
+                <ul class="stat-list" id="habitsList"></ul>
+              </div>
+              <div class="card" style="margin-bottom:0;">
+                <h3>Monthly Activity Timeline <span class="muted small">(Oldest → Newest)</span></h3>
+                <div class="timeline" id="monthlyChart"></div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card" style="margin-bottom:0;">
+                <h3>Time of Day <span class="muted small">(Your local timezone)</span></h3>
+                <div id="todChart"></div>
+              </div>
+              <div class="card" style="margin-bottom:0;">
+                <h3>Days of Week</h3>
+                <div id="dowChart"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom:4px;">Parsed Export Files</h3>
+              <div class="file-chips" id="fileChips"></div>
+            </div>
+          </div>
+
+          <div class="row-between" style="margin-top:8px;">
+            <span class="muted small">Ready to scrub your history past Reddit's 1,000-item cap?</span>
+            <button type="button" class="primary lg" id="goNukeBottomBtn">Next: Prepare Wipe Script →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: WIPE SCRIPT ==================== -->
+      <section id="tab-nuke" class="panel" role="tabpanel">
+        <div id="advMobileHost">
+          <!-- Subtle creative mobile nudge (touch/mobile devices only) -->
+          <div id="mobileNotice" class="card hidden" style="border-color: var(--warn); background: var(--warn-soft);">
+            <div class="row-between" style="align-items:flex-start;">
+              <div style="flex:1; min-width:220px;">
+                <h3 style="margin:0 0 4px; color: var(--text);">On your phone? Switch to a PC for the actual wipe</h3>
+                <p class="small" style="margin:0; color: var(--text); opacity:0.9;">
+                  Good news: you can inspect your stats and exit checklist right here. Bad news: phone browsers don't have a real DevTools console to run the wipe. Open this link on a desktop browser when you're ready to pull the trigger.
+                </p>
+              </div>
+              <button type="button" class="sm primary" id="copyPcLinkBtn" style="flex-shrink:0;">Copy Link for PC</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- HERO CARD: Wipe Script Generator -->
+        <div class="card hero-card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <h2>Generate Your Wipe Script</h2>
+              <p class="muted" style="margin:0;" id="wipeSubtitle">Full control mode — customize source, delay, overwrite text, targets, and inspect raw JavaScript.</p>
+            </div>
+            <span id="desktopBadge" class="pill hidden">Desktop browser ready</span>
+          </div>
+
+          <div id="nerdControls">
+            <div class="mode-switch">
+              <button type="button" id="srcCsvBtn" class="active" aria-pressed="true">Data Export Mode (Unlimited)</button>
+              <button type="button" id="srcQuickBtn" aria-pressed="false">Quick Mode (&lt;1,000 items · No Export)</button>
+            </div>
+
+            <div id="csvSourceStatus" class="alert-box warn"></div>
+
+            <div class="form-grid" style="margin-top:12px;">
+              <div class="field">
+                <label for="strategySel">Wipe Strategy</label>
+                <select id="strategySel">
+                  <option value="overwrite_only" selected>Two-Pass · Pass 1: Overwrite Only (Recommended first)</option>
+                  <option value="delete_only">Two-Pass · Pass 2: Delete Only (Run 6–24h after Pass 1)</option>
+                  <option value="overwrite_and_delete">Single-Pass: Overwrite + Delete Immediately</option>
+                </select>
+                <p class="muted small" style="margin:6px 0 0;">
+                  Deleting hides content on Reddit; overwriting first scrubs databases &amp; scrapers; Pass 2 also deletes uneditable images and post titles.
+                </p>
+              </div>
+
+              <div class="field">
+                <label for="delaySel">Base Delay Between Actions (+ random jitter)</label>
+                <select id="delaySel">
+                  <option value="1800">1.8 seconds (Faster — slightly higher 429 risk)</option>
+                  <option value="2200" selected>2.2 seconds (Recommended balance)</option>
+                  <option value="3000">3.0 seconds (Gentle / conservative)</option>
+                  <option value="4000">4.0 seconds (Ultra-safe)</option>
+                </select>
+              </div>
+
+              <div class="field" id="styleField">
+                <label for="styleSel">Overwrite Text Style</label>
+                <select id="styleSel">
+                  <option value="gibberish" selected>Random Gibberish (Unique random words per item)</option>
+                  <option value="generic">Generic Placeholder ([purged])</option>
+                  <option value="custom">Custom Text (Type your own below)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>Targets &amp; Safety</label>
+                <div class="checks">
+                  <label class="check-label"><input type="checkbox" id="chkComments" checked /> Comments</label>
+                  <label class="check-label"><input type="checkbox" id="chkPosts" checked /> Posts / Crossposts</label>
+                  <label class="check-label"><input type="checkbox" id="chkDryRun" checked /> <strong>Dry Run (Safe preview)</strong></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="field hidden" id="customTextWrap" style="margin-top:12px;">
+              <label for="customText">Custom Overwrite Text</label>
+              <input type="text" id="customText" value="[purged]" maxlength="400" placeholder="Enter your custom replacement text..." />
+              <p class="muted small" style="margin:5px 0 0;">
+                Privacy tip: Avoid using an exact unique sentence that you also publish under your real name elsewhere. Keep it concise to reduce spam-filter flags.
+              </p>
+            </div>
+          </div>
+
+          <div id="runtimeBox" class="alert-box ok hidden" style="margin-top:12px;"></div>
+
+          <div class="row-between" style="margin:16px 0 6px;">
+            <div class="row-gap">
+              <span id="safetyBadge" class="pill warn">DRY RUN · SAFE PREVIEW</span>
+              <span class="muted small" id="scriptSizeBadge"></span>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="primary lg" id="copyScriptBtn" disabled>Copy Wipe Script</button>
+              <button type="button" class="sm" id="downloadScriptBtn" disabled>Download .js</button>
+              <button type="button" class="sm ghost" id="copyResetBtn" title="Copy one-liner to clear saved localStorage checkpoints on www.reddit.com">Copy Checkpoint Reset</button>
+            </div>
+          </div>
+
+          <div id="advCodeHost" style="margin-top:10px;">
+            <div id="codeWrap">
+              <textarea id="scriptOut" class="code-out" readonly spellcheck="false"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIDE-CHARACTER SECTION 1: Always-visible universal run instructions -->
+        <div class="side-section">
+          <h3 class="side-heading">How to Run This in Your Desktop Browser</h3>
+          <p class="side-sub">Works in any desktop browser (Chrome, Edge, Firefox, Brave, Vivaldi, Safari, etc.) once you click <strong>Copy Wipe Script</strong> above.</p>
+          <div class="steps-grid">
+            <div class="step-box">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <strong>Open <code class="inline">www.reddit.com</code></strong><br />
+                Log into your account at <a href="https://www.reddit.com" target="_blank" rel="noopener noreferrer"><code class="inline">https://www.reddit.com</code></a> (<code class="inline">old.reddit.com</code> also works if your account has access). Confirm no temporary ban banner is active.
+              </div>
+            </div>
+            <div class="step-box">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <strong>Open the Browser Console</strong><br />
+                Press <code class="inline">F12</code> (or <code class="inline">Cmd+Option+J</code> on Mac) and open the <strong>Console</strong> tab. If prompted, type <code class="inline">allow pasting</code> and hit Enter.
+              </div>
+            </div>
+            <div class="step-box">
+              <div class="step-num">3</div>
+              <div class="step-body">
+                <strong>Paste &amp; Press Enter</strong><br />
+                Run <strong>Dry Run</strong> once first to verify your login &amp; count, then switch to <strong>Run Live</strong>, copy again, and paste.
+              </div>
+            </div>
+            <div class="step-box">
+              <div class="step-num">4</div>
+              <div class="step-body">
+                <strong>Run in the Background or Pause Anytime</strong><br />
+                Keep <code class="inline">www.reddit.com</code> in its own un-minimized window (with PC sleep off for long runs) so browser tab sleeping doesn't throttle it. Progress saves per domain after every item—Stop and resume anytime on the same domain.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIDE-CHARACTER SECTION 2: Plain-English safety explanation -->
+        <div class="side-section">
+          <h3 class="side-heading">Wait — How Does This Actually Work? (And Is It Safe?)</h3>
+          <p class="side-sub">Plain-English breakdown for anyone curious or cautious before pasting code into a browser console.</p>
+          <div class="grid-3">
+            <div class="explain-item">
+              <h4>1. Think of a polite robot finger</h4>
+              <p>Imagine opening your profile and clicking <strong>Edit → type random words → Save → Delete</strong> 2,000 times by hand. That is literally all this script does—it presses Reddit's own buttons for you at a slow human pace while you watch.</p>
+            </div>
+            <div class="explain-item">
+              <h4>2. Zero servers, zero passwords</h4>
+              <p>Your <code class="inline">.zip</code> is unpacked inside your browser's temporary memory and vanishes the moment you close this tab. Nothing is uploaded anywhere, and this page never asks for your Reddit password.</p>
+            </div>
+            <div class="explain-item">
+              <h4>3. Why browsers flash a paste warning</h4>
+              <p>Browsers warn everyone before pasting console code (<code class="inline">allow pasting</code>) to block unreadable scam scripts. Every line generated here is plain JavaScript you can read yourself—or paste into any AI to audit—and the full source is linked below.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-between" style="margin-top:22px;">
+          <span class="muted small">Finished Pass 1 &amp; Pass 2 on Reddit?</span>
+          <button type="button" class="primary lg" id="goChecklistBottomBtn">Next: Final Exit Checklist →</button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: EXIT CHECKLIST ==================== -->
+      <section id="tab-checklist" class="panel" role="tabpanel">
+        <div class="card hero-card">
+          <div id="advChecklistHost">
+            <div id="checklistWidget">
+              <div id="clCompleteBanner" class="oobe-free-banner hidden">
+                <div>
+                  <strong style="display:block; font-size:0.98rem;">You're Free</strong>
+                  <span class="small" style="color:var(--text);">100% of your exit checklist is done—history scrubbed, account deleted, traces wiped.</span>
+                </div>
+                <span class="pill">100% Complete</span>
+              </div>
+
+              <div class="row-between">
+                <div>
+                  <h2 id="clWidgetTitle">Complete De-Reddit Exit Checklist</h2>
+                  <p class="muted" style="margin:0;">Saved locally in your browser so you can tick through at your own pace.</p>
+                </div>
+                <button type="button" class="sm ghost" id="resetChecklistBtn">Reset Checklist</button>
+              </div>
+
+              <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill" id="clProgressFill"></div></div>
+                <span class="small muted" id="clProgressText" style="min-width:74px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;">0 / 0</span>
+              </div>
+
+              <div id="checklistRoot"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIDE-CHARACTER SECTION: Field Guide -->
+        <div class="side-section no-divider" style="margin-top:8px;">
+          <details>
+            <summary>Quick Field Guide: Things Reddit Won't Tell You</summary>
+            <ul>
+              <li><strong>Temporary bans lock edits &amp; deletes:</strong> Wait until the suspension expires before scrubbing and deleting, or your text stays online forever.</li>
+              <li><strong>DMs &amp; Chats survive account deletion:</strong> Both legacy Private Messages and Reddit Chat messages remain visible to the other person under <code class="inline">[deleted]</code>. Hiding a chat does not delete it—delete sent messages one by one in Reddit Chat; Modmail cannot be deleted. Saved lists and subreddit subscriptions are auto-destroyed on deletion.</li>
+              <li><strong>Data Export saved posts are links only:</strong> <code class="inline">saved_posts.csv</code> keeps URLs, not cached images or other users' deleted text.</li>
+              <li><strong>Username traps (if starting fresh later):</strong> Opening <code class="inline">reddit.com/user/NAME</code> in incognito shows <em>"This user has deleted their account"</em> (permanently burned), an <em>18+ Mature Content</em> wall (already taken), or <em>"Sorry, nobody on Reddit goes by that name"</em> (likely free).</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+    </div>
 
     <footer>
       <div>
@@ -787,7 +1131,7 @@
       function applyTheme(mode) {
         const effective = mode === 'system' ? (mqDark.matches ? 'dark' : 'light') : mode;
         document.documentElement.setAttribute('data-theme', effective);
-        metaTheme.setAttribute('content', effective === 'dark' ? '#0f1016' : '#f6f7fb');
+        metaTheme.setAttribute('content', effective === 'dark' ? '#000000' : '#f6f7fb');
         themeBtn.textContent = effective === 'dark' ? '☀ Light' : '☾ Dark';
       }
 
@@ -844,79 +1188,134 @@
       document.getElementById('copyPcLinkBtn').addEventListener('click', () => {
         const shareUrl = location.protocol.startsWith('http')
           ? location.href.split('#')[0]
-          : 'https://drrkm.pages.dev/io/de-reddit/';
+          : 'https://drrkm.pages.dev/dereddit';
         copyText(shareUrl, document.getElementById('copyPcLinkBtn'), 'Link Copied!');
       });
 
-      // ==================== GUIDED VS NERD UI MODE (STATE ISOLATED) ====================
+      // ==================== EASY (OOBE) VS ADVANCED UI MODE ====================
       const UI_MODE_KEY = 'dereddit_ui_mode';
-      let uiMode = safeGet(UI_MODE_KEY, 'guided') === 'nerd' ? 'nerd' : 'guided';
-      let guidedShowDeepAudit = false;
-      let guidedPeekScript = false;
-      const guidedState = { pass: 'overwrite_only', dryRun: true };
+      const OOBE_STEP_KEY = 'dereddit_oobe_step';
+      const OOBE_STEPS = ['1. Start', '2. Export', '3. Pass 1', '4. Wait & Chats', '5. Pass 2', '6. Exit'];
 
-      const uiGuidedBtn = document.getElementById('uiGuidedBtn');
-      const uiNerdBtn = document.getElementById('uiNerdBtn');
-      const deepAuditWrap = document.getElementById('deepAuditWrap');
-      const toggleDeepAuditBtn = document.getElementById('toggleDeepAuditBtn');
-      const guidedControls = document.getElementById('guidedControls');
-      const nerdControls = document.getElementById('nerdControls');
-      const peekScriptBtn = document.getElementById('peekScriptBtn');
-      const downloadScriptBtn = document.getElementById('downloadScriptBtn');
-      const copyResetBtn = document.getElementById('copyResetBtn');
+      function normalizeUiMode(raw) {
+        if (raw === 'advanced' || raw === 'nerd') return 'advanced';
+        return 'easy';
+      }
+
+      let uiMode = normalizeUiMode(safeGet(UI_MODE_KEY, 'easy'));
+      let oobeStep = Math.min(6, Math.max(1, parseInt(safeGet(OOBE_STEP_KEY, '1'), 10) || 1));
+      let oobePeekScript = false;
+      let sharedDryRun = true;
+      let step3DryRun = true;
+      let step5DryRun = true;
+
+      const uiEasyBtn = document.getElementById('uiEasyBtn');
+      const uiAdvancedBtn = document.getElementById('uiAdvancedBtn');
+      const oobeShell = document.getElementById('oobeShell');
+      const advShell = document.getElementById('advShell');
       const codeWrap = document.getElementById('codeWrap');
-      const wipeSubtitle = document.getElementById('wipeSubtitle');
 
-      function applyUiMode(mode) {
-        uiMode = mode;
-        safeSet(UI_MODE_KEY, mode);
-        const isNerd = mode === 'nerd';
-        uiGuidedBtn.classList.toggle('active', !isNerd);
-        uiNerdBtn.classList.toggle('active', isNerd);
-        uiGuidedBtn.setAttribute('aria-pressed', String(!isNerd));
-        uiNerdBtn.setAttribute('aria-pressed', String(isNerd));
+      const dropzoneWrap = document.getElementById('dropzoneWrap');
+      const advDropHost = document.getElementById('advDropHost');
+      const oobeStep2DropHost = document.getElementById('oobeStep2DropHost');
+      const advMobileHost = document.getElementById('advMobileHost');
+      const oobeMobileHost3 = document.getElementById('oobeMobileHost3');
+      const oobeMobileHost5 = document.getElementById('oobeMobileHost5');
+      const advCodeHost = document.getElementById('advCodeHost');
+      const oobeCodeHost3 = document.getElementById('oobeCodeHost3');
+      const oobeCodeHost5 = document.getElementById('oobeCodeHost5');
+      const checklistWidget = document.getElementById('checklistWidget');
+      const advChecklistHost = document.getElementById('advChecklistHost');
+      const oobeStep6ChecklistHost = document.getElementById('oobeStep6ChecklistHost');
 
-        toggleDeepAuditBtn.classList.toggle('hidden', isNerd);
-        deepAuditWrap.classList.toggle('hidden', !isNerd && !guidedShowDeepAudit);
-        toggleDeepAuditBtn.textContent = guidedShowDeepAudit ? 'Hide full breakdown & charts' : 'Show full breakdown & charts';
+      const oobeStepTitle = document.getElementById('oobeStepTitle');
+      const oobeStepCounter = document.getElementById('oobeStepCounter');
+      const oobeStepBtns = document.querySelectorAll('.oobe-step-btn');
+      const oobeScreens = [1, 2, 3, 4, 5, 6].map((n) => document.getElementById('oobeStep' + n));
 
-        guidedControls.classList.toggle('hidden', isNerd);
-        nerdControls.classList.toggle('hidden', !isNerd);
-        peekScriptBtn.classList.toggle('hidden', isNerd);
-        downloadScriptBtn.classList.toggle('hidden', !isNerd);
-        copyResetBtn.classList.toggle('hidden', !isNerd);
-        codeWrap.classList.toggle('hidden', !isNerd && !guidedPeekScript);
-        peekScriptBtn.textContent = guidedPeekScript ? 'Hide script' : 'Peek at script';
+      function mountSharedWidgets() {
+        const isEasy = uiMode === 'easy';
+        const targetDrop = (isEasy && oobeStep === 2) ? oobeStep2DropHost : advDropHost;
+        if (dropzoneWrap.parentElement !== targetDrop) targetDrop.appendChild(dropzoneWrap);
 
-        wipeSubtitle.textContent = '';
-        if (isNerd) {
-          wipeSubtitle.textContent = 'Full control mode — customize source, delay, overwrite text, targets, and inspect raw JavaScript.';
-        } else {
-          const codeEl = document.createElement('code');
-          codeEl.className = 'inline';
-          codeEl.textContent = 'www.reddit.com';
-          wipeSubtitle.append(
-            document.createTextNode('Safest defaults are pre-selected (2.2s delay, random gibberish). Pick your pass, copy, and paste into '),
-            codeEl,
-            document.createTextNode('.')
-          );
+        let targetMobile = advMobileHost;
+        if (isEasy && oobeStep === 3) targetMobile = oobeMobileHost3;
+        else if (isEasy && oobeStep === 5) targetMobile = oobeMobileHost5;
+        if (mobileNotice.parentElement !== targetMobile) targetMobile.appendChild(mobileNotice);
+
+        let targetCode = advCodeHost;
+        if (isEasy && oobeStep === 3) targetCode = oobeCodeHost3;
+        else if (isEasy && oobeStep === 5) targetCode = oobeCodeHost5;
+        if (codeWrap.parentElement !== targetCode) targetCode.appendChild(codeWrap);
+        codeWrap.classList.toggle('hidden', isEasy && !oobePeekScript);
+
+        const targetChecklist = (isEasy && oobeStep === 6) ? oobeStep6ChecklistHost : advChecklistHost;
+        if (checklistWidget.parentElement !== targetChecklist) targetChecklist.appendChild(checklistWidget);
+        document.getElementById('clWidgetTitle').textContent = isEasy
+          ? 'Pull the Plug & Burn Traces'
+          : 'Complete De-Reddit Exit Checklist';
+      }
+
+      function updateOobeStepperUI() {
+        oobeStepTitle.textContent = OOBE_STEPS[oobeStep - 1];
+        oobeStepCounter.textContent = `Step ${oobeStep} of 6`;
+        oobeStepBtns.forEach((btn) => {
+          const n = parseInt(btn.dataset.step, 10);
+          btn.classList.toggle('active', n === oobeStep);
+          btn.classList.toggle('done', n < oobeStep);
+          if (n === oobeStep) btn.setAttribute('aria-current', 'step');
+          else btn.removeAttribute('aria-current');
+        });
+        oobeScreens.forEach((el, idx) => el.classList.toggle('active', idx + 1 === oobeStep));
+      }
+
+      function setOobeStep(step, opts = {}) {
+        const { scroll = true } = opts;
+        oobeStep = Math.min(6, Math.max(1, parseInt(step, 10) || 1));
+        safeSet(OOBE_STEP_KEY, String(oobeStep));
+        oobePeekScript = false;
+
+        if (uiMode === 'easy') {
+          if (oobeStep === 3) {
+            sharedDryRun = step3DryRun;
+            chkDryRun.checked = sharedDryRun;
+            strategySel.value = 'overwrite_only';
+          } else if (oobeStep === 5) {
+            sharedDryRun = step5DryRun;
+            chkDryRun.checked = sharedDryRun;
+            strategySel.value = 'delete_only';
+            if (state.filesLoaded.size === 0) setZipStatus(null, '');
+          }
         }
 
+        updateOobeStepperUI();
+        mountSharedWidgets();
+        updateGenerator();
+        if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function applyUiMode(mode) {
+        uiMode = normalizeUiMode(mode);
+        safeSet(UI_MODE_KEY, uiMode);
+        const isAdv = uiMode === 'advanced';
+        uiEasyBtn.classList.toggle('active', !isAdv);
+        uiAdvancedBtn.classList.toggle('active', isAdv);
+        uiEasyBtn.setAttribute('aria-pressed', String(!isAdv));
+        uiAdvancedBtn.setAttribute('aria-pressed', String(isAdv));
+
+        oobeShell.classList.toggle('hidden', isAdv);
+        advShell.classList.toggle('hidden', !isAdv);
+
+        if (!isAdv) updateOobeStepperUI();
+        mountSharedWidgets();
         updateGenerator();
       }
 
-      uiGuidedBtn.addEventListener('click', () => applyUiMode('guided'));
-      uiNerdBtn.addEventListener('click', () => applyUiMode('nerd'));
-      toggleDeepAuditBtn.addEventListener('click', () => {
-        guidedShowDeepAudit = !guidedShowDeepAudit;
-        applyUiMode(uiMode);
-      });
-      peekScriptBtn.addEventListener('click', () => {
-        guidedPeekScript = !guidedPeekScript;
-        applyUiMode(uiMode);
-      });
+      uiEasyBtn.addEventListener('click', () => applyUiMode('easy'));
+      uiAdvancedBtn.addEventListener('click', () => applyUiMode('advanced'));
+      oobeStepBtns.forEach((btn) => btn.addEventListener('click', () => setOobeStep(btn.dataset.step)));
 
-      // ==================== TABS ====================
+      // ==================== TABS (ADVANCED MODE) ====================
       const tabBtns = document.querySelectorAll('.tab-btn');
       const panels = {
         audit: document.getElementById('tab-audit'),
@@ -939,9 +1338,29 @@
       document.getElementById('goChecklistBottomBtn').addEventListener('click', () => switchTab('checklist'));
       document.getElementById('landingQuickModeBtn').addEventListener('click', () => {
         state.sourceMode = 'quick';
-        applyUiMode('nerd');
+        applyUiMode('advanced');
         switchTab('nuke');
       });
+
+      // OOBE navigation & quick actions
+      document.getElementById('oobeStartBtn').addEventListener('click', () => setOobeStep(2));
+      document.getElementById('oobeQuickModeBtn').addEventListener('click', () => {
+        state.sourceMode = 'quick';
+        applyUiMode('advanced');
+        switchTab('nuke');
+      });
+      document.getElementById('oobeBack2Btn').addEventListener('click', () => setOobeStep(1));
+      document.getElementById('oobeSkip2Btn').addEventListener('click', () => setOobeStep(3));
+      document.getElementById('oobeNext2Btn').addEventListener('click', () => setOobeStep(3));
+      document.getElementById('oobeLurkerChatsBtn').addEventListener('click', () => setOobeStep(4));
+      document.getElementById('oobeLurkerExitBtn').addEventListener('click', () => setOobeStep(6));
+      document.getElementById('oobeBack3Btn').addEventListener('click', () => setOobeStep(2));
+      document.getElementById('oobeNext3Btn').addEventListener('click', () => setOobeStep(4));
+      document.getElementById('oobeBack4Btn').addEventListener('click', () => setOobeStep(3));
+      document.getElementById('oobeNext4Btn').addEventListener('click', () => setOobeStep(5));
+      document.getElementById('oobeBack5Btn').addEventListener('click', () => setOobeStep(4));
+      document.getElementById('oobeNext5Btn').addEventListener('click', () => setOobeStep(6));
+      document.getElementById('oobeBack6Btn').addEventListener('click', () => setOobeStep(5));
 
       // ==================== ZERO-DEPENDENCY BROWSER ZIP READER ====================
       const RELEVANT_FILES = new Set([
@@ -1180,21 +1599,30 @@
       const folderInput = document.getElementById('folderInput');
       const filesInput = document.getElementById('filesInput');
       const zipStatusBox = document.getElementById('zipStatusBox');
+      const oobeStep5ReloadBar = document.getElementById('oobeStep5ReloadBar');
+      const oobeStep5StatusBox = document.getElementById('oobeStep5StatusBox');
 
       function setZipStatus(cls, msg) {
-        if (!msg) {
-          zipStatusBox.classList.add('hidden');
-          zipStatusBox.textContent = '';
-          return;
+        const boxes = [zipStatusBox, oobeStep5StatusBox];
+        for (const box of boxes) {
+          if (!box) continue;
+          if (!msg) {
+            box.classList.add('hidden');
+            box.textContent = '';
+          } else {
+            box.className = 'alert-box ' + cls;
+            box.textContent = msg;
+            box.classList.remove('hidden');
+          }
         }
-        zipStatusBox.className = 'alert-box ' + cls;
-        zipStatusBox.textContent = msg;
-        zipStatusBox.classList.remove('hidden');
       }
 
       document.getElementById('pickZipBtn').addEventListener('click', () => zipInput.click());
       document.getElementById('pickFolderBtn').addEventListener('click', () => folderInput.click());
       document.getElementById('pickFilesBtn').addEventListener('click', () => filesInput.click());
+      document.getElementById('oobeReloadZipBtn').addEventListener('click', () => zipInput.click());
+      document.getElementById('oobeReloadFolderBtn').addEventListener('click', () => folderInput.click());
+      document.getElementById('oobeReloadFilesBtn').addEventListener('click', () => filesInput.click());
 
       zipInput.addEventListener('change', (e) => {
         const list = Array.from(e.target.files || []);
@@ -1212,39 +1640,43 @@
         handleFiles(list, { replaceAll: false });
       });
 
-      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
-      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-      dropzone.addEventListener('drop', async (e) => {
-        e.preventDefault();
-        dropzone.classList.remove('dragover');
-        const items = Array.from(e.dataTransfer.items || []);
-        const collected = [];
-        let replaceAll = false;
+      function attachDropTarget(el) {
+        el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('dragover'); });
+        el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+        el.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          el.classList.remove('dragover');
+          const items = Array.from(e.dataTransfer.items || []);
+          const collected = [];
+          let replaceAll = false;
 
-        async function readEntry(entry) {
-          if (entry.isFile) {
-            await new Promise((res) => entry.file((f) => { collected.push(f); res(); }, () => res()));
-          } else if (entry.isDirectory) {
-            const reader = entry.createReader();
-            const readBatch = () => new Promise((res) => reader.readEntries(res, () => res([])));
-            let batch = await readBatch();
-            while (batch.length) {
-              for (const child of batch) await readEntry(child);
-              batch = await readBatch();
+          async function readEntry(entry) {
+            if (entry.isFile) {
+              await new Promise((res) => entry.file((f) => { collected.push(f); res(); }, () => res()));
+            } else if (entry.isDirectory) {
+              const reader = entry.createReader();
+              const readBatch = () => new Promise((res) => reader.readEntries(res, () => res([])));
+              let batch = await readBatch();
+              while (batch.length) {
+                for (const child of batch) await readEntry(child);
+                batch = await readBatch();
+              }
             }
           }
-        }
 
-        // Capture all entries synchronously BEFORE awaiting (browsers clear DataTransfer after first await)
-        if (items.length && items[0].webkitGetAsEntry) {
-          const entries = items.map((it) => it.webkitGetAsEntry()).filter(Boolean);
-          replaceAll = entries.some((entry) => entry.isDirectory);
-          for (const entry of entries) await readEntry(entry);
-        } else {
-          collected.push(...Array.from(e.dataTransfer.files || []));
-        }
-        handleFiles(collected, { replaceAll });
-      });
+          // Capture all entries synchronously BEFORE awaiting (browsers clear DataTransfer after first await)
+          if (items.length && items[0].webkitGetAsEntry) {
+            const entries = items.map((it) => it.webkitGetAsEntry()).filter(Boolean);
+            replaceAll = entries.some((entry) => entry.isDirectory);
+            for (const entry of entries) await readEntry(entry);
+          } else {
+            collected.push(...Array.from(e.dataTransfer.files || []));
+          }
+          handleFiles(collected, { replaceAll });
+        });
+      }
+      attachDropTarget(dropzone);
+      attachDropTarget(oobeStep5ReloadBar);
 
       async function handleFiles(files, opts = {}) {
         if (!files.length) return;
@@ -1500,23 +1932,30 @@
         const wrap = document.getElementById('loadedFilesWrap');
         const results = document.getElementById('auditResults');
         const landingIntro = document.getElementById('landingIntro');
-        const whyCollapsed = document.getElementById('whyCollapsed');
+        const oobeResults = document.getElementById('oobeAuditResults');
+        const oobeNext2Btn = document.getElementById('oobeNext2Btn');
+        const oobeSkip2Btn = document.getElementById('oobeSkip2Btn');
+        const oobeLurkerNotice = document.getElementById('oobeLurkerNotice');
         const chips = document.getElementById('fileChips');
         chips.textContent = '';
 
         if (landingIntro) landingIntro.classList.toggle('hidden', state.filesLoaded.size > 0);
-        if (whyCollapsed) whyCollapsed.classList.toggle('hidden', state.filesLoaded.size === 0);
+        if (oobeNext2Btn) oobeNext2Btn.disabled = state.filesLoaded.size === 0;
+        if (oobeSkip2Btn) oobeSkip2Btn.classList.toggle('hidden', state.filesLoaded.size > 0);
 
         if (!state.filesLoaded.size) {
           wrap.classList.add('hidden');
           results.classList.add('hidden');
+          if (oobeResults) oobeResults.classList.add('hidden');
           return;
         }
 
         wrap.classList.remove('hidden');
         results.classList.remove('hidden');
-        document.getElementById('loadedSummaryText').textContent =
-          `Loaded ${state.filesLoaded.size} Reddit export file(s) locally.`;
+        if (oobeResults) oobeResults.classList.remove('hidden');
+        const summaryMsg = `Loaded ${state.filesLoaded.size} Reddit export file(s) locally.`;
+        document.getElementById('loadedSummaryText').textContent = summaryMsg;
+        document.getElementById('oobeLoadedSummary').textContent = summaryMsg;
 
         for (const [fn, cnt] of Array.from(state.filesLoaded.entries()).sort((a, b) => b[1] - a[1])) {
           const el = document.createElement('span');
@@ -1552,16 +1991,19 @@
           }
         ];
 
-        const kpiGrid = document.getElementById('kpiGrid');
-        kpiGrid.textContent = '';
-        for (const k of kpis) {
-          const box = document.createElement('div'); box.className = 'kpi';
-          const l = document.createElement('div'); l.className = 'kpi-label'; l.textContent = k.label;
-          const v = document.createElement('div'); v.className = 'kpi-val'; v.textContent = k.val;
-          const sub = document.createElement('div'); sub.className = 'kpi-sub'; sub.textContent = k.sub;
-          box.append(l, v, sub);
-          kpiGrid.appendChild(box);
+        function populateKpis(container) {
+          container.textContent = '';
+          for (const k of kpis) {
+            const box = document.createElement('div'); box.className = 'kpi';
+            const l = document.createElement('div'); l.className = 'kpi-label'; l.textContent = k.label;
+            const v = document.createElement('div'); v.className = 'kpi-val'; v.textContent = k.val;
+            const sub = document.createElement('div'); sub.className = 'kpi-sub'; sub.textContent = k.sub;
+            box.append(l, v, sub);
+            container.appendChild(box);
+          }
         }
+        populateKpis(document.getElementById('kpiGrid'));
+        populateKpis(document.getElementById('oobeKpiGrid'));
 
         const habits = [
           ['Subscribed subreddits', s.subscribedSubs.toLocaleString()],
@@ -1583,32 +2025,50 @@
           hList.appendChild(li);
         }
 
-        const alerts = document.getElementById('alertsWrap');
-        alerts.textContent = '';
-        const addAlert = (cls, msg) => {
+        const addAlertTo = (container, cls, msg) => {
           const d = document.createElement('div');
           d.className = 'alert-box ' + cls;
           d.textContent = msg;
-          alerts.appendChild(d);
+          container.appendChild(d);
         };
 
+        const alerts = document.getElementById('alertsWrap');
+        alerts.textContent = '';
         if (s.totalContribs > 1000) {
-          addAlert('warn', `1,000-item cap bypassed: Found ${s.totalContribs.toLocaleString()} total items. Standard profile scrubbers silently stop around 1,000 — using your export here ensures nothing gets left behind.`);
+          addAlertTo(alerts, 'warn', `1,000-item cap bypassed: Found ${s.totalContribs.toLocaleString()} total items. Standard profile scrubbers silently stop around 1,000 — using your export here ensures nothing gets left behind.`);
         } else if (s.totalContribs > 0) {
-          addAlert('ok', `${s.totalContribs.toLocaleString()} comments & posts extracted from your export — ready for Step 2.`);
+          addAlertTo(alerts, 'ok', `${s.totalContribs.toLocaleString()} comments & posts extracted from your export — ready for Step 2.`);
         }
         if (s.chatRows > 0 || s.pmRows > 0) {
-          addAlert('warn', `DMs survive deletion: Found ${s.chatRows.toLocaleString()} chat rows and ${s.pmRows.toLocaleString()} legacy inbox rows. Check chat_history.csv locally before deleting your account.`);
+          addAlertTo(alerts, 'warn', `DMs survive deletion: Found ${s.chatRows.toLocaleString()} chat rows and ${s.pmRows.toLocaleString()} legacy inbox rows. Hiding a chat does not delete it—delete sent messages one by one in Reddit Chat; Modmail cannot be deleted.`);
         }
         if (s.linkedPhone > 0 || s.linkedIds > 0) {
-          addAlert('danger', `Linked logins detected: linked_phone_number (${s.linkedPhone}) / linked_identities (${s.linkedIds}). Disconnect Google/Apple sign-in and phone numbers in Reddit Settings before deleting.`);
+          addAlertTo(alerts, 'danger', `Linked logins detected: linked_phone_number (${s.linkedPhone}) / linked_identities (${s.linkedIds}). Disconnect Google/Apple sign-in and phone numbers in Reddit Settings before deleting.`);
         }
         if (s.tod.vampire > 0) {
-          addAlert('warn', `Late-night drain: ${s.tod.vampire.toLocaleString()} contributions were posted between 00:00 and 05:59 local time.`);
+          addAlertTo(alerts, 'warn', `Late-night drain: ${s.tod.vampire.toLocaleString()} contributions were posted between 00:00 and 05:59 local time.`);
         }
         if (!alerts.children.length) {
-          addAlert('ok', 'No extra account-link traps detected in the loaded export.');
+          addAlertTo(alerts, 'ok', 'No extra account-link traps detected in the loaded export.');
         }
+
+        const oobeAlerts = document.getElementById('oobeAlertsWrap');
+        oobeAlerts.textContent = '';
+        if (s.totalContribs > 1000) {
+          addAlertTo(oobeAlerts, 'warn', `1,000-item cap bypassed: Found ${s.totalContribs.toLocaleString()} items — standard profile scrubbers miss anything older than ~1,000.`);
+        } else if (s.totalContribs > 0) {
+          addAlertTo(oobeAlerts, 'ok', `${s.totalContribs.toLocaleString()} comments & posts extracted locally and ready for Pass 1.`);
+        }
+        addAlertTo(oobeAlerts, 'info', 'Temporary ban check: If your account has an active suspension, wait until it expires before running Pass 1 or Pass 2 — Reddit blocks edits & deletes while suspended.');
+        if (s.linkedPhone > 0 || s.linkedIds > 0) {
+          addAlertTo(oobeAlerts, 'danger', `Linked logins detected: linked_phone_number (${s.linkedPhone}) / linked_identities (${s.linkedIds}). Disconnect Google/Apple sign-in and phone numbers in Reddit Settings before deleting.`);
+        }
+        if (s.chatRows > 0 || s.pmRows > 0) {
+          addAlertTo(oobeAlerts, 'warn', `Private chats & DMs: Found ${s.chatRows.toLocaleString()} chat rows and ${s.pmRows.toLocaleString()} legacy inbox rows. Hiding a chat does not delete it—delete sent messages one by one in Reddit Chat; Modmail cannot be deleted.`);
+        }
+
+        const totalQueueIds = state.commentIds.length + state.textPostIds.length + state.mediaPostIds.length;
+        oobeLurkerNotice.classList.toggle('hidden', totalQueueIds > 0);
 
         function renderBars(container, pairs) {
           container.textContent = '';
@@ -1637,12 +2097,14 @@
         renderBars(document.getElementById('monthlyChart'), s.months.length ? s.months : [['No dates', 0]]);
       }
 
-      document.getElementById('clearDataBtn').addEventListener('click', () => {
+      function clearLoadedExport() {
         resetLoadedData();
         setZipStatus(null, '');
         renderAudit();
         updateGenerator();
-      });
+      }
+      document.getElementById('clearDataBtn').addEventListener('click', clearLoadedExport);
+      document.getElementById('oobeClearDataBtn').addEventListener('click', clearLoadedExport);
 
       document.getElementById('copyStatsBtn').addEventListener('click', async () => {
         if (!state.stats) return;
@@ -1660,7 +2122,7 @@
         await copyText(summary, document.getElementById('copyStatsBtn'), 'Copied Stats!');
       });
 
-      // ==================== TAB 2: WIPE SCRIPT GENERATOR ====================
+      // ==================== TAB 2 & OOBE WIPE SCRIPT GENERATOR ====================
       const srcCsvBtn = document.getElementById('srcCsvBtn');
       const srcQuickBtn = document.getElementById('srcQuickBtn');
       const strategySel = document.getElementById('strategySel');
@@ -1675,32 +2137,63 @@
       const scriptOut = document.getElementById('scriptOut');
       const copyScriptBtn = document.getElementById('copyScriptBtn');
 
-      const pass1Card = document.getElementById('pass1Card');
-      const pass2Card = document.getElementById('pass2Card');
-      const guidedDryBtn = document.getElementById('guidedDryBtn');
-      const guidedLiveBtn = document.getElementById('guidedLiveBtn');
+      const oobeDryBtn3 = document.getElementById('oobeDryBtn3');
+      const oobeLiveBtn3 = document.getElementById('oobeLiveBtn3');
+      const oobeCopyBtn3 = document.getElementById('oobeCopyBtn3');
+      const oobePeekBtn3 = document.getElementById('oobePeekBtn3');
+      const oobeDryBtn5 = document.getElementById('oobeDryBtn5');
+      const oobeLiveBtn5 = document.getElementById('oobeLiveBtn5');
+      const oobeCopyBtn5 = document.getElementById('oobeCopyBtn5');
+      const oobePeekBtn5 = document.getElementById('oobePeekBtn5');
 
-      pass1Card.addEventListener('click', () => { guidedState.pass = 'overwrite_only'; updateGenerator(); });
-      pass2Card.addEventListener('click', () => { guidedState.pass = 'delete_only'; updateGenerator(); });
-      guidedDryBtn.addEventListener('click', () => { guidedState.dryRun = true; updateGenerator(); });
-      guidedLiveBtn.addEventListener('click', () => { guidedState.dryRun = false; updateGenerator(); });
+      function setOobeDryState(step, isDry) {
+        sharedDryRun = isDry;
+        chkDryRun.checked = isDry;
+        if (step === 5) step5DryRun = isDry;
+        else step3DryRun = isDry;
+        updateGenerator();
+      }
+
+      oobeDryBtn3.addEventListener('click', () => setOobeDryState(3, true));
+      oobeLiveBtn3.addEventListener('click', () => setOobeDryState(3, false));
+      oobeDryBtn5.addEventListener('click', () => setOobeDryState(5, true));
+      oobeLiveBtn5.addEventListener('click', () => setOobeDryState(5, false));
+
+      function toggleOobePeek() {
+        oobePeekScript = !oobePeekScript;
+        mountSharedWidgets();
+        updatePeekButtons();
+      }
+      function updatePeekButtons() {
+        const lbl = oobePeekScript ? 'Hide script' : 'Peek at script';
+        oobePeekBtn3.textContent = lbl;
+        oobePeekBtn5.textContent = lbl;
+      }
+      oobePeekBtn3.addEventListener('click', toggleOobePeek);
+      oobePeekBtn5.addEventListener('click', toggleOobePeek);
 
       srcCsvBtn.addEventListener('click', () => { state.sourceMode = 'csv'; updateGenerator(); });
       srcQuickBtn.addEventListener('click', () => { state.sourceMode = 'quick'; updateGenerator(); });
-      [strategySel, delaySel, styleSel, chkComments, chkPosts, chkDryRun].forEach((el) =>
+      chkDryRun.addEventListener('change', () => {
+        sharedDryRun = chkDryRun.checked;
+        if (oobeStep === 5) step5DryRun = sharedDryRun;
+        else step3DryRun = sharedDryRun;
+        updateGenerator();
+      });
+      [strategySel, delaySel, styleSel, chkComments, chkPosts].forEach((el) =>
         el.addEventListener('change', updateGenerator)
       );
       customText.addEventListener('input', updateGenerator);
 
       function getEffectiveConfig() {
-        if (uiMode === 'guided') {
+        if (uiMode === 'easy') {
           return {
             sourceMode: 'csv',
-            mode: guidedState.pass,
+            mode: oobeStep === 5 ? 'delete_only' : 'overwrite_only',
             delayMs: 2200,
             style: 'gibberish',
             replaceText: '[purged]',
-            dryRun: guidedState.dryRun,
+            dryRun: sharedDryRun,
             incComments: true,
             incPosts: true
           };
@@ -1711,7 +2204,7 @@
           delayMs: parseInt(delaySel.value, 10) || 2200,
           style: styleSel.value === 'gibberish' ? 'gibberish' : 'custom',
           replaceText: styleSel.value === 'generic' ? '[purged]' : (customText.value.trim() || '[purged]'),
-          dryRun: chkDryRun.checked,
+          dryRun: sharedDryRun,
           incComments: chkComments.checked,
           incPosts: chkPosts.checked
         };
@@ -1728,8 +2221,8 @@
         const skippedMediaCount = (incPosts && mode === 'overwrite_only') ? state.mediaPostIds.length : 0;
 
         const headerNote = isCsv
-          ? `// de-reddit v3.3 | Data Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (mode === 'overwrite_only' ? state.textPostIds.length : (state.textPostIds.length + state.mediaPostIds.length)) : 0} posts)`
-          : `// de-reddit v3.3 | Quick Profile Mode (<1,000 items, no export required)`;
+          ? `// de-reddit v4.0 | Data Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (mode === 'overwrite_only' ? state.textPostIds.length : (state.textPostIds.length + state.mediaPostIds.length)) : 0} posts)`
+          : `// de-reddit v4.0 | Quick Profile Mode (<1,000 items, no export required)`;
 
         const queueBuilder = isCsv
           ? `  const splitIds = (s) => (s ? s.split(',').filter(Boolean) : []);
@@ -1759,8 +2252,7 @@
         const waitMs = res && res.status === 429
           ? (Math.max(parseInt(res.headers.get('retry-after') || '45', 10) || 45, 25) * 1000)
           : 8000;
-        setStatus('Listing fetch hiccup (' + (res ? res.status : 'net') + ') — retrying in ' + Math.round(waitMs / 1000) + 's...');
-        await sleep(waitMs);
+        await sleepCountdown(waitMs, 'Listing fetch hiccup (' + (res ? res.status : 'net') + ') — retrying in');
       }
       if (stopped || !res || !res.ok) { if (!stopped) truncated = true; break; }
       const data = await res.json().catch(() => null);
@@ -1814,9 +2306,10 @@
     box.id = 'dereddit-hud';
     Object.assign(box.style, {
       position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
-      width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '14px 16px', borderRadius: '12px',
-      background: '#14161e', color: '#f1f5f9', border: '1px solid #2d3142', borderTop: '3px solid #ef4444',
-      boxShadow: '0 12px 32px rgba(0,0,0,0.48)',
+      width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '16px 18px', borderRadius: '18px',
+      background: '#0b0c10', color: '#f8fafc', border: '1px solid #262936', borderTop: '3px solid #ef4444',
+      boxShadow: '0 16px 40px rgba(0,0,0,0.62)', boxSizing: 'border-box', textAlign: 'left',
+      fontVariantNumeric: 'tabular-nums',
       fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', fontSize: '13px', lineHeight: '1.45'
     });
     const hdr = document.createElement('div');
@@ -1826,7 +2319,12 @@
     const xBtn = document.createElement('button');
     xBtn.textContent = '×';
     xBtn.title = 'Close';
-    Object.assign(xBtn.style, { background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '16px', lineHeight: '1', cursor: 'pointer', padding: '0 2px' });
+    Object.assign(xBtn.style, {
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      boxSizing: 'border-box', margin: '0', lineHeight: '1', textDecoration: 'none',
+      width: '28px', height: '28px', borderRadius: '999px', padding: '0',
+      background: 'transparent', border: 'none', color: '#9aa3b5', fontSize: '16px', cursor: 'pointer'
+    });
     xBtn.onclick = () => box.remove();
     hdr.append(tEl, xBtn);
     const msg = document.createElement('div');
@@ -1853,11 +2351,12 @@
     return;
   }
 
-  let paused = false, stopped = false;
+  let paused = false, stopped = false, pausedMs = 0, pauseBegan = 0;
   const sleepResolvers = new Set();
   const runToken = {
     abort() {
       stopped = true; paused = false;
+      if (pauseBegan) { pausedMs += Date.now() - pauseBegan; pauseBegan = 0; }
       for (const resolve of sleepResolvers) resolve();
       sleepResolvers.clear();
     }
@@ -1925,31 +2424,39 @@
   hud.id = 'dereddit-hud';
   Object.assign(hud.style, {
     position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
-    width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '14px 16px', borderRadius: '12px',
-    background: '#14161e', color: '#f1f5f9', border: '1px solid #2d3142',
-    boxShadow: '0 12px 32px rgba(0,0,0,0.48)',
+    width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '16px 18px', borderRadius: '18px',
+    background: '#0b0c10', color: '#f8fafc', border: '1px solid #262936',
+    boxShadow: '0 16px 40px rgba(0,0,0,0.62)', boxSizing: 'border-box', textAlign: 'left',
+    fontVariantNumeric: 'tabular-nums',
     fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', fontSize: '13px', lineHeight: '1.45'
   });
 
   const topRow = document.createElement('div');
-  Object.assign(topRow.style, { fontWeight: '700', marginBottom: '7px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' });
+  Object.assign(topRow.style, { fontWeight: '700', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' });
   const tSpan = document.createElement('span');
   tSpan.textContent = 'de-reddit · ' + (DRY_RUN ? 'DRY RUN' : MODE.toUpperCase());
   const rightMeta = document.createElement('span');
   Object.assign(rightMeta.style, { display: 'inline-flex', alignItems: 'center', gap: '8px' });
   const pSpan = document.createElement('span');
-  pSpan.style.color = DRY_RUN ? '#f59e0b' : '#ff5722'; pSpan.textContent = '0%';
+  pSpan.textContent = '0%';
   const closeBtn = document.createElement('button');
   closeBtn.textContent = '×'; closeBtn.title = 'Stop & close overlay';
-  Object.assign(closeBtn.style, { background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '16px', lineHeight: '1', cursor: 'pointer', padding: '0 2px' });
+  Object.assign(closeBtn.style, {
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+    boxSizing: 'border-box', margin: '0', lineHeight: '1', textDecoration: 'none',
+    width: '28px', height: '28px', borderRadius: '999px', padding: '0',
+    background: 'transparent', border: 'none', color: '#9aa3b5', fontSize: '16px', cursor: 'pointer'
+  });
   closeBtn.onclick = () => { runToken.abort(); hud.remove(); };
   rightMeta.append(pSpan, closeBtn);
   topRow.append(tSpan, rightMeta);
 
   const bWrap = document.createElement('div');
-  Object.assign(bWrap.style, { width: '100%', height: '6px', background: '#262938', borderRadius: '99px', overflow: 'hidden', marginBottom: '8px' });
+  Object.assign(bWrap.style, { width: '100%', height: '6px', background: '#191b22', borderRadius: '99px', overflow: 'hidden', marginBottom: '9px' });
   const bFill = document.createElement('div');
-  Object.assign(bFill.style, { width: '0%', height: '100%', background: DRY_RUN ? '#f59e0b' : '#ff4500', transition: 'width 0.2s ease' });
+  Object.assign(bFill.style, { width: '0%', height: '100%', transition: 'width 0.2s ease' });
+  const setAccent = (color) => { bFill.style.background = color; pSpan.style.color = color; };
+  setAccent(DRY_RUN ? '#f59e0b' : '#ff5722');
   bWrap.appendChild(bFill);
 
   const hudStatus = document.createElement('div');
@@ -1960,23 +2467,50 @@
   const setStatus = (txt) => { hudStatus.textContent = txt; hudStatus.title = txt; };
   setStatus('Preparing queue for u/' + username + '...');
 
+  const sleepCountdown = async (totalMs, prefix) => {
+    const prevColor = DRY_RUN ? '#f59e0b' : '#ff5722';
+    setAccent('#f59e0b');
+    const end = Date.now() + totalMs;
+    while (!stopped) {
+      const remMs = end - Date.now();
+      if (remMs <= 0) break;
+      setStatus(prefix + ' ' + Math.ceil(remMs / 1000) + 's...');
+      await sleep(Math.min(1000, remMs));
+    }
+    if (!stopped) setAccent(paused ? '#f59e0b' : prevColor);
+  };
+
   const hudStats = document.createElement('div');
-  Object.assign(hudStats.style, { color: '#94a3b8', fontSize: '11.5px', marginBottom: '10px' });
+  Object.assign(hudStats.style, { color: '#9aa3b5', fontSize: '11.5px', marginBottom: '12px' });
   hudStats.textContent = 'OK: 0 · Skipped: 0 · Resumed: 0';
 
   const btnRow = document.createElement('div');
   Object.assign(btnRow.style, { display: 'flex', gap: '8px' });
   const mkBtn = (txt, bg) => {
     const b = document.createElement('button'); b.textContent = txt;
-    Object.assign(b.style, { flex: '1', padding: '6px 10px', border: 'none', borderRadius: '7px', background: bg, color: '#fff', fontWeight: '600', fontSize: '12px', cursor: 'pointer' });
+    Object.assign(b.style, {
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      boxSizing: 'border-box', margin: '0', lineHeight: '1', textDecoration: 'none',
+      flex: '1', height: '36px', padding: '0 14px', border: 'none', borderRadius: '999px',
+      background: bg, color: '#fff', fontWeight: '600', fontSize: '12px', cursor: 'pointer',
+      fontFamily: 'inherit'
+    });
     return b;
   };
-  const pauseBtn = mkBtn('Pause', '#334155');
+  const pauseBtn = mkBtn('Pause', '#272b38');
   const stopBtn = mkBtn('Stop', '#b91c1c');
   pauseBtn.onclick = () => {
     paused = !paused;
     pauseBtn.textContent = paused ? 'Resume' : 'Pause';
-    setStatus(paused ? 'Paused — click Resume anytime.' : 'Resuming...');
+    if (paused) {
+      pauseBegan = Date.now();
+      setAccent('#f59e0b');
+      setStatus('Paused — click Resume anytime.');
+    } else {
+      if (pauseBegan) { pausedMs += Date.now() - pauseBegan; pauseBegan = 0; }
+      setAccent(DRY_RUN ? '#f59e0b' : '#ff5722');
+      setStatus('Resuming...');
+    }
   };
   stopBtn.onclick = () => { runToken.abort(); setStatus('Stopping cleanly (progress saved)...'); };
   btnRow.append(pauseBtn, stopBtn);
@@ -1985,10 +2519,15 @@
 
   if (doneSet.size > 0 && !DRY_RUN) {
     const cpRow = document.createElement('div');
-    Object.assign(cpRow.style, { marginTop: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#94a3b8' });
+    Object.assign(cpRow.style, { marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#9aa3b5' });
     const cpTxt = document.createElement('span'); cpTxt.textContent = 'Saved checkpoint: ' + doneSet.size + ' item(s)';
     const cpClr = document.createElement('button'); cpClr.textContent = 'Clear checkpoints';
-    Object.assign(cpClr.style, { background: 'transparent', border: 'none', color: '#f59e0b', fontSize: '11px', cursor: 'pointer', textDecoration: 'underline', padding: '0' });
+    Object.assign(cpClr.style, {
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      boxSizing: 'border-box', margin: '0', lineHeight: '1',
+      background: 'transparent', border: 'none', color: '#f59e0b', fontSize: '11px',
+      cursor: 'pointer', textDecoration: 'underline', padding: '0'
+    });
     cpClr.onclick = () => { doneSet.clear(); safeRemove(STORE_KEY); cpRow.remove(); setStatus('Checkpoints cleared — remaining items will run fresh.'); };
     cpRow.append(cpTxt, cpClr);
     hud.appendChild(cpRow);
@@ -2021,7 +2560,7 @@ ${queueBuilder}
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Modhash': uh }, body
       });
     } catch {
-      if (attempt <= 3 && !stopped) { setStatus('Network hiccup — retrying in 10s...'); await sleep(10000); return apiPost(endpoint, params, attempt + 1); }
+      if (attempt <= 3 && !stopped) { await sleepCountdown(10000, 'Network hiccup — retrying in'); return apiPost(endpoint, params, attempt + 1); }
       return { ok: false, fatal: false, transient: true, reason: 'network_error' };
     }
 
@@ -2057,10 +2596,10 @@ ${queueBuilder}
     if (res.status === 429) {
       const ra = parseInt(res.headers.get('retry-after') || '60', 10);
       const waitMs = (isNaN(ra) ? 60 : Math.max(ra, 30)) * 1000 + 5000;
-      if (attempt <= 5 && !stopped) { setStatus('Rate limited (429) — cooling down ' + Math.round(waitMs / 1000) + 's...'); await sleep(waitMs); return apiPost(endpoint, params, attempt + 1); }
+      if (attempt <= 5 && !stopped) { await sleepCountdown(waitMs, 'Rate limited (429) — cooling down'); return apiPost(endpoint, params, attempt + 1); }
       return { ok: false, fatal: false, transient: true, reason: '429_exhausted' };
     }
-    if (res.status >= 500 && attempt <= 3 && !stopped) { setStatus('Reddit 5xx (' + res.status + ') — retrying in 10s...'); await sleep(10000); return apiPost(endpoint, params, attempt + 1); }
+    if (res.status >= 500 && attempt <= 3 && !stopped) { await sleepCountdown(10000, 'Reddit 5xx (' + res.status + ') — retrying in'); return apiPost(endpoint, params, attempt + 1); }
 
     const json = await res.json().catch(() => null);
     if (json !== null) {
@@ -2079,8 +2618,7 @@ ${queueBuilder}
       if (/RATELIMIT/i.test(flat) && attempt <= 5 && !stopped) {
         const rlSec = Number(json?.json?.ratelimit) || 60;
         const waitMs = Math.min(Math.ceil(rlSec) * 1000 + 5000, 660000);
-        setStatus('Reddit RATELIMIT — waiting ' + Math.round(waitMs / 1000) + 's...');
-        await sleep(waitMs);
+        await sleepCountdown(waitMs, 'Reddit RATELIMIT — waiting');
         return apiPost(endpoint, params, attempt + 1);
       }
       if (/DELETED|NO_THING/i.test(flat)) return { ok: false, fatal: false, alreadyGone: true, reason: flat };
@@ -2092,10 +2630,26 @@ ${queueBuilder}
   }
 
   let okCount = 0, skipCount = 0, resumedCount = 0, fatalReason = null;
+  let liveProcessed = 0;
+  const runStartMs = Date.now();
+  pausedMs = 0;
+  pauseBegan = paused ? runStartMs : 0;
   const actionsPerItem = MODE === 'overwrite_and_delete' ? 2 : 1;
+  const fmtDur = (ms) => {
+    if (ms < 60000) return '<1m';
+    const totalMin = Math.round(ms / 60000);
+    if (totalMin < 60) return totalMin + 'm';
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return m ? (h + 'h ' + m + 'm') : (h + 'h');
+  };
   const updateStats = (idx) => {
+    const activeElapsed = Math.max(0, Date.now() - runStartMs - pausedMs - (pauseBegan ? Date.now() - pauseBegan : 0));
     const rem = Math.max(0, queue.length - (idx + 1));
-    const eta = DRY_RUN ? '' : (' · ~' + Math.ceil((rem * actionsPerItem * (DELAY_MS + 400)) / 60000) + 'm left');
+    const msPerItem = liveProcessed >= 5 ? (activeElapsed / liveProcessed) : (actionsPerItem * (DELAY_MS + 450));
+    const eta = DRY_RUN
+      ? ''
+      : ((rem > 0 ? ' · ~' + fmtDur(rem * msPerItem) + ' left' : '') + ' · elapsed ' + fmtDur(activeElapsed));
     hudStats.textContent = 'OK: ' + okCount + ' · Skipped: ' + skipCount + ' · Resumed: ' + resumedCount + eta;
   };
 
@@ -2148,25 +2702,29 @@ ${queueBuilder}
     if (stopped) break;
 
     if (countedSkip) skipCount++; else okCount++;
+    liveProcessed++;
     if (markDone) { doneSet.add(item.id); saveDone(); }
     updateStats(i);
   }
 
   finishControls();
   if (fatalReason) {
-    bFill.style.background = '#ef4444';
-    pSpan.style.color = '#ef4444';
+    setAccent('#ef4444');
     setStatus('STOPPED: ' + fatalReason);
+  } else if (stopped) {
+    setAccent('#f59e0b');
+    setStatus('Stopped cleanly — progress saved. Paste again anytime to resume.');
   } else {
-    setStatus(stopped
-      ? 'Stopped cleanly — progress saved. Paste again anytime to resume.'
-      : (DRY_RUN ? 'Dry run done! Switch to Run Live in de-reddit to execute.' : 'Done! Refresh your profile to verify.'));
+    bFill.style.width = '100%';
+    pSpan.textContent = '100%';
+    setAccent('#22c55e');
+    setStatus(DRY_RUN ? 'Dry run done! Switch to Run Live in de-reddit to execute.' : 'Done! Refresh your profile to verify.');
   }
   console.log('[de-reddit] Finished:', { mode: MODE, dryRun: DRY_RUN, total: queue.length, ignoredMedia, okCount, skipCount, resumedCount, fatalReason });
 })();`;
       }
 
-      function renderSourcePrompt(boxEl, includeQuickHint) {
+      function renderSourcePrompt(boxEl) {
         const totalLoaded = state.commentIds.length + state.textPostIds.length + state.mediaPostIds.length;
         boxEl.textContent = '';
         if (totalLoaded > 0) {
@@ -2174,12 +2732,6 @@ ${queueBuilder}
           const mainLine = document.createElement('div');
           mainLine.textContent = `Export ready: ${state.commentIds.length.toLocaleString()} comments, ${state.textPostIds.length.toLocaleString()} editable text posts, and ${state.mediaPostIds.length.toLocaleString()} link/media/crossposts loaded locally.`;
           boxEl.appendChild(mainLine);
-          if (includeQuickHint && state.mediaPostIds.length > 0 && guidedState.pass === 'overwrite_only') {
-            const note = document.createElement('div');
-            note.style.marginTop = '4px'; note.style.fontSize = '0.78rem'; note.style.opacity = '0.9';
-            note.textContent = `Note: Pass 1 skips your ${state.mediaPostIds.length.toLocaleString()} image/video/link/crosspost(s) since Reddit doesn't allow editing them — Pass 2 deletes all of them.`;
-            boxEl.appendChild(note);
-          }
         } else if (state.filesLoaded.size > 0) {
           boxEl.className = 'alert-box ok';
           const msg = document.createElement('span');
@@ -2196,55 +2748,141 @@ ${queueBuilder}
           const msg = document.createElement('span');
           msg.textContent = 'No Reddit export loaded yet. Drop or select your export .zip (or CSVs) first: ';
           const bZip = document.createElement('button');
+          bZip.type = 'button';
           bZip.className = 'sm primary'; bZip.style.marginLeft = '6px'; bZip.textContent = 'Select Export .zip';
           bZip.onclick = () => zipInput.click();
           const bCsv = document.createElement('button');
+          bCsv.type = 'button';
           bCsv.className = 'sm'; bCsv.style.marginLeft = '6px'; bCsv.textContent = 'Select CSVs';
           bCsv.onclick = () => filesInput.click();
           boxEl.append(msg, bZip, bCsv);
+        }
+      }
 
-          if (includeQuickHint) {
-            const sub = document.createElement('div');
-            sub.style.marginTop = '7px'; sub.style.fontSize = '0.78rem';
-            const link = document.createElement('button');
-            link.className = 'sm ghost'; link.style.padding = '2px 6px';
-            link.textContent = 'Under 1,000 items & no export? Switch to Nerd → Quick Mode';
-            link.onclick = () => { state.sourceMode = 'quick'; applyUiMode('nerd'); };
-            sub.appendChild(link);
-            boxEl.appendChild(sub);
+      function renderOobePassUI(stepNum, prebuiltBytes) {
+        const isPass1 = stepNum === 3;
+        const promptEl = document.getElementById(isPass1 ? 'oobePrompt3' : 'oobePrompt5');
+        const etaEl = document.getElementById(isPass1 ? 'oobeEta3' : 'oobeEta5');
+        const copyBtn = isPass1 ? oobeCopyBtn3 : oobeCopyBtn5;
+        const dryBtn = isPass1 ? oobeDryBtn3 : oobeDryBtn5;
+        const liveBtn = isPass1 ? oobeLiveBtn3 : oobeLiveBtn5;
+        const badgeEl = document.getElementById(isPass1 ? 'oobeSafetyBadge3' : 'oobeSafetyBadge5');
+        const sizeEl = document.getElementById(isPass1 ? 'oobeSizeBadge3' : 'oobeSizeBadge5');
+
+        dryBtn.classList.toggle('active', sharedDryRun);
+        liveBtn.classList.toggle('active', !sharedDryRun);
+        dryBtn.setAttribute('aria-pressed', String(sharedDryRun));
+        liveBtn.setAttribute('aria-pressed', String(!sharedDryRun));
+        badgeEl.className = sharedDryRun ? 'pill warn' : 'pill danger';
+        badgeEl.textContent = sharedDryRun ? 'DRY RUN · SAFE PREVIEW' : 'LIVE MODE · WILL MODIFY / DELETE';
+
+        const cCnt = state.commentIds.length;
+        const tpCnt = state.textPostIds.length;
+        const mpCnt = state.mediaPostIds.length;
+        const totalLoaded = cCnt + tpCnt + mpCnt;
+        const ops = isPass1 ? (cCnt + tpCnt) : totalLoaded;
+
+        promptEl.textContent = '';
+        let canCopy = true;
+
+        if (state.filesLoaded.size === 0) {
+          canCopy = false;
+          promptEl.className = 'alert-box warn';
+          const msg = document.createElement('div');
+          msg.textContent = isPass1
+            ? 'No Reddit export loaded yet. Load your .zip here or on Step 2:'
+            : 'Reload your Reddit export above (or on Step 2) to populate your IDs locally:';
+          const actions = document.createElement('div');
+          actions.className = 'row-gap';
+          actions.style.marginTop = '8px';
+          const bZip = document.createElement('button');
+          bZip.type = 'button'; bZip.className = 'sm primary';
+          bZip.textContent = 'Select .zip';
+          bZip.onclick = () => zipInput.click();
+          const bStep2 = document.createElement('button');
+          bStep2.type = 'button'; bStep2.className = 'sm';
+          bStep2.textContent = 'Go to Step 2';
+          bStep2.onclick = () => setOobeStep(2);
+          actions.append(bZip, bStep2);
+          promptEl.append(msg, actions);
+          etaEl.classList.add('hidden');
+        } else if (totalLoaded === 0) {
+          canCopy = false;
+          promptEl.className = 'alert-box ok';
+          const msg = document.createElement('span');
+          msg.textContent = isPass1
+            ? 'Export loaded with 0 comments and 0 posts — nothing to overwrite! '
+            : 'Export loaded with 0 comments and 0 posts — nothing to delete! ';
+          promptEl.appendChild(msg);
+          if (isPass1) {
+            const bChats = document.createElement('button');
+            bChats.type = 'button'; bChats.className = 'sm tonal'; bChats.style.marginLeft = '6px';
+            bChats.textContent = 'Step 4: Check Chats →';
+            bChats.onclick = () => setOobeStep(4);
+            promptEl.appendChild(bChats);
           }
+          const bExit = document.createElement('button');
+          bExit.type = 'button'; bExit.className = 'sm primary'; bExit.style.marginLeft = '6px';
+          bExit.textContent = 'Jump to Step 6: Exit →';
+          bExit.onclick = () => setOobeStep(6);
+          promptEl.appendChild(bExit);
+          etaEl.classList.add('hidden');
+        } else if (ops === 0 && isPass1) {
+          canCopy = false;
+          promptEl.className = 'alert-box ok';
+          const msg = document.createElement('span');
+          msg.textContent = `0 editable comments or text posts found — your ${mpCnt.toLocaleString()} media/link post(s) will be deleted in Pass 2. `;
+          const bP2 = document.createElement('button');
+          bP2.type = 'button'; bP2.className = 'sm primary'; bP2.style.marginLeft = '6px';
+          bP2.textContent = 'Skip to Step 5: Pass 2 Delete →';
+          bP2.onclick = () => setOobeStep(5);
+          promptEl.append(msg, bP2);
+          etaEl.classList.add('hidden');
+        } else {
+          promptEl.className = 'alert-box ok';
+          promptEl.textContent = isPass1
+            ? `Loaded ${cCnt.toLocaleString()} comments and ${tpCnt.toLocaleString()} editable text posts.${mpCnt > 0 ? ` (${mpCnt.toLocaleString()} media/link posts skipped until Pass 2.)` : ''}`
+            : `Ready to delete ${cCnt.toLocaleString()} comments, ${tpCnt.toLocaleString()} text posts, and ${mpCnt.toLocaleString()} media/link posts.`;
+          const mins = Math.max(1, Math.round((ops * (2.2 + 0.4)) / 60));
+          etaEl.className = 'alert-box ok';
+          etaEl.textContent = `Live ETA: ${ops.toLocaleString()} actions (~${mins} min at 2.2s/action). Keep www.reddit.com in its own un-minimized window.`;
+          etaEl.classList.remove('hidden');
+        }
+
+        copyBtn.disabled = !canCopy;
+        sizeEl.textContent = canCopy
+          ? `${(prebuiltBytes / 1024).toFixed(1)} KB`
+          : (state.filesLoaded.size > 0 && totalLoaded === 0 ? 'Nothing to scrub' : 'Load export to enable');
+      }
+
+      function renderOobeChatNotice() {
+        const el = document.getElementById('oobeChatStatsText');
+        if (!el) return;
+        if (state.stats) {
+          el.textContent = `Loaded export counts: ${state.stats.chatRows.toLocaleString()} row(s) in chat_history.csv and ${state.stats.pmRows.toLocaleString()} row(s) in messages_archive.csv.`;
+        } else {
+          el.textContent = 'No export currently loaded in memory — check chat_history.csv and messages_archive.csv inside your export ZIP if you ever used DMs.';
         }
       }
 
       function updateGenerator() {
         const cfg = getEffectiveConfig();
+        chkDryRun.checked = sharedDryRun;
 
         srcCsvBtn.classList.toggle('active', state.sourceMode === 'csv');
         srcQuickBtn.classList.toggle('active', state.sourceMode === 'quick');
         srcCsvBtn.setAttribute('aria-pressed', String(state.sourceMode === 'csv'));
         srcQuickBtn.setAttribute('aria-pressed', String(state.sourceMode === 'quick'));
 
-        // Guided visuals reflect guidedState (independent of Nerd selects)
-        const isPass1 = guidedState.pass !== 'delete_only';
-        pass1Card.classList.toggle('selected', isPass1);
-        pass2Card.classList.toggle('selected', !isPass1);
-        pass1Card.setAttribute('aria-pressed', String(isPass1));
-        pass2Card.setAttribute('aria-pressed', String(!isPass1));
-        guidedDryBtn.classList.toggle('active', guidedState.dryRun);
-        guidedLiveBtn.classList.toggle('active', !guidedState.dryRun);
-        guidedDryBtn.setAttribute('aria-pressed', String(guidedState.dryRun));
-        guidedLiveBtn.setAttribute('aria-pressed', String(!guidedState.dryRun));
-
-        // Nerd form visibility
+        // Advanced form visibility
         const nerdNeedsOverwrite = strategySel.value !== 'delete_only';
         styleField.classList.toggle('hidden', !nerdNeedsOverwrite);
         customTextWrap.classList.toggle('hidden', !(nerdNeedsOverwrite && styleSel.value === 'custom'));
 
-        renderSourcePrompt(document.getElementById('guidedSourceBox'), true);
         const csvBox = document.getElementById('csvSourceStatus');
         if (state.sourceMode === 'csv') {
           csvBox.classList.remove('hidden');
-          renderSourcePrompt(csvBox, false);
+          renderSourcePrompt(csvBox);
         } else {
           csvBox.classList.add('hidden');
         }
@@ -2307,10 +2945,19 @@ ${queueBuilder}
         }
 
         const code = buildPayloadScript(cfg);
+        const codeBytes = new Blob([code]).size;
         scriptOut.value = code;
         document.getElementById('scriptSizeBadge').textContent = canCopy
-          ? `${(new Blob([code]).size / 1024).toFixed(1)} KB`
+          ? `${(codeBytes / 1024).toFixed(1)} KB`
           : (isLurker ? 'Nothing to scrub' : 'Load export to enable');
+
+        oobeStep5ReloadBar.classList.toggle('hidden', state.filesLoaded.size > 0);
+        if (state.filesLoaded.size > 0) oobeStep5StatusBox.classList.add('hidden');
+        renderOobeChatNotice();
+        if (uiMode === 'easy' && (oobeStep === 3 || oobeStep === 5)) {
+          renderOobePassUI(oobeStep, codeBytes);
+        }
+        updatePeekButtons();
       }
 
       async function copyText(str, btn, okLabel, revealEl = null) {
@@ -2350,9 +2997,10 @@ ${queueBuilder}
           return;
         }
         if (revealEl === scriptOut) {
-          guidedPeekScript = true;
+          oobePeekScript = true;
+          mountSharedWidgets();
+          updatePeekButtons();
           codeWrap.classList.remove('hidden');
-          if (uiMode !== 'nerd') peekScriptBtn.textContent = 'Hide script';
           scriptOut.focus();
           scriptOut.select();
           alert('Clipboard blocked by browser — script is selected below; press Ctrl+C (or Cmd+C) to copy.');
@@ -2363,6 +3011,12 @@ ${queueBuilder}
 
       copyScriptBtn.addEventListener('click', () => {
         if (!copyScriptBtn.disabled) copyText(scriptOut.value, copyScriptBtn, 'Copied Script!', scriptOut);
+      });
+      oobeCopyBtn3.addEventListener('click', () => {
+        if (!oobeCopyBtn3.disabled) copyText(scriptOut.value, oobeCopyBtn3, 'Copied Script!', scriptOut);
+      });
+      oobeCopyBtn5.addEventListener('click', () => {
+        if (!oobeCopyBtn5.disabled) copyText(scriptOut.value, oobeCopyBtn5, 'Copied Script!', scriptOut);
       });
       downloadScriptBtn.addEventListener('click', () => {
         if (downloadScriptBtn.disabled) return;
@@ -2389,9 +3043,9 @@ ${queueBuilder}
           items: [
             { id: 'c1', title: 'Download your Reddit Data Export .zip', sub: 'Request at reddit.com/settings/data-request (Other + Full date range) so you bypass the 1,000-item cap.' },
             { id: 'c2', title: 'Confirm no temporary ban is active', sub: 'Log in on desktop and confirm the suspension banner is gone — edits & deletes are blocked during bans.' },
-            { id: 'c3', title: 'Run Pass 1 (Overwrite Only) on www.reddit.com', sub: 'Use Step 2 with Dry Run first, then run live overwrite across all editable comments and text posts.' },
+            { id: 'c3', title: 'Run Pass 1 (Overwrite Only) on www.reddit.com', sub: 'Run Dry Run first, then run live overwrite across all editable comments and text posts.' },
             { id: 'c4', title: 'Wait 6–24 hours, then run Pass 2 (Delete Only)', sub: 'Giving Reddit caches time to settle helps overwritten text stick before final deletion.' },
-            { id: 'c5', title: 'Check chat_history.csv for private DMs', sub: 'DMs and Reddit Chats survive account deletion under [deleted]. Manually delete or redact any sensitive messages first.' }
+            { id: 'c5', title: 'Check chat_history.csv for private DMs', sub: 'DMs and Reddit Chats survive account deletion under [deleted]. Hiding a chat does not delete it—delete sent messages one by one in Reddit Chat; Modmail cannot be deleted.' }
           ]
         },
         {
@@ -2512,6 +3166,7 @@ ${queueBuilder}
         const pct = total ? Math.round((done / total) * 100) : 0;
         document.getElementById('clProgressFill').style.width = pct + '%';
         document.getElementById('clProgressText').textContent = `${done} / ${total} (${pct}%)`;
+        document.getElementById('clCompleteBanner').classList.toggle('hidden', !(total > 0 && done === total));
       }
 
       document.getElementById('resetChecklistBtn').addEventListener('click', () => {
@@ -2522,6 +3177,7 @@ ${queueBuilder}
 
       // Initial render
       renderChecklist();
+      setOobeStep(oobeStep, { scroll: false });
       applyUiMode(uiMode);
     })();
   </script>

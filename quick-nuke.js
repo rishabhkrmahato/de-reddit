@@ -1,5 +1,5 @@
 /*
- * de-reddit v3.3 | quick-nuke.js (Standalone Mode — No Data Export Required)
+ * de-reddit v4.0 | quick-nuke.js (Standalone Mode — No Data Export Required)
  * ------------------------------------------------------------------------
  * Best for accounts with under ~1,000 comments and ~1,000 posts.
  * If you have MORE than 1,000 items, use index.html with your Reddit Data Export .zip
@@ -36,9 +36,10 @@
     box.id = 'dereddit-hud';
     Object.assign(box.style, {
       position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
-      width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '14px 16px', borderRadius: '12px',
-      background: '#14161e', color: '#f1f5f9', border: '1px solid #2d3142', borderTop: '3px solid #ef4444',
-      boxShadow: '0 12px 32px rgba(0,0,0,0.48)',
+      width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '16px 18px', borderRadius: '18px',
+      background: '#0b0c10', color: '#f8fafc', border: '1px solid #262936', borderTop: '3px solid #ef4444',
+      boxShadow: '0 16px 40px rgba(0,0,0,0.62)', boxSizing: 'border-box', textAlign: 'left',
+      fontVariantNumeric: 'tabular-nums',
       fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', fontSize: '13px', lineHeight: '1.45'
     });
     const hdr = document.createElement('div');
@@ -48,7 +49,12 @@
     const xBtn = document.createElement('button');
     xBtn.textContent = '×';
     xBtn.title = 'Close';
-    Object.assign(xBtn.style, { background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '16px', lineHeight: '1', cursor: 'pointer', padding: '0 2px' });
+    Object.assign(xBtn.style, {
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      boxSizing: 'border-box', margin: '0', lineHeight: '1', textDecoration: 'none',
+      width: '28px', height: '28px', borderRadius: '999px', padding: '0',
+      background: 'transparent', border: 'none', color: '#9aa3b5', fontSize: '16px', cursor: 'pointer'
+    });
     xBtn.onclick = () => box.remove();
     hdr.append(tEl, xBtn);
     const msg = document.createElement('div');
@@ -84,12 +90,15 @@
 
   let paused = false;
   let stopped = false;
+  let pausedMs = 0;
+  let pauseBegan = 0;
   const sleepResolvers = new Set();
 
   const runToken = {
     abort() {
       stopped = true;
       paused = false;
+      if (pauseBegan) { pausedMs += Date.now() - pauseBegan; pauseBegan = 0; }
       for (const resolve of sleepResolvers) resolve();
       sleepResolvers.clear();
     }
@@ -183,40 +192,44 @@
   hud.id = 'dereddit-hud';
   Object.assign(hud.style, {
     position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
-    width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '14px 16px', borderRadius: '12px',
-    background: '#14161e', color: '#f1f5f9', border: '1px solid #2d3142',
-    boxShadow: '0 12px 32px rgba(0,0,0,0.48)',
+    width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '16px 18px', borderRadius: '18px',
+    background: '#0b0c10', color: '#f8fafc', border: '1px solid #262936',
+    boxShadow: '0 16px 40px rgba(0,0,0,0.62)', boxSizing: 'border-box', textAlign: 'left',
+    fontVariantNumeric: 'tabular-nums',
     fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', fontSize: '13px', lineHeight: '1.45'
   });
 
   const hudTitle = document.createElement('div');
-  Object.assign(hudTitle.style, { fontWeight: '700', marginBottom: '7px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' });
+  Object.assign(hudTitle.style, { fontWeight: '700', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' });
   const titleSpan = document.createElement('span');
   titleSpan.textContent = 'de-reddit · ' + (DRY_RUN ? 'DRY RUN' : MODE.toUpperCase());
   const rightMeta = document.createElement('span');
   Object.assign(rightMeta.style, { display: 'inline-flex', alignItems: 'center', gap: '8px' });
-  const pctSpan = document.createElement('span');
-  pctSpan.style.color = DRY_RUN ? '#f59e0b' : '#ff5722';
-  pctSpan.textContent = '0%';
+  const pSpan = document.createElement('span');
+  pSpan.textContent = '0%';
   const closeBtn = document.createElement('button');
   closeBtn.textContent = '×';
   closeBtn.title = 'Stop & close overlay';
   Object.assign(closeBtn.style, {
-    background: 'transparent', border: 'none', color: '#94a3b8',
-    fontSize: '16px', lineHeight: '1', cursor: 'pointer', padding: '0 2px'
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+    boxSizing: 'border-box', margin: '0', lineHeight: '1', textDecoration: 'none',
+    width: '28px', height: '28px', borderRadius: '999px', padding: '0',
+    background: 'transparent', border: 'none', color: '#9aa3b5', fontSize: '16px', cursor: 'pointer'
   });
   closeBtn.onclick = () => {
     runToken.abort();
     hud.remove();
   };
-  rightMeta.append(pctSpan, closeBtn);
+  rightMeta.append(pSpan, closeBtn);
   hudTitle.append(titleSpan, rightMeta);
 
   const barWrap = document.createElement('div');
-  Object.assign(barWrap.style, { width: '100%', height: '6px', background: '#262938', borderRadius: '99px', overflow: 'hidden', marginBottom: '8px' });
-  const barFill = document.createElement('div');
-  Object.assign(barFill.style, { width: '0%', height: '100%', background: DRY_RUN ? '#f59e0b' : '#ff4500', transition: 'width 0.2s ease' });
-  barWrap.appendChild(barFill);
+  Object.assign(barWrap.style, { width: '100%', height: '6px', background: '#191b22', borderRadius: '99px', overflow: 'hidden', marginBottom: '9px' });
+  const bFill = document.createElement('div');
+  Object.assign(bFill.style, { width: '0%', height: '100%', transition: 'width 0.2s ease' });
+  const setAccent = (color) => { bFill.style.background = color; pSpan.style.color = color; };
+  setAccent(DRY_RUN ? '#f59e0b' : '#ff5722');
+  barWrap.appendChild(bFill);
 
   const hudStatus = document.createElement('div');
   Object.assign(hudStatus.style, {
@@ -226,8 +239,21 @@
   const setStatus = (txt) => { hudStatus.textContent = txt; hudStatus.title = txt; };
   setStatus('Collecting profile listings for u/' + username + '...');
 
+  const sleepCountdown = async (totalMs, prefix) => {
+    const prevColor = DRY_RUN ? '#f59e0b' : '#ff5722';
+    setAccent('#f59e0b');
+    const end = Date.now() + totalMs;
+    while (!stopped) {
+      const remMs = end - Date.now();
+      if (remMs <= 0) break;
+      setStatus(prefix + ' ' + Math.ceil(remMs / 1000) + 's...');
+      await sleep(Math.min(1000, remMs));
+    }
+    if (!stopped) setAccent(paused ? '#f59e0b' : prevColor);
+  };
+
   const hudStats = document.createElement('div');
-  Object.assign(hudStats.style, { color: '#94a3b8', fontSize: '11.5px', marginBottom: '10px' });
+  Object.assign(hudStats.style, { color: '#9aa3b5', fontSize: '11.5px', marginBottom: '12px' });
   hudStats.textContent = 'OK: 0 · Skipped: 0 · Resumed: 0';
 
   const btnRow = document.createElement('div');
@@ -236,17 +262,28 @@
     const b = document.createElement('button');
     b.textContent = label;
     Object.assign(b.style, {
-      flex: '1', padding: '6px 10px', border: 'none', borderRadius: '7px',
-      background: bg, color: '#fff', fontWeight: '600', fontSize: '12px', cursor: 'pointer'
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      boxSizing: 'border-box', margin: '0', lineHeight: '1', textDecoration: 'none',
+      flex: '1', height: '36px', padding: '0 14px', border: 'none', borderRadius: '999px',
+      background: bg, color: '#fff', fontWeight: '600', fontSize: '12px', cursor: 'pointer',
+      fontFamily: 'inherit'
     });
     return b;
   };
-  const pauseBtn = makeBtn('Pause', '#334155');
+  const pauseBtn = makeBtn('Pause', '#272b38');
   const stopBtn = makeBtn('Stop', '#b91c1c');
   pauseBtn.onclick = () => {
     paused = !paused;
     pauseBtn.textContent = paused ? 'Resume' : 'Pause';
-    setStatus(paused ? 'Paused — click Resume anytime.' : 'Resuming...');
+    if (paused) {
+      pauseBegan = Date.now();
+      setAccent('#f59e0b');
+      setStatus('Paused — click Resume anytime.');
+    } else {
+      if (pauseBegan) { pausedMs += Date.now() - pauseBegan; pauseBegan = 0; }
+      setAccent(DRY_RUN ? '#f59e0b' : '#ff5722');
+      setStatus('Resuming...');
+    }
   };
   stopBtn.onclick = () => {
     runToken.abort();
@@ -259,12 +296,17 @@
 
   if (doneSet.size > 0 && !DRY_RUN) {
     const cpRow = document.createElement('div');
-    Object.assign(cpRow.style, { marginTop: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#94a3b8' });
+    Object.assign(cpRow.style, { marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#9aa3b5' });
     const cpTxt = document.createElement('span');
     cpTxt.textContent = 'Saved checkpoint: ' + doneSet.size + ' item(s)';
     const cpClr = document.createElement('button');
     cpClr.textContent = 'Clear checkpoints';
-    Object.assign(cpClr.style, { background: 'transparent', border: 'none', color: '#f59e0b', fontSize: '11px', cursor: 'pointer', textDecoration: 'underline', padding: '0' });
+    Object.assign(cpClr.style, {
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      boxSizing: 'border-box', margin: '0', lineHeight: '1',
+      background: 'transparent', border: 'none', color: '#f59e0b', fontSize: '11px',
+      cursor: 'pointer', textDecoration: 'underline', padding: '0'
+    });
     cpClr.onclick = () => {
       doneSet.clear();
       safeRemove(STORE_KEY);
@@ -295,8 +337,7 @@
       });
     } catch {
       if (attempt <= 3 && !stopped) {
-        setStatus('Network hiccup — retrying in 10s...');
-        await sleep(10000);
+        await sleepCountdown(10000, 'Network hiccup — retrying in');
         return apiPost(endpoint, params, attempt + 1);
       }
       return { ok: false, fatal: false, transient: true, reason: 'network_error' };
@@ -339,16 +380,14 @@
       const retrySec = parseInt(res.headers.get('retry-after') || '60', 10);
       const waitMs = (isNaN(retrySec) ? 60 : Math.max(retrySec, 30)) * 1000 + 5000;
       if (attempt <= 5 && !stopped) {
-        setStatus('Rate limited (429) — cooling down ' + Math.round(waitMs / 1000) + 's...');
-        await sleep(waitMs);
+        await sleepCountdown(waitMs, 'Rate limited (429) — cooling down');
         return apiPost(endpoint, params, attempt + 1);
       }
       return { ok: false, fatal: false, transient: true, reason: '429_exhausted' };
     }
 
     if (res.status >= 500 && attempt <= 3 && !stopped) {
-      setStatus('Reddit 5xx (' + res.status + ') — retrying in 10s...');
-      await sleep(10000);
+      await sleepCountdown(10000, 'Reddit 5xx (' + res.status + ') — retrying in');
       return apiPost(endpoint, params, attempt + 1);
     }
 
@@ -371,8 +410,7 @@
       if (/RATELIMIT/i.test(flat) && attempt <= 5 && !stopped) {
         const rlSec = Number(json?.json?.ratelimit) || 60;
         const waitMs = Math.min(Math.ceil(rlSec) * 1000 + 5000, 660000);
-        setStatus('Reddit RATELIMIT — waiting ' + Math.round(waitMs / 1000) + 's...');
-        await sleep(waitMs);
+        await sleepCountdown(waitMs, 'Reddit RATELIMIT — waiting');
         return apiPost(endpoint, params, attempt + 1);
       }
       if (/DELETED|NO_THING/i.test(flat)) {
@@ -417,8 +455,7 @@
         const waitMs = res && res.status === 429
           ? (Math.max(parseInt(res.headers.get('retry-after') || '45', 10) || 45, 25) * 1000)
           : 8000;
-        setStatus('Listing fetch hiccup (' + (res ? res.status : 'net') + ') — retrying in ' + Math.round(waitMs / 1000) + 's...');
-        await sleep(waitMs);
+        await sleepCountdown(waitMs, 'Listing fetch hiccup (' + (res ? res.status : 'net') + ') — retrying in');
       }
 
       if (stopped || !res || !res.ok) {
@@ -485,12 +522,28 @@
   }
 
   let okCount = 0, skipCount = 0, resumedCount = 0, fatalReason = null;
+  let liveProcessed = 0;
+  const runStartMs = Date.now();
+  pausedMs = 0;
+  pauseBegan = paused ? runStartMs : 0;
   const actionsPerItem = MODE === 'overwrite_and_delete' ? 2 : 1;
 
+  const fmtDur = (ms) => {
+    if (ms < 60000) return '<1m';
+    const totalMin = Math.round(ms / 60000);
+    if (totalMin < 60) return totalMin + 'm';
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return m ? (h + 'h ' + m + 'm') : (h + 'h');
+  };
+
   const updateHudMeta = (idx) => {
+    const activeElapsed = Math.max(0, Date.now() - runStartMs - pausedMs - (pauseBegan ? Date.now() - pauseBegan : 0));
     const remaining = Math.max(0, queue.length - (idx + 1));
-    const etaMin = DRY_RUN ? 0 : Math.ceil((remaining * actionsPerItem * (DELAY_MS + 400)) / 60000);
-    const etaStr = DRY_RUN ? '' : (' · ~' + etaMin + 'm left');
+    const msPerItem = liveProcessed >= 5 ? (activeElapsed / liveProcessed) : (actionsPerItem * (DELAY_MS + 450));
+    const etaStr = DRY_RUN
+      ? ''
+      : ((remaining > 0 ? ' · ~' + fmtDur(remaining * msPerItem) + ' left' : '') + ' · elapsed ' + fmtDur(activeElapsed));
     hudStats.textContent = 'OK: ' + okCount + ' · Skipped: ' + skipCount + ' · Resumed: ' + resumedCount + etaStr;
   };
 
@@ -500,8 +553,8 @@
 
     const item = queue[i];
     const pct = Math.round(((i + 1) / queue.length) * 100);
-    barFill.style.width = pct + '%';
-    pctSpan.textContent = pct + '%';
+    bFill.style.width = pct + '%';
+    pSpan.textContent = pct + '%';
 
     if (!DRY_RUN && doneSet.has(item.id)) {
       resumedCount++;
@@ -571,6 +624,7 @@
 
     if (countedSkip) skipCount++;
     else okCount++;
+    liveProcessed++;
 
     if (markDone) {
       doneSet.add(item.id);
@@ -581,13 +635,16 @@
 
   finishControls();
   if (fatalReason) {
-    barFill.style.background = '#ef4444';
-    pctSpan.style.color = '#ef4444';
+    setAccent('#ef4444');
     setStatus('STOPPED: ' + fatalReason);
+  } else if (stopped) {
+    setAccent('#f59e0b');
+    setStatus('Stopped cleanly — progress saved. Paste again anytime to resume.');
   } else {
-    setStatus(stopped
-      ? 'Stopped cleanly — progress saved. Paste again anytime to resume.'
-      : (DRY_RUN ? 'Dry run complete! Set DRY_RUN = false to execute live.' : 'Finished! Refresh your profile to verify.'));
+    bFill.style.width = '100%';
+    pSpan.textContent = '100%';
+    setAccent('#22c55e');
+    setStatus(DRY_RUN ? 'Dry run complete! Set DRY_RUN = false to execute live.' : 'Finished! Refresh your profile to verify.');
   }
   console.log('[de-reddit] Summary:', { mode: MODE, dryRun: DRY_RUN, total: queue.length, ignoredMedia, okCount, skipCount, resumedCount, fatalReason });
 })();
