@@ -11,7 +11,7 @@
 - `sw.js` — Service worker (`CACHE_NAME = 'de-reddit-v5.0'`); network-first navigations and stale-while-revalidate local asset caching with top-level `waitUntil`.
 - `manifest.webmanifest` — PWA configuration (`#000000` AMOLED dark theme/background) referencing `./icons/*`.
 - `icons/` — App SVG favicon and PNG/maskable PWA icons (`192`, `512`).
-- `README.md` / `LICENSE` — Plain-English field guide, exit checklist, and MIT license.
+- `README.md` / `LICENSE` / `.gitignore` — Plain-English field guide, exit checklist, `v5.0` Release-hosted screenshots + sample demo `.zip`, MIT license, and local `DEMO_de-reddit-alternativeto/` ignore.
 
 ## Env / Secrets (Names Only)
 

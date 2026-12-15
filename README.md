@@ -17,9 +17,64 @@
 
 <br />
 
-[**Launch Live App (PWA)**](https://drrkm.pages.dev/dereddit) &nbsp;·&nbsp; [**GitHub Pages Mirror**](https://rishabhkrmahato.github.io/de-reddit/) &nbsp;·&nbsp; [**Quick Script (<1,000 items)**](./quick-nuke.js)
+[**Launch Live App (PWA)**](https://drrkm.pages.dev/dereddit) &nbsp;·&nbsp; [**GitHub Pages Mirror**](https://rishabhkrmahato.github.io/de-reddit/) &nbsp;·&nbsp; [**Quick Script (<1,000 items)**](./quick-nuke.js) &nbsp;·&nbsp; [**Try Sample Export (.zip)**](https://github.com/rishabhkrmahato/de-reddit/releases/download/v5.0/export_demo_redditor_20261215.zip)
 
 </div>
+
+<br />
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img alt="Exposure Dossier — Act I" src="https://github.com/user-attachments/assets/bca3a195-e720-4e98-bd27-5a01ec9e3d4c" /><br />
+      <sub><b>Full-Page Exposure Dossier (AMOLED Dark)</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img alt="3 Exit Paths &amp; Script Generator" src="https://github.com/user-attachments/assets/86b3dc89-f4ea-49e5-b9bb-4b46cdd56b0d" /><br />
+      <sub><b>3 Exit Paths: Two-Pass, Do It Now &amp; Protest Mode</b></sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <em>Want to explore the Exposure Dossier before requesting your Reddit export?</em><br />
+  <a href="https://github.com/rishabhkrmahato/de-reddit/releases/download/v5.0/export_demo_redditor_20261215.zip"><strong>Download the 174 KB synthetic demo export (.zip)</strong></a> and drop it straight into the app.
+</p>
+
+<details>
+<summary><strong>More screenshots (Welcome, Time-Lost Charts, Light Mode Backup, Checklist &amp; Live HUD)</strong></summary>
+
+<br />
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img alt="Easy Mode Welcome" src="https://github.com/user-attachments/assets/f43bc413-455c-4242-96fd-b3986fac19d0" /><br />
+      <sub><b>Guided Start &amp; Sliding Theme Toggle</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img alt="Time Lost &amp; Activity Charts" src="https://github.com/user-attachments/assets/b8f47443-dffd-4046-8976-34b2bc31cad3" /><br />
+      <sub><b>Time Lost, Alerts &amp; Top Subreddits</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img alt="Subreddit Breakdown &amp; Backup (Light Mode)" src="https://github.com/user-attachments/assets/ac0dc242-ec93-4f09-aa0b-826763ca3377" /><br />
+      <sub><b>Offline Subreddit Categorizer &amp; Backup (Light Mode)</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img alt="Weighted Exit Checklist" src="https://github.com/user-attachments/assets/67a7c6fb-c0ad-41b7-b2ee-55fd3a4b9fbd" /><br />
+      <sub><b>Impact-Weighted Exit Checklist</b></sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img width="880" alt="Live Reddit Console HUD" src="https://github.com/user-attachments/assets/30d89f38-d14f-4c41-ae08-17de6103cce3" /><br />
+  <sub><b>Live Reddit Console HUD (Pause, Stop, Cooldowns &amp; Checkpoints)</b></sub>
+</p>
+
+</details>
 
 <br />
 
