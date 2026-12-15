@@ -61,8 +61,8 @@ Go to **`https://www.reddit.com/settings/data-request`**, select **Other** + **F
 
 Open the [live app](https://drrkm.pages.dev/dereddit) (or local `index.html`) and drop Reddit's original `.zip` onto Step 2 — no manual unzipping needed. Folder and CSV drops work as fallback too.
 
-* **Easy Mode (Default OOBE Wizard):** Clean 6-step setup flow (`1. Start` → `2. Export` → `3. Pass 1` → `4. Wait & Chats` → `5. Pass 2` → `6. Exit`) using the safest recommended defaults (Two-Pass: **Pass 1 Overwrite with random gibberish**, wait 6–24h, **Pass 2 Delete**), with your active step saved locally across next-day returns.
-* **Advanced Mode:** Unlocks the full 3-tab workbench with charts, delay tuning, custom overwrite text, Single-Pass / Quick Mode, live code inspection, `.js` download, and checkpoint controls.
+* **Easy Mode (Default OOBE Wizard):** Clean 6-step setup flow (`1. Start` → `2. Export` → `3. Pass 1` → `4. Wait & Chats` → `5. Pass 2` → `6. Exit`) opening into a full-page **Exposure Dossier** (identity, IP/ad/sleep exposure, subreddit breakdown & `.md`/`.csv` backup export), plus 3 **Exit Paths** (**Two-Pass Recommended**, **Do It Now** single-pass, and **Protest Mode** overwrite-and-leave) and strict step gating saved locally across next-day returns.
+* **Advanced Mode:** Unlocks the full 3-tab workbench with the same Exposure Dossier, one-click Exit Path presets, delay tuning, custom overwrite text, Quick Mode, live code inspection, `.js` download, and checkpoint controls.
 
 <br />
 
@@ -117,7 +117,7 @@ Log into **`https://www.reddit.com`** *(or `old.reddit.com` if your account has 
   * **Survives deletion:** Public comments, public posts, legacy Private Messages, and Reddit Chat messages (they remain readable to others under `[deleted]`).
   * **Auto-destroyed on deletion:** Saved posts/comments lists, subreddit subscriptions, drafts, and private settings — so you do not need to waste requests unsaving hundreds of posts first.
 
-* **What about Reddit Chat DMs?** Reddit's chat layer runs on Matrix with short-lived bearer tokens that change frequently. To keep `de-reddit` zero-maintenance, chat redaction is intentionally excluded — open `chat_history.csv` from your export locally to check for any sensitive conversations. Hiding a chat does not delete it—delete sent messages one by one inside Reddit Chat; Modmail messages cannot be deleted at all.
+* **What about Reddit Chat DMs?** Reddit's chat layer runs on Matrix with short-lived bearer tokens that change frequently. To keep `de-reddit` zero-maintenance, chat redaction is intentionally excluded — **there is NO bulk delete for Reddit Chats**. Hiding a chat does **not** delete it, and sent messages survive account deletion under `[deleted]`. Open `chat_history.csv` from your export and start manually deleting sent messages one by one inside Reddit Chat right away (even though it takes a long time); Modmail messages cannot be deleted at all.
 
 * **What your Data Export does (and doesn't) include:** The ZIP includes `comments.csv`, `posts.csv`, `saved_posts.csv`, `subscribed_subreddits.csv`, `chat_history.csv`, votes, and IP logs. Note that `saved_posts.csv` stores **links only** (not cached media or other people's deleted text), and anything you already deleted in the past won't appear in the export.
 
@@ -173,7 +173,7 @@ Log into **`https://www.reddit.com`** *(or `old.reddit.com` if your account has 
 
 ## Zero-Maintenance Note
 
-This repository is intentionally built with **zero dependencies, zero backend servers, and zero Developer API keys**, running directly on `www.reddit.com` (and `old.reddit.com`) against Reddit's long-standing legacy session endpoints (`/api/editusertext` and `/api/del`). It is published as a finished, self-contained tool — not an actively maintained SaaS product. If Reddit changes an endpoint down the road or you want to add new features, feel free to **fork it under the [MIT License](./LICENSE)** and make it yours.
+This repository is intentionally built with **zero dependencies, zero backend servers, and zero Developer API keys**, running directly on `www.reddit.com` (and `old.reddit.com`) against Reddit's long-standing legacy session endpoints (`/api/editusertext` and `/api/del`). The core Reddit API wipe engine (`quick-nuke.js` and the generated script builder) is **locked and frozen** from live-tested `v4.0`. It is published as a finished, self-contained tool — not an actively maintained SaaS product. If Reddit changes an endpoint down the road or you want to add new features, feel free to **fork it under the [MIT License](./LICENSE)** and make it yours.
 
 <br />
 

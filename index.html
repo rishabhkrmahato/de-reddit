@@ -18,6 +18,13 @@
   <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
+  <script>
+    try {
+      const t = localStorage.getItem('dereddit_theme') || 'system';
+      const dark = t === 'dark' || (t === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    } catch {}
+  </script>
   <style>
     :root {
       --bg: #f6f7fb;
@@ -114,6 +121,40 @@
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
+    /* Sliding Theme Toggle Switch (Light / Dark) */
+    .theme-switch {
+      position: relative;
+      width: 54px; height: 30px; padding: 0 2px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 0;
+      flex-shrink: 0; cursor: pointer;
+    }
+    .theme-switch:hover { background: var(--surface-3); }
+    .theme-thumb {
+      position: absolute; top: 2px; left: 2px;
+      width: 24px; height: 24px; border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 16, 22, 0.18);
+      transition: transform 220ms var(--ease-m3), background 220ms var(--ease-m3), box-shadow 220ms var(--ease-m3);
+      pointer-events: none; z-index: 1;
+    }
+    .theme-switch.is-dark .theme-thumb {
+      transform: translateX(24px);
+      background: var(--surface-3);
+      box-shadow: 0 0 0 1px rgba(255, 87, 34, 0.35), 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+    .theme-icon {
+      position: relative; z-index: 2;
+      width: 24px; height: 24px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--muted); pointer-events: none;
+      transition: color 220ms var(--ease-m3);
+    }
+    .theme-switch:not(.is-dark) .theme-icon-sun { color: #d97706; }
+    .theme-switch.is-dark .theme-icon-moon { color: #ff8a65; }
+
     /* Segmented mode toggle (Easy / Advanced) */
     .seg-toggle {
       display: inline-flex; align-items: center;
@@ -139,22 +180,31 @@
       transition: transform 120ms var(--ease-m3), background 180ms var(--ease-m3), border-color 180ms var(--ease-m3), filter 180ms var(--ease-m3);
     }
     button:hover { background: var(--surface-3); }
-    button:active { transform: scale(0.985); }
-    button.primary {
+    a.btn:hover { background: var(--surface-3); text-decoration: none; }
+    button:active, a.btn:active { transform: scale(0.985); }
+    button.primary, a.btn.primary {
       background: var(--accent-btn); color: #ffffff; border-color: transparent;
       box-shadow: 0 4px 14px rgba(224, 62, 0, 0.28);
     }
-    button.primary:hover { filter: brightness(1.08); background: var(--accent-btn); }
-    button.tonal {
+    button.primary:hover, a.btn.primary:hover { filter: brightness(1.08); background: var(--accent-btn); }
+    button.tonal, a.btn.tonal {
       background: var(--accent-soft); color: var(--accent); border-color: transparent;
     }
-    button.tonal:hover { filter: brightness(1.08); background: var(--accent-soft); }
-    button.lg { padding: 12px 24px; font-size: 0.95rem; border-radius: 999px; }
-    button.xl { padding: 14px 28px; font-size: 0.98rem; border-radius: 999px; width: 100%; }
-    button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
-    button.ghost:hover { background: var(--surface-2); color: var(--text); }
-    button.sm { padding: 6px 13px; font-size: 0.78rem; border-radius: 999px; }
-    button.xs { padding: 4px 10px; font-size: 0.73rem; border-radius: 999px; }
+    button.tonal:hover, a.btn.tonal:hover { filter: brightness(1.08); background: var(--accent-soft); }
+    button.danger-btn, a.btn.danger-btn {
+      background: var(--danger); color: #ffffff; border-color: transparent;
+    }
+    button.danger-btn:hover, a.btn.danger-btn:hover { filter: brightness(1.1); background: var(--danger); }
+    button.danger-confirm {
+      background: var(--danger-soft); color: var(--danger); border-color: var(--danger);
+    }
+    button.danger-confirm:hover { background: var(--danger-soft); filter: brightness(1.05); }
+    button.lg, a.btn.lg { padding: 12px 24px; font-size: 0.95rem; border-radius: 999px; }
+    button.xl, a.btn.xl { padding: 14px 28px; font-size: 0.98rem; border-radius: 999px; width: 100%; }
+    button.ghost, a.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    button.ghost:hover, a.btn.ghost:hover { background: var(--surface-2); color: var(--text); }
+    button.sm, a.btn.sm { padding: 6px 13px; font-size: 0.78rem; border-radius: 999px; }
+    button.xs, a.btn.xs { padding: 4px 10px; font-size: 0.73rem; border-radius: 999px; }
     button:disabled { opacity: 0.42; cursor: not-allowed; filter: none; transform: none; box-shadow: none; }
 
     /* Step Tabs (Advanced Mode) */
@@ -177,11 +227,19 @@
     @keyframes stepFadeIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 
     /* OOBE Setup Wizard (Easy Mode) */
-    .oobe-shell { max-width: 680px; margin: 0 auto; }
-    .oobe-stepper { margin-bottom: 18px; }
+    .oobe-shell { max-width: 680px; margin: 0 auto; transition: max-width 220ms var(--ease-m3); }
+    .oobe-shell.oobe-wide { max-width: 980px; }
+    .oobe-stepper {
+      position: sticky; top: 0; z-index: 40;
+      padding: 10px 0 12px; margin-bottom: 18px;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      background: rgba(246, 247, 251, 0.92);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .oobe-stepper { background: rgba(0, 0, 0, 0.88); }
     .oobe-stepper-head {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 10px;
+      gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
     }
     .oobe-step-title { font-size: 0.94rem; font-weight: 700; letter-spacing: -0.01em; }
     .oobe-step-count {
@@ -196,9 +254,12 @@
       border: none; background: transparent; padding: 4px 2px 6px; border-radius: 12px;
       display: flex; flex-direction: column; align-items: stretch; gap: 6px;
       color: var(--muted); font-size: 0.72rem; font-weight: 600;
-      text-align: center; transition: color 220ms var(--ease-m3);
+      text-align: center; transition: color 220ms var(--ease-m3), opacity 220ms var(--ease-m3);
     }
-    .oobe-step-btn:hover { background: transparent; color: var(--text); }
+    .oobe-step-btn:hover:not(:disabled) { background: transparent; color: var(--text); }
+    .oobe-step-btn:disabled { opacity: 0.42; }
+    .oobe-step-btn.skipped { opacity: 0.35; }
+    .oobe-step-btn.skipped .oobe-seg-lbl { text-decoration: line-through; }
     .oobe-seg-bar {
       height: 5px; border-radius: 999px; background: var(--surface-3);
       transition: background 220ms var(--ease-m3), transform 220ms var(--ease-m3);
@@ -320,6 +381,7 @@
       .tab-btn { font-size: 0.78rem; padding: 9px 6px; }
     }
     @media (max-width: 480px) {
+      .grid-4 { grid-template-columns: 1fr; }
       .oobe-kpi-grid { grid-template-columns: 1fr; }
       .oobe-hero { padding: 20px 16px; }
     }
@@ -389,8 +451,9 @@
     .stat-list li:last-child { border-bottom: none; }
     .stat-list strong { font-variant-numeric: tabular-nums; }
 
-    .bar-row { display: grid; grid-template-columns: 112px 1fr 58px; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 0.8rem; }
-    @media (max-width: 420px) { .bar-row { grid-template-columns: 94px 1fr 48px; gap: 8px; } }
+    .bar-row { display: grid; grid-template-columns: minmax(0, 126px) 1fr 58px; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 0.8rem; }
+    .bar-row > div:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 420px) { .bar-row { grid-template-columns: minmax(0, 96px) 1fr 48px; gap: 8px; } }
     .bar-track { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; min-width: 2px; }
     .bar-val { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -434,28 +497,111 @@
     .mode-switch button.active { background: var(--pill-active); color: var(--text); box-shadow: var(--shadow); }
 
     /* Checklist (accessible: optional action button sits outside <label>) */
-    .progress-wrap { display: flex; align-items: center; gap: 12px; margin: 12px 0 18px; }
+    #clProgressSticky { position: static; }
+    #advChecklistHost #clProgressSticky {
+      position: sticky; top: 0; z-index: 35;
+      padding: 8px 0 6px; margin: 6px 0 12px;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] #advChecklistHost #clProgressSticky {
+      background: rgba(17, 18, 22, 0.90);
+    }
+    .progress-wrap { display: flex; align-items: center; gap: 12px; margin: 6px 0; }
     .progress-bar { flex: 1; height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; background: var(--ok); width: 0%; transition: width 220ms var(--ease-m3); border-radius: 999px; }
     .cl-group { margin-bottom: 18px; }
     .cl-group:last-child { margin-bottom: 0; }
     .cl-group h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 9px; }
     .cl-item {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       padding: 12px 14px; border: 1px solid var(--border); border-radius: 16px;
       margin-bottom: 8px; background: var(--surface-2);
       transition: opacity 180ms var(--ease-m3), background 180ms var(--ease-m3);
     }
     .cl-item.done { opacity: 0.58; }
     .cl-item.done .cl-title { text-decoration: line-through; }
+    .cl-item.cl-skipped { opacity: 0.45; }
+    .cl-item.cl-skipped .cl-title { text-decoration: line-through; }
     .cl-label {
-      display: flex; align-items: flex-start; gap: 11px; flex: 1; min-width: 0; cursor: pointer;
+      display: flex; align-items: flex-start; gap: 11px; flex: 1; min-width: 220px; cursor: pointer;
     }
     .cl-label input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--ok); cursor: pointer; flex-shrink: 0; }
     .cl-body { flex: 1; min-width: 0; }
-    .cl-title { font-weight: 600; font-size: 0.88rem; }
+    .cl-title { font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .cl-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; line-height: 1.45; }
     .cl-action { flex-shrink: 0; margin-top: 1px; }
+
+    /* Exposure Dossier, Exit Paths & Subreddit Categorizer */
+    .dossier-identity-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 18px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .dossier-act-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin: 18px 0 10px;
+    }
+    .dossier-act-title {
+      margin: 0; font-size: 0.82rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+    }
+    .exposure-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px 16px;
+    }
+    .exposure-card.threat {
+      background: var(--danger-soft); border-color: rgba(185, 28, 28, 0.38);
+    }
+    [data-theme="dark"] .exposure-card.threat { border-color: rgba(248, 113, 113, 0.36); }
+    .exposure-val {
+      font-size: 1.24rem; font-weight: 800; letter-spacing: -0.02em;
+      margin: 5px 0 3px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+    }
+    .exposure-card.threat .exposure-val { color: var(--danger); }
+    .kpi.accent-kpi .kpi-val { color: var(--accent); }
+    .chat-danger-banner {
+      padding: 16px 18px; border-radius: 18px;
+      background: var(--danger-soft); border: 1px solid rgba(185, 28, 28, 0.34);
+      color: var(--text); margin: 14px 0;
+    }
+    [data-theme="dark"] .chat-danger-banner { border-color: rgba(248, 113, 113, 0.34); }
+    .chat-danger-banner h3 { margin: 0 0 6px; font-size: 0.96rem; color: var(--danger); }
+    .sub-cat-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px; margin-top: 12px;
+    }
+    .sub-cat-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px 14px;
+    }
+    .sub-cat-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .sub-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.73rem; padding: 3px 8px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .sub-chip-meta { color: var(--muted); font-size: 0.69rem; font-variant-numeric: tabular-nums; }
+    .exit-path-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px; margin: 12px 0 14px;
+    }
+    @media (max-width: 720px) { .exit-path-grid { grid-template-columns: 1fr; } }
+    .exit-path-card {
+      display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+      gap: 5px; padding: 13px 14px; border-radius: 16px;
+      background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text);
+    }
+    .exit-path-card:hover { background: var(--surface-3); }
+    .exit-path-card.active {
+      border-color: var(--accent); background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+    .exit-path-card-title { font-weight: 700; font-size: 0.86rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .exit-path-card-sub { font-size: 0.77rem; color: var(--muted); line-height: 1.4; font-weight: 400; }
 
     code.inline {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -511,7 +657,16 @@
           <button type="button" id="uiAdvancedBtn" aria-pressed="false" title="Unlock all knobs, full charts, Quick Mode, custom text &amp; live code">Advanced</button>
         </div>
         <button type="button" id="installBtn" class="sm hidden" title="Install as an offline desktop/mobile app">Install App</button>
-        <button type="button" id="themeBtn" class="sm" title="Switch Light / Dark theme">Theme</button>
+        <button type="button" id="themeBtn" class="theme-switch" role="switch" aria-checked="false" aria-label="Toggle dark mode" title="Switch Light / Dark theme">
+          <span class="theme-thumb" aria-hidden="true"></span>
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+        </button>
+        <button type="button" id="resetAppBtn" class="sm ghost" title="Clear loaded data &amp; reset progress">Reset</button>
       </div>
     </header>
 
@@ -520,7 +675,10 @@
       <nav class="oobe-stepper" aria-label="Setup progress">
         <div class="oobe-stepper-head">
           <span class="oobe-step-title" id="oobeStepTitle">1. Start</span>
-          <span class="oobe-step-count" id="oobeStepCounter">Step 1 of 6</span>
+          <div class="row-gap">
+            <span class="pill neutral" id="oobeWeightedPct" title="Overall Exit Checklist weighted score">0% Exit</span>
+            <span class="oobe-step-count" id="oobeStepCounter">Step 1 of 6</span>
+          </div>
         </div>
         <div class="oobe-stepper-grid" id="oobeStepperGrid">
           <button type="button" class="oobe-step-btn active" data-step="1" aria-label="1. Start" aria-current="step"><span class="oobe-seg-bar"></span><span class="oobe-seg-num">1</span><span class="oobe-seg-lbl">1. Start</span></button>
@@ -579,45 +737,64 @@
 
           <div id="oobeStep2DropHost"></div>
 
-          <div id="oobeAuditResults" class="hidden" style="margin-top:16px;">
-            <div class="row-between" style="margin-bottom:4px;">
-              <span class="small muted" id="oobeLoadedSummary"></span>
-              <button type="button" class="xs ghost" id="oobeClearDataBtn">Clear</button>
-            </div>
-            <div class="oobe-kpi-grid" id="oobeKpiGrid"></div>
-
-            <h3 style="margin:12px 0 8px; font-size:0.9rem;">Urgent Pre-Delete Alerts</h3>
-            <div id="oobeAlertsWrap"></div>
-
-            <div id="oobeLurkerNotice" class="alert-box ok hidden" style="margin-top:12px;">
-              <div style="font-weight:700; margin-bottom:4px;">0 comments and 0 posts found — lurker export!</div>
-              <div class="small" style="margin-bottom:10px;">Nothing needs overwriting or deleting on your public profile. You can jump straight to checking private chats or the final exit checklist.</div>
-              <div class="row-gap">
-                <button type="button" class="sm tonal" id="oobeLurkerChatsBtn">Jump to Step 4: Chats →</button>
-                <button type="button" class="sm primary" id="oobeLurkerExitBtn">Jump to Step 6: Exit →</button>
-              </div>
-            </div>
-          </div>
+          <div id="oobeStep2AuditHost" style="margin-top:16px;"></div>
 
           <div class="oobe-nav">
             <button type="button" id="oobeBack2Btn">← Back</button>
             <div class="row-gap">
-              <button type="button" class="quiet-link-btn" id="oobeSkip2Btn">Skip for now</button>
+              <button type="button" class="quiet-link-btn" id="oobeUnlock2Btn">Already completed this step? Unlock next</button>
               <button type="button" class="primary" id="oobeNext2Btn" disabled>Continue to Pass 1 →</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SCREEN 3: PASS 1 OVERWRITE -->
+      <!-- SCREEN 3: PASS 1 OVERWRITE / EXIT PATH -->
       <section id="oobeStep3" class="oobe-screen">
         <div id="oobeMobileHost3"></div>
         <div class="oobe-hero">
-          <div class="row-between" style="margin-bottom:6px;">
-            <h2 style="margin:0;">Pass 1: Overwrite Everything</h2>
+          <div class="row-between" style="margin-bottom:8px;">
+            <span class="pill accent">Choose Your Exit Path</span>
             <span id="oobeSafetyBadge3" class="pill warn">DRY RUN · SAFE PREVIEW</span>
           </div>
-          <p class="muted" style="margin:0 0 12px;">Replaces editable comments &amp; text posts with random gibberish (<code class="inline">2.2s</code> delay) and leaves media/links for Pass 2.</p>
+
+          <div class="exit-path-grid" id="oobeExitPathGrid" role="group" aria-label="Exit Path">
+            <button type="button" class="exit-path-card active" data-path="two_pass" aria-pressed="true">
+              <span class="exit-path-card-title">Two-Pass Clean Wipe <span class="pill">Recommended</span></span>
+              <span class="exit-path-card-sub">Overwrite with gibberish first, wait 6–24h, then delete everything in Pass 2.</span>
+            </button>
+            <button type="button" class="exit-path-card" data-path="single_pass" aria-pressed="false">
+              <span class="exit-path-card-title">Do It Now <span class="pill warn">Single-Pass</span></span>
+              <span class="exit-path-card-sub">Overwrite + delete everything in one run (skips overnight wait &amp; Pass 2).</span>
+            </button>
+            <button type="button" class="exit-path-card" data-path="protest" aria-pressed="false">
+              <span class="exit-path-card-title">Protest Mode <span class="pill accent">Overwrite &amp; Leave</span></span>
+              <span class="exit-path-card-sub">Replace comments &amp; text posts with your message or gibberish, then exit.</span>
+            </button>
+          </div>
+
+          <h2 id="oobeStep3Title" style="margin:4px 0 4px;">Pass 1: Overwrite Everything</h2>
+          <p class="muted" id="oobeStep3Desc" style="margin:0 0 12px;">Replaces editable comments &amp; text posts with random gibberish (<code class="inline">2.2s</code> delay) and leaves media/links for Pass 2.</p>
+
+          <div id="oobeProtestBox" class="oobe-step-card hidden" style="margin-bottom:12px;">
+            <div class="row-between" style="margin-bottom:8px;">
+              <strong style="font-size:0.86rem;">Protest Overwrite Style</strong>
+              <div class="mode-switch" style="margin-bottom:0;">
+                <button type="button" id="oobeProtestCustomBtn" class="active" aria-pressed="true">Custom Text</button>
+                <button type="button" id="oobeProtestGibberishBtn" aria-pressed="false">Random Gibberish</button>
+              </div>
+            </div>
+            <div id="oobeProtestTextWrap" class="field" style="margin-bottom:8px;">
+              <label for="oobeProtestText">Replacement Text (max 400 chars)</label>
+              <input type="text" id="oobeProtestText" value="[purged]" maxlength="400" placeholder="Enter your overwrite message..." />
+              <p class="muted small" style="margin:5px 0 0;">
+                Privacy tip: Avoid pasting an exact unique paragraph you also publish under your real name elsewhere.
+              </p>
+            </div>
+            <div class="alert-box warn" style="margin-bottom:0;">
+              <strong>Note:</strong> Image/link posts and post titles cannot be edited on Reddit and will stay visible unless deleted separately. Account deletion stays a manual step on Step 6.
+            </div>
+          </div>
 
           <div id="oobePrompt3" class="alert-box warn"></div>
 
@@ -637,12 +814,16 @@
               <button type="button" class="sm ghost" id="oobePeekBtn3">Peek at script</button>
             </div>
 
+            <div id="oobeDryPrompt3" class="alert-box ok hidden" style="margin-top:10px; margin-bottom:0;"></div>
             <div id="oobeCodeHost3" style="margin-top:10px;"></div>
           </div>
 
           <div class="oobe-nav">
             <button type="button" id="oobeBack3Btn">← Back</button>
-            <button type="button" class="primary" id="oobeNext3Btn">Pass 1 Done — Next →</button>
+            <div class="row-gap">
+              <button type="button" class="quiet-link-btn" id="oobeUnlock3Btn">Already completed this step? Unlock next</button>
+              <button type="button" class="primary" id="oobeNext3Btn" disabled>Pass 1 Done — Next →</button>
+            </div>
           </div>
         </div>
 
@@ -660,23 +841,36 @@
       <!-- SCREEN 4: WAIT 6-24H & CLEAR PRIVATE CHATS -->
       <section id="oobeStep4" class="oobe-screen">
         <div class="oobe-hero">
-          <span class="pill accent">Overnight Pause · Progress Saved</span>
-          <h2 style="margin:10px 0 6px;">Wait 6–24 hours &amp; clear private chats</h2>
-          <p class="muted" style="margin:0 0 14px;">
+          <span class="pill accent" id="oobeStep4Badge">Overnight Pause · Progress Saved</span>
+          <h2 id="oobeStep4Title" style="margin:10px 0 6px;">Wait 6–24 hours &amp; clear private chats</h2>
+          <p class="muted" id="oobeStep4Desc" style="margin:0 0 14px;">
             Pause here until tomorrow so Reddit's caches and third-party scrapers absorb your overwritten text before deletion. Your progress (<code class="inline">Step 4 of 6</code>) is auto-saved on this device—reopening tomorrow lands right here.
           </p>
 
-          <div class="tonal-warn">
-            <h3>Private Chats &amp; Modmail Warning</h3>
-            <p class="small" id="oobeChatStatsText" style="margin:0 0 8px; color: var(--text);"></p>
-            <p class="small" style="margin:0; line-height:1.5; color: var(--muted);">
-              <strong style="color:var(--text);">DMs and Reddit Chats survive account deletion under <code class="inline">[deleted]</code>.</strong> Hiding a chat does not delete it—open Reddit Chat and delete each sent message one by one. Note: Modmail messages cannot be deleted at all.
+          <div class="chat-danger-banner">
+            <div class="row-between" style="align-items:flex-start; margin-bottom:8px;">
+              <div>
+                <h3>Manual Reddit Chat Deletion Required</h3>
+                <p class="small" id="oobeChatStatsText" style="margin:0; color: var(--text); font-weight:600;"></p>
+              </div>
+              <a href="https://chat.reddit.com" target="_blank" rel="noopener noreferrer" class="btn sm danger-btn">Open Reddit Chat ↗</a>
+            </div>
+            <p class="small" style="margin:0; line-height:1.52; color: var(--text);">
+              <strong>Reddit has NO bulk delete for Chats—hiding a chat does NOT delete it, and sent messages survive account deletion under <code class="inline">[deleted]</code>.</strong> Start manually deleting your sent messages one by one right away, even though it takes a long time. Note: Modmail messages cannot be deleted at all.
             </p>
+          </div>
+
+          <div class="oobe-step-card" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div class="small muted" style="flex:1; min-width:200px;">Confirm below once you've checked or started clearing your Reddit Chats to unlock the next step.</div>
+            <button type="button" class="tonal" id="oobeConfirmChatsBtn" aria-pressed="false">I've waited &amp; checked/started clearing my Reddit Chats</button>
           </div>
 
           <div class="oobe-nav">
             <button type="button" id="oobeBack4Btn">← Back</button>
-            <button type="button" class="primary" id="oobeNext4Btn">Ready for Pass 2 →</button>
+            <div class="row-gap">
+              <button type="button" class="quiet-link-btn" id="oobeUnlock4Btn">Already completed this step? Unlock next</button>
+              <button type="button" class="primary" id="oobeNext4Btn" disabled>Ready for Pass 2 →</button>
+            </div>
           </div>
         </div>
       </section>
@@ -722,12 +916,16 @@
               <button type="button" class="sm ghost" id="oobePeekBtn5">Peek at script</button>
             </div>
 
+            <div id="oobeDryPrompt5" class="alert-box ok hidden" style="margin-top:10px; margin-bottom:0;"></div>
             <div id="oobeCodeHost5" style="margin-top:10px;"></div>
           </div>
 
           <div class="oobe-nav">
             <button type="button" id="oobeBack5Btn">← Back</button>
-            <button type="button" class="primary" id="oobeNext5Btn">Pass 2 Done — Final Exit →</button>
+            <div class="row-gap">
+              <button type="button" class="quiet-link-btn" id="oobeUnlock5Btn">Already completed this step? Unlock next</button>
+              <button type="button" class="primary" id="oobeNext5Btn" disabled>Pass 2 Done — Final Exit →</button>
+            </div>
           </div>
         </div>
 
@@ -832,15 +1030,57 @@
           </div>
         </div>
 
-        <div id="auditResults" class="hidden">
-          <div class="grid-4" id="kpiGrid"></div>
+        <div id="advAuditHost">
+          <div id="auditWidget" class="hidden">
+            <!-- IDENTITY HEADER BAR -->
+            <div class="dossier-identity-bar" id="dossierIdentityBar">
+              <div class="row-gap">
+                <span class="pill accent hidden" id="dossierUserPill"></span>
+                <span class="pill neutral hidden" id="dossierRegPill"></span>
+                <span class="pill neutral hidden" id="dossierEmailPill"></span>
+                <span class="small muted" id="dossierFileSummary"></span>
+              </div>
+              <button type="button" class="xs ghost" id="dossierClearBtn">Clear</button>
+            </div>
 
-          <div class="card" style="margin-bottom:16px;">
-            <h3>Pre-Delete Alerts</h3>
-            <div id="alertsWrap"></div>
-          </div>
+            <!-- ACT I: WHAT REDDIT HOLDS ON YOU -->
+            <div class="dossier-act-head" style="margin-top:4px;">
+              <h3 class="dossier-act-title">Act I · What Reddit Holds On You</h3>
+              <span class="small muted">Extracted 100% locally from your export</span>
+            </div>
+            <div class="grid-4" id="exposureGrid"></div>
+            <div class="file-chips hidden" id="traceChipsWrap" style="margin-top:0; margin-bottom:14px;"></div>
 
-          <div id="deepAuditWrap">
+            <div class="chat-danger-banner" id="dossierChatBanner">
+              <div class="row-between" style="align-items:flex-start; margin-bottom:6px;">
+                <div>
+                  <h3>Manual Reddit Chat Deletion Required</h3>
+                  <p class="small" id="dossierChatStats" style="margin:0; font-weight:600; color:var(--text);"></p>
+                </div>
+                <a href="https://chat.reddit.com" target="_blank" rel="noopener noreferrer" class="btn sm danger-btn">Open Reddit Chat ↗</a>
+              </div>
+              <p class="small" style="margin:0; line-height:1.5; color:var(--text);">
+                <strong>Reddit has NO bulk delete for Chats—hiding a chat does NOT delete it, and sent messages survive account deletion under <code class="inline">[deleted]</code>.</strong> Start manually deleting your sent messages one by one right away, even though it takes a long time.
+              </p>
+            </div>
+
+            <!-- ACT II: WHAT REDDIT TOOK FROM YOU -->
+            <div class="dossier-act-head">
+              <h3 class="dossier-act-title">Act II · What Reddit Took From You</h3>
+              <span class="small muted">Time, words, votes &amp; habits</span>
+            </div>
+            <div class="grid-4" id="kpiGrid"></div>
+
+            <div class="card" style="margin-bottom:16px;">
+              <h3>Pre-Delete Alerts</h3>
+              <div id="alertsWrap"></div>
+              <div id="dossierLurkerNotice" class="alert-box ok hidden" style="margin-top:10px; margin-bottom:0;">
+                <div style="font-weight:700; margin-bottom:4px;">0 comments and 0 posts found — lurker export!</div>
+                <div class="small" style="margin-bottom:10px;">Nothing needs overwriting or deleting on your public profile. You can jump straight to checking private chats or the final exit checklist.</div>
+                <div class="row-gap" id="dossierLurkerActions"></div>
+              </div>
+            </div>
+
             <div class="grid-2">
               <div class="card" style="margin-bottom:0;">
                 <div class="row-between" style="margin-bottom:8px;">
@@ -850,8 +1090,8 @@
                 <ul class="stat-list" id="habitsList"></ul>
               </div>
               <div class="card" style="margin-bottom:0;">
-                <h3>Monthly Activity Timeline <span class="muted small">(Oldest → Newest)</span></h3>
-                <div class="timeline" id="monthlyChart"></div>
+                <h3>Top 10 Participated Subreddits</h3>
+                <div id="topSubsChart"></div>
               </div>
             </div>
 
@@ -867,15 +1107,43 @@
             </div>
 
             <div class="card">
-              <h3 style="margin-bottom:4px;">Parsed Export Files</h3>
+              <h3>Monthly Activity Timeline <span class="muted small">(Oldest → Newest)</span></h3>
+              <div class="timeline" id="monthlyChart"></div>
+            </div>
+
+            <details id="parsedFilesDetails" style="margin-bottom:16px;">
+              <summary id="parsedFilesSummary">Parsed Export Files</summary>
               <div class="file-chips" id="fileChips"></div>
+            </details>
+
+            <!-- ACT III: SUBREDDIT BREAKDOWN & BACKUP -->
+            <div class="dossier-act-head">
+              <h3 class="dossier-act-title">Act III · Subreddit Breakdown &amp; Backup</h3>
+            </div>
+            <div class="card" style="margin-bottom:12px;">
+              <div class="row-between" style="margin-bottom:10px;">
+                <div>
+                  <h3 style="margin:0 0 2px;">Subreddit Breakdown &amp; Backup</h3>
+                  <p class="muted small" style="margin:0;">Auto-grouped locally offline via keyword matching (save your communities before deleting).</p>
+                </div>
+                <div class="row-gap">
+                  <button type="button" class="sm primary" id="exportSubsMdBtn">Download .md Backup</button>
+                  <button type="button" class="sm" id="exportSubsCsvBtn">Download .csv</button>
+                  <button type="button" class="sm" id="copySubsListBtn">Copy Subreddit List</button>
+                </div>
+              </div>
+              <div class="row-between" style="margin-bottom:6px;">
+                <span class="small muted" id="subSummaryText"></span>
+                <label class="check-label small muted"><input type="checkbox" id="chkMultiReddit" /> Include chunked multireddit URLs (50/link)</label>
+              </div>
+              <div id="subCategoriesWrap"></div>
             </div>
           </div>
+        </div>
 
-          <div class="row-between" style="margin-top:8px;">
-            <span class="muted small">Ready to scrub your history past Reddit's 1,000-item cap?</span>
-            <button type="button" class="primary lg" id="goNukeBottomBtn">Next: Prepare Wipe Script →</button>
-          </div>
+        <div id="advAuditFooter" class="row-between hidden" style="margin-top:8px;">
+          <span class="muted small">Ready to scrub your history past Reddit's 1,000-item cap?</span>
+          <button type="button" class="primary lg" id="goNukeBottomBtn">Next: Prepare Wipe Script →</button>
         </div>
       </section>
 
@@ -907,6 +1175,13 @@
           </div>
 
           <div id="nerdControls">
+            <div class="row-gap" id="advPresetBar" style="margin-bottom:12px;">
+              <span class="small muted" style="font-weight:600;">Quick Presets:</span>
+              <button type="button" class="xs tonal" id="advPresetTwoPass">Two-Pass Recommended</button>
+              <button type="button" class="xs" id="advPresetSinglePass">Do It Now (Single-Pass)</button>
+              <button type="button" class="xs" id="advPresetProtest">Protest Mode</button>
+            </div>
+
             <div class="mode-switch">
               <button type="button" id="srcCsvBtn" class="active" aria-pressed="true">Data Export Mode (Unlimited)</button>
               <button type="button" id="srcQuickBtn" aria-pressed="false">Quick Mode (&lt;1,000 items · No Export)</button>
@@ -1069,9 +1344,11 @@
                 <button type="button" class="sm ghost" id="resetChecklistBtn">Reset Checklist</button>
               </div>
 
-              <div class="progress-wrap">
-                <div class="progress-bar"><div class="progress-fill" id="clProgressFill"></div></div>
-                <span class="small muted" id="clProgressText" style="min-width:74px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;">0 / 0</span>
+              <div id="clProgressSticky">
+                <div class="progress-wrap">
+                  <div class="progress-bar"><div class="progress-fill" id="clProgressFill"></div></div>
+                  <span class="small muted" id="clProgressText" style="min-width:96px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;">0%</span>
+                </div>
               </div>
 
               <div id="checklistRoot"></div>
@@ -1121,6 +1398,9 @@
       function safeSet(key, val) {
         try { localStorage.setItem(key, val); } catch {}
       }
+      function safeRemove(key) {
+        try { localStorage.removeItem(key); } catch {}
+      }
 
       // ==================== THEME & PWA ====================
       const THEME_KEY = 'dereddit_theme';
@@ -1130,9 +1410,11 @@
 
       function applyTheme(mode) {
         const effective = mode === 'system' ? (mqDark.matches ? 'dark' : 'light') : mode;
+        const isDark = effective === 'dark';
         document.documentElement.setAttribute('data-theme', effective);
-        metaTheme.setAttribute('content', effective === 'dark' ? '#000000' : '#f6f7fb');
-        themeBtn.textContent = effective === 'dark' ? '☀ Light' : '☾ Dark';
+        metaTheme.setAttribute('content', isDark ? '#000000' : '#f6f7fb');
+        themeBtn.classList.toggle('is-dark', isDark);
+        themeBtn.setAttribute('aria-checked', String(isDark));
       }
 
       applyTheme(safeGet(THEME_KEY, 'system'));
@@ -1195,19 +1477,59 @@
       // ==================== EASY (OOBE) VS ADVANCED UI MODE ====================
       const UI_MODE_KEY = 'dereddit_ui_mode';
       const OOBE_STEP_KEY = 'dereddit_oobe_step';
-      const OOBE_STEPS = ['1. Start', '2. Export', '3. Pass 1', '4. Wait & Chats', '5. Pass 2', '6. Exit'];
+      const OOBE_UNLOCKED_KEY = 'dereddit_oobe_unlocked';
+      const EXIT_PATH_KEY = 'dereddit_exit_path';
 
       function normalizeUiMode(raw) {
         if (raw === 'advanced' || raw === 'nerd') return 'advanced';
         return 'easy';
       }
+      function normalizeExitPath(raw) {
+        if (raw === 'single_pass' || raw === 'protest') return raw;
+        return 'two_pass';
+      }
+      function loadOobeUnlocked() {
+        const fb = { s1: false, s2: false, s3: false, s4: false, s5: false };
+        try {
+          const parsed = JSON.parse(safeGet(OOBE_UNLOCKED_KEY, 'null'));
+          if (!parsed || typeof parsed !== 'object') return fb;
+          return {
+            s1: Boolean(parsed.s1),
+            s2: Boolean(parsed.s2),
+            s3: Boolean(parsed.s3),
+            s4: Boolean(parsed.s4),
+            s5: Boolean(parsed.s5)
+          };
+        } catch {
+          return fb;
+        }
+      }
 
       let uiMode = normalizeUiMode(safeGet(UI_MODE_KEY, 'easy'));
       let oobeStep = Math.min(6, Math.max(1, parseInt(safeGet(OOBE_STEP_KEY, '1'), 10) || 1));
+      let oobeUnlocked = loadOobeUnlocked();
+      let exitPath = normalizeExitPath(safeGet(EXIT_PATH_KEY, 'two_pass'));
+      let easyProtestStyle = 'custom';
+      let easyProtestText = '[purged]';
       let oobePeekScript = false;
-      let sharedDryRun = true;
       let step3DryRun = true;
       let step5DryRun = true;
+
+      function saveOobeUnlocked() {
+        safeSet(OOBE_UNLOCKED_KEY, JSON.stringify(oobeUnlocked));
+      }
+      function isStepSkipped(n) {
+        return exitPath !== 'two_pass' && n === 5;
+      }
+      function isStepAccessible(n) {
+        if (n === 1) return true;
+        if (n === 2) return oobeUnlocked.s1;
+        if (n === 3) return oobeUnlocked.s1 && oobeUnlocked.s2;
+        if (n === 4) return oobeUnlocked.s1 && oobeUnlocked.s2 && oobeUnlocked.s3;
+        if (n === 5) return exitPath === 'two_pass' && oobeUnlocked.s1 && oobeUnlocked.s2 && oobeUnlocked.s3 && oobeUnlocked.s4;
+        if (n === 6) return oobeUnlocked.s1 && oobeUnlocked.s2 && oobeUnlocked.s3 && oobeUnlocked.s4 && (exitPath !== 'two_pass' || oobeUnlocked.s5);
+        return false;
+      }
 
       const uiEasyBtn = document.getElementById('uiEasyBtn');
       const uiAdvancedBtn = document.getElementById('uiAdvancedBtn');
@@ -1218,6 +1540,9 @@
       const dropzoneWrap = document.getElementById('dropzoneWrap');
       const advDropHost = document.getElementById('advDropHost');
       const oobeStep2DropHost = document.getElementById('oobeStep2DropHost');
+      const auditWidget = document.getElementById('auditWidget');
+      const advAuditHost = document.getElementById('advAuditHost');
+      const oobeStep2AuditHost = document.getElementById('oobeStep2AuditHost');
       const advMobileHost = document.getElementById('advMobileHost');
       const oobeMobileHost3 = document.getElementById('oobeMobileHost3');
       const oobeMobileHost5 = document.getElementById('oobeMobileHost5');
@@ -1233,10 +1558,23 @@
       const oobeStepBtns = document.querySelectorAll('.oobe-step-btn');
       const oobeScreens = [1, 2, 3, 4, 5, 6].map((n) => document.getElementById('oobeStep' + n));
 
+      function getStepLabel(n) {
+        if (n === 1) return '1. Start';
+        if (n === 2) return '2. Export';
+        if (n === 3) return exitPath === 'two_pass' ? '3. Pass 1' : (exitPath === 'single_pass' ? '3. Wipe Now' : '3. Protest');
+        if (n === 4) return exitPath === 'two_pass' ? '4. Wait & Chats' : '4. Delete Chats';
+        if (n === 5) return exitPath === 'two_pass' ? '5. Pass 2' : '5. Skipped';
+        return '6. Exit';
+      }
+
       function mountSharedWidgets() {
         const isEasy = uiMode === 'easy';
         const targetDrop = (isEasy && oobeStep === 2) ? oobeStep2DropHost : advDropHost;
         if (dropzoneWrap.parentElement !== targetDrop) targetDrop.appendChild(dropzoneWrap);
+
+        const targetAudit = (isEasy && oobeStep === 2) ? oobeStep2AuditHost : advAuditHost;
+        if (auditWidget.parentElement !== targetAudit) targetAudit.appendChild(auditWidget);
+        oobeShell.classList.toggle('oobe-wide', isEasy && oobeStep === 2 && state.filesLoaded.size > 0);
 
         let targetMobile = advMobileHost;
         if (isEasy && oobeStep === 3) targetMobile = oobeMobileHost3;
@@ -1256,36 +1594,77 @@
           : 'Complete De-Reddit Exit Checklist';
       }
 
+      function updateOobeGatingUI() {
+        const n2 = document.getElementById('oobeNext2Btn');
+        const n3 = document.getElementById('oobeNext3Btn');
+        const n4 = document.getElementById('oobeNext4Btn');
+        const n5 = document.getElementById('oobeNext5Btn');
+        if (n2) {
+          n2.disabled = !oobeUnlocked.s2;
+          n2.textContent = exitPath === 'two_pass' ? 'Continue to Pass 1 →' : 'Continue to Wipe →';
+        }
+        if (n3) {
+          n3.disabled = !oobeUnlocked.s3;
+          n3.textContent = exitPath === 'two_pass' ? 'Pass 1 Done — Next →' : 'Wipe Done — Delete Chats →';
+        }
+        if (n4) {
+          n4.disabled = !oobeUnlocked.s4;
+          n4.textContent = exitPath === 'two_pass' ? 'Ready for Pass 2 →' : 'Continue to Final Exit →';
+        }
+        if (n5) n5.disabled = !oobeUnlocked.s5;
+
+        const u2 = document.getElementById('oobeUnlock2Btn');
+        const u3 = document.getElementById('oobeUnlock3Btn');
+        const u4 = document.getElementById('oobeUnlock4Btn');
+        const u5 = document.getElementById('oobeUnlock5Btn');
+        if (u2) u2.classList.toggle('hidden', oobeUnlocked.s2);
+        if (u3) u3.classList.toggle('hidden', oobeUnlocked.s3);
+        if (u4) u4.classList.toggle('hidden', oobeUnlocked.s4);
+        if (u5) u5.classList.toggle('hidden', oobeUnlocked.s5);
+
+        const cChats = document.getElementById('oobeConfirmChatsBtn');
+        if (cChats) {
+          const baseLbl = exitPath === 'two_pass'
+            ? "I've waited & checked/started clearing my Reddit Chats"
+            : "I've checked/started clearing my Reddit Chats";
+          cChats.textContent = oobeUnlocked.s4 ? ('✓ ' + baseLbl) : baseLbl;
+          cChats.className = oobeUnlocked.s4 ? 'primary' : 'tonal';
+          cChats.setAttribute('aria-pressed', String(oobeUnlocked.s4));
+        }
+      }
+
       function updateOobeStepperUI() {
-        oobeStepTitle.textContent = OOBE_STEPS[oobeStep - 1];
+        oobeStepTitle.textContent = getStepLabel(oobeStep);
         oobeStepCounter.textContent = `Step ${oobeStep} of 6`;
         oobeStepBtns.forEach((btn) => {
           const n = parseInt(btn.dataset.step, 10);
+          const skipped = isStepSkipped(n);
+          const accessible = !skipped && (n <= oobeStep || isStepAccessible(n));
+          const lblEl = btn.querySelector('.oobe-seg-lbl');
+          if (lblEl) lblEl.textContent = getStepLabel(n);
+          btn.setAttribute('aria-label', getStepLabel(n));
           btn.classList.toggle('active', n === oobeStep);
-          btn.classList.toggle('done', n < oobeStep);
+          btn.classList.toggle('done', !skipped && n < oobeStep);
+          btn.classList.toggle('skipped', skipped);
+          btn.disabled = !accessible;
           if (n === oobeStep) btn.setAttribute('aria-current', 'step');
           else btn.removeAttribute('aria-current');
         });
         oobeScreens.forEach((el, idx) => el.classList.toggle('active', idx + 1 === oobeStep));
+        updateOobeGatingUI();
       }
 
       function setOobeStep(step, opts = {}) {
-        const { scroll = true } = opts;
-        oobeStep = Math.min(6, Math.max(1, parseInt(step, 10) || 1));
+        const { scroll = true, force = false } = opts;
+        let target = Math.min(6, Math.max(1, parseInt(step, 10) || 1));
+        if (isStepSkipped(target)) target = 6;
+        if (!force && target > oobeStep && !isStepAccessible(target)) return;
+        oobeStep = target;
         safeSet(OOBE_STEP_KEY, String(oobeStep));
         oobePeekScript = false;
 
-        if (uiMode === 'easy') {
-          if (oobeStep === 3) {
-            sharedDryRun = step3DryRun;
-            chkDryRun.checked = sharedDryRun;
-            strategySel.value = 'overwrite_only';
-          } else if (oobeStep === 5) {
-            sharedDryRun = step5DryRun;
-            chkDryRun.checked = sharedDryRun;
-            strategySel.value = 'delete_only';
-            if (state.filesLoaded.size === 0) setZipStatus(null, '');
-          }
+        if (uiMode === 'easy' && oobeStep === 5 && state.filesLoaded.size === 0) {
+          setZipStatus(null, '');
         }
 
         updateOobeStepperUI();
@@ -1308,12 +1687,39 @@
 
         if (!isAdv) updateOobeStepperUI();
         mountSharedWidgets();
+        if (state.filesLoaded.size > 0) renderLurkerActions();
+        renderChecklist();
         updateGenerator();
       }
 
       uiEasyBtn.addEventListener('click', () => applyUiMode('easy'));
       uiAdvancedBtn.addEventListener('click', () => applyUiMode('advanced'));
       oobeStepBtns.forEach((btn) => btn.addEventListener('click', () => setOobeStep(btn.dataset.step)));
+
+      // Exit path & Protest Mode controls (Easy Mode)
+      document.querySelectorAll('#oobeExitPathGrid .exit-path-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          exitPath = normalizeExitPath(card.dataset.path);
+          safeSet(EXIT_PATH_KEY, exitPath);
+          const dp3 = document.getElementById('oobeDryPrompt3');
+          if (dp3) dp3.classList.add('hidden');
+          updateOobeStepperUI();
+          renderChecklist();
+          updateGenerator();
+        });
+      });
+      document.getElementById('oobeProtestCustomBtn').addEventListener('click', () => {
+        easyProtestStyle = 'custom';
+        updateGenerator();
+      });
+      document.getElementById('oobeProtestGibberishBtn').addEventListener('click', () => {
+        easyProtestStyle = 'gibberish';
+        updateGenerator();
+      });
+      document.getElementById('oobeProtestText').addEventListener('input', (e) => {
+        easyProtestText = e.target.value;
+        updateGenerator();
+      });
 
       // ==================== TABS (ADVANCED MODE) ====================
       const tabBtns = document.querySelectorAll('.tab-btn');
@@ -1342,25 +1748,45 @@
         switchTab('nuke');
       });
 
-      // OOBE navigation & quick actions
-      document.getElementById('oobeStartBtn').addEventListener('click', () => setOobeStep(2));
+      // OOBE navigation, gating & quick actions
+      function unlockOobeStep(stepKey) {
+        if (stepKey === 's2') oobeUnlocked.s1 = true;
+        if (stepKey === 's3') { oobeUnlocked.s1 = true; oobeUnlocked.s2 = true; }
+        if (stepKey === 's4') { oobeUnlocked.s1 = true; oobeUnlocked.s2 = true; oobeUnlocked.s3 = true; }
+        if (stepKey === 's5') { oobeUnlocked.s1 = true; oobeUnlocked.s2 = true; oobeUnlocked.s3 = true; oobeUnlocked.s4 = true; }
+        oobeUnlocked[stepKey] = true;
+        saveOobeUnlocked();
+        updateOobeStepperUI();
+      }
+      document.getElementById('oobeStartBtn').addEventListener('click', () => {
+        unlockOobeStep('s1');
+        setOobeStep(2);
+      });
       document.getElementById('oobeQuickModeBtn').addEventListener('click', () => {
         state.sourceMode = 'quick';
         applyUiMode('advanced');
         switchTab('nuke');
       });
       document.getElementById('oobeBack2Btn').addEventListener('click', () => setOobeStep(1));
-      document.getElementById('oobeSkip2Btn').addEventListener('click', () => setOobeStep(3));
       document.getElementById('oobeNext2Btn').addEventListener('click', () => setOobeStep(3));
-      document.getElementById('oobeLurkerChatsBtn').addEventListener('click', () => setOobeStep(4));
-      document.getElementById('oobeLurkerExitBtn').addEventListener('click', () => setOobeStep(6));
       document.getElementById('oobeBack3Btn').addEventListener('click', () => setOobeStep(2));
       document.getElementById('oobeNext3Btn').addEventListener('click', () => setOobeStep(4));
       document.getElementById('oobeBack4Btn').addEventListener('click', () => setOobeStep(3));
-      document.getElementById('oobeNext4Btn').addEventListener('click', () => setOobeStep(5));
+      document.getElementById('oobeConfirmChatsBtn').addEventListener('click', () => {
+        unlockOobeStep('s4');
+      });
+      document.getElementById('oobeNext4Btn').addEventListener('click', () => {
+        setOobeStep(exitPath === 'two_pass' ? 5 : 6);
+      });
       document.getElementById('oobeBack5Btn').addEventListener('click', () => setOobeStep(4));
       document.getElementById('oobeNext5Btn').addEventListener('click', () => setOobeStep(6));
-      document.getElementById('oobeBack6Btn').addEventListener('click', () => setOobeStep(5));
+      document.getElementById('oobeBack6Btn').addEventListener('click', () => {
+        setOobeStep(exitPath === 'two_pass' ? 5 : 4);
+      });
+      document.getElementById('oobeUnlock2Btn').addEventListener('click', () => unlockOobeStep('s2'));
+      document.getElementById('oobeUnlock3Btn').addEventListener('click', () => unlockOobeStep('s3'));
+      document.getElementById('oobeUnlock4Btn').addEventListener('click', () => unlockOobeStep('s4'));
+      document.getElementById('oobeUnlock5Btn').addEventListener('click', () => unlockOobeStep('s5'));
 
       // ==================== ZERO-DEPENDENCY BROWSER ZIP READER ====================
       const RELEVANT_FILES = new Set([
@@ -1368,7 +1794,9 @@
         'saved_posts.csv', 'saved_comments.csv', 'subscribed_subreddits.csv',
         'chat_history.csv', 'messages_archive.csv', 'hidden_posts.csv',
         'ip_logs.csv', 'linked_phone_number.csv', 'linked_identities.csv',
-        'inferred_age.csv', 'inferred_age_ads.csv', 'poll_votes.csv', 'gilded_content.csv'
+        'inferred_age.csv', 'inferred_age_ads.csv', 'poll_votes.csv', 'gilded_content.csv',
+        'statistics.csv', 'birthdate.csv', 'account_gender.csv', 'friends.csv',
+        'drafts.csv', 'blocked_users.csv', 'multireddits.csv'
       ]);
 
       async function extractRelevantCsvsFromZip(file) {
@@ -1576,6 +2004,7 @@
       // ==================== APP STATE ====================
       const state = {
         filesLoaded: new Map(),
+        loadedZipName: null,
         commentIds: [],
         textPostIds: [],
         mediaPostIds: [],
@@ -1587,6 +2016,7 @@
       function resetLoadedData() {
         for (const k of Object.keys(rawTables)) delete rawTables[k];
         state.filesLoaded.clear();
+        state.loadedZipName = null;
         state.commentIds = [];
         state.textPostIds = [];
         state.mediaPostIds = [];
@@ -1695,6 +2125,7 @@
           try {
             const extracted = await extractRelevantCsvsFromZip(zips[0]);
             resetLoadedData(); // Prevent mixing prior account/archive files
+            state.loadedZipName = zips[0].name;
             didReset = true;
             for (const item of extracted) {
               const rows = parseCSV(item.text);
@@ -1749,6 +2180,7 @@
           extractIds();
           computeAudit();
           renderAudit();
+          unlockOobeStep('s2');
           updateGenerator();
           if (!checkedMap.c1) {
             checkedMap.c1 = true;
@@ -1786,6 +2218,65 @@
           if (Object.values(r).some((v) => v && String(v).trim().length > 0)) cnt++;
         }
         return cnt;
+      }
+
+      function maskEmail(raw) {
+        const s = String(raw || '').trim();
+        if (!s || !s.includes('@')) return null;
+        const at = s.lastIndexOf('@');
+        const local = s.slice(0, at);
+        const domain = s.slice(at + 1);
+        if (!local || !domain) return null;
+        return local[0] + '***@' + domain;
+      }
+
+      function collectTableValues(rows) {
+        const vals = [];
+        const seen = new Set();
+        for (const r of (rows || [])) {
+          const parts = Object.values(r).map((v) => String(v || '').trim()).filter(Boolean);
+          if (!parts.length) continue;
+          const joined = parts.join(' · ');
+          if (!seen.has(joined)) {
+            seen.add(joined);
+            vals.push(joined);
+          }
+        }
+        return vals;
+      }
+
+      function normalizeSubName(raw) {
+        if (!raw) return '';
+        return String(raw).trim().replace(/^\/?r\//i, '').replace(/\/+$/, '');
+      }
+
+      const SUB_CATEGORY_RULES = [
+        ['Tech & Coding', /tech|program|coding|dev|software|hardware|linux|ubuntu|arch|windows|macos|apple|android|iphone|pixel|python|javascript|typescript|rust|golang|cpp|java\b|webdev|sysadmin|homelab|selfhosted|cyber|netsec|privacy|degoogle|foss|opensource|ai\b|chatgpt|claude|openai|machinelearning|localllama|singularity|buildapc|pcmasterrace|laptops|gadgets|mechanicalkeyboards|neovim|vscode|git/i],
+        ['Gaming', /gam(e|ing|es)|playstation|ps4|ps5|xbox|nintendo|switch|steam|pcgaming|indiegaming|minecraft|valorant|leagueoflegends|dota|csgo|counterstrike|overwatch|apex|fortnite|eldenring|zelda|pokemon|rpg|jrpg|mmorpg|skyrim|witcher|cyberpunk|factorio|stardew|helldivers|balatro|esports/i],
+        ['Science & Medicine', /science|physics|chemistry|biology|math|astronomy|space|nasa|geology|neuroscience|psychology|medicine|medical|healthscience|askscience|everythingscience|dataisbeautiful|statistics|engineering|askengineers|robotics|biotech/i],
+        ['Finance & Career', /financ|invest|stock|wallstreet|bogle|fire\b|leanfire|fatfire|economy|economics|crypto|bitcoin|ethereum|career|cscareer|jobs|recruiting|work|antiwork|freelance|entrepreneur|smallbusiness|sidehustle|creditcards|churning|tax|accounting/i],
+        ['News & World', /news|worldnews|politics|geopolitics|neutralnews|upliftingnews|history|askhistorians|law|legaladvice|ukpolitics|european|credibledefense|journalism|technologynews/i],
+        ['Movies, TV & Music', /movie|film|cinema|boxoffice|television|tv|netflix|hbo|marvel|starwars|anime|manga|music|hiphop|indieheads|popheads|metal|jazz|vinyl|spotify|audio|audiophile|books|reading|fantasy|scifi|podcasts|youtube/i],
+        ['Memes & Humor', /meme|dank|funny|humor|humour|me_irl|meirl|shitpost|okbuddy|circlejerk|comedy|starterpacks|wholesomememes|facepalm|mildlyinfuriating|therewasanattempt|bonehurting/i],
+        ['Regional & Cities', /^(india|indian|indiaspeaks|unitedstates|usa|canada|uk|unitedkingdom|casualuk|europe|australia|germany|france|japan|korea|nyc|london|toronto|vancouver|chicago|seattle|austin|bayarea|sanfrancisco|losangeles|bangalore|bengaluru|delhi|mumbai|hyderabad|chennai|pune|kolkata)$/i],
+        ['Hobbies & DIY', /diy|woodwork|photo|analog|cameras|cook|baking|recipes|food|coffee|tea|garden|houseplants|3dprint|cars|cartalk|motorcycles|watches|fountainpens|edc|lego|boardgames|chess|painting|drawing|art|crafts|knitting|aquariums/i],
+        ['Fitness & Health', /fitness|gym|bodyweight|weightroom|running|c25k|cycling|swimming|yoga|nutrition|loseit|gainit|sleep|meditation|mentalhealth|skincare|haircare|malefashion|femalefashion/i],
+        ['Advice & Lifestyle', /askreddit|explainlikeimfive|eli5|todayilearned|til|lifeprotips|lpt|advice|relationship|dating|socialskills|productivity|getdisciplined|nosurf|minimalism|simpleliving|decidingtobebetter|casualconversation|nostupidquestions|outoftheloop|changemyview|unpopularopinion/i]
+      ];
+
+      function categorizeSubreddit(name) {
+        const clean = normalizeSubName(name).toLowerCase();
+        if (!clean) return 'Other / General';
+        for (const [cat, rx] of SUB_CATEGORY_RULES) {
+          if (rx.test(clean)) return cat;
+        }
+        return 'Other / General';
+      }
+
+      function csvCell(val) {
+        const s = String(val ?? '');
+        if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+        return s;
       }
 
       function computeAudit() {
@@ -1829,12 +2320,21 @@
 
         let commentWords = 0, maxWords = 0, oneLiners = 0, essays = 0;
         const subCounts = new Map();
+        const subDisplay = new Map();
         const dayMap = new Map();
         const monthMap = new Map();
         const tod = { vampire: 0, morning: 0, afternoon: 0, evening: 0 };
         const dowNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         const dow = [0, 0, 0, 0, 0, 0, 0];
         const ipSet = new Set();
+
+        function recordSubCount(rawSub) {
+          const disp = normalizeSubName(rawSub);
+          if (!disp) return;
+          const key = disp.toLowerCase();
+          if (!subDisplay.has(key)) subDisplay.set(key, disp);
+          subCounts.set(key, (subCounts.get(key) || 0) + 1);
+        }
 
         function recordActivityDate(d) {
           if (!d) return;
@@ -1856,20 +2356,61 @@
           if (w > maxWords) maxWords = w;
           if (w <= 10) oneLiners++;
           if (w >= 100) essays++;
-          if (c.subreddit) subCounts.set(c.subreddit, (subCounts.get(c.subreddit) || 0) + 1);
+          if (c.subreddit) recordSubCount(c.subreddit);
           if (c.ip && c.ip.trim()) ipSet.add(c.ip.trim());
           recordActivityDate(parseUtcDate(c.date));
         }
 
         let postWords = 0;
+        let profileUserFallback = null;
         for (const p of posts) {
           postWords += countWords(p.title) + countWords(p.body);
-          if (p.subreddit) subCounts.set(p.subreddit, (subCounts.get(p.subreddit) || 0) + 1);
+          if (p.subreddit) recordSubCount(p.subreddit);
           if (p.ip && p.ip.trim()) ipSet.add(p.ip.trim());
+          if (!profileUserFallback && p.permalink) {
+            const m = String(p.permalink).match(/\/user\/([^/]+)\//i);
+            if (m && m[1] && m[1].toLowerCase() !== '[deleted]') profileUserFallback = m[1];
+          }
           recordActivityDate(parseUtcDate(p.date));
         }
+
+        let ipMinMs = Infinity, ipMaxMs = -Infinity;
         for (const ipRow of (rawTables['ip_logs.csv'] || [])) {
           if (ipRow.ip && ipRow.ip.trim()) ipSet.add(ipRow.ip.trim());
+          const dateVal = ipRow.date || ipRow.timestamp || ipRow.created_at || Object.entries(ipRow).find(([k]) => /date|time/i.test(k))?.[1];
+          const d = parseUtcDate(dateVal);
+          if (d) {
+            const t = d.getTime();
+            if (t < ipMinMs) ipMinMs = t;
+            if (t > ipMaxMs) ipMaxMs = t;
+          }
+        }
+        const fmtIsoDate = (ms) => new Date(ms).toISOString().slice(0, 10);
+        const ipRange = isFinite(ipMinMs) && isFinite(ipMaxMs)
+          ? (fmtIsoDate(ipMinMs) === fmtIsoDate(ipMaxMs) ? fmtIsoDate(ipMinMs) : `${fmtIsoDate(ipMinMs)} → ${fmtIsoDate(ipMaxMs)}`)
+          : null;
+
+        // Account metadata from statistics.csv + fallback chain
+        let username = null, regDate = null, maskedEmail = null;
+        for (const row of (rawTables['statistics.csv'] || [])) {
+          const cols = Object.keys(row);
+          const k = String(row.statistic ?? (cols.length >= 1 ? row[cols[0]] : '') ?? '').trim().toLowerCase();
+          const v = String(row.value ?? (cols.length >= 2 ? row[cols[1]] : '') ?? '').trim();
+          if (!k || !v) continue;
+          if ((k === 'account name' || k === 'username') && v.toLowerCase() !== '[deleted]') {
+            username = v.replace(/^u\//i, '');
+          } else if (k === 'registration date') {
+            regDate = v;
+          } else if (k === 'email address' || k === 'email') {
+            maskedEmail = maskEmail(v);
+          }
+        }
+        if (!username && state.loadedZipName) {
+          const zm = state.loadedZipName.match(/export_([^_]+)_/i);
+          if (zm && zm[1]) username = zm[1];
+        }
+        if (!username && profileUserFallback) {
+          username = profileUserFallback;
         }
 
         const uniqueDays = Array.from(dayMap.keys()).sort();
@@ -1900,14 +2441,81 @@
         let oneTimeSubs = 0;
         for (const v of subCounts.values()) if (v === 1) oneTimeSubs++;
 
+        const totalWords = commentWords + postWords;
+        const totalContribs = comments.length + posts.length;
+        const writingMin = Math.round(totalWords / 35);
+        const votingMin = Math.round((totalVotes * 8) / 60);
+        const activeFloorMin = uniqueDays.length * 10;
+        const estHoursLost = (totalContribs + totalVotes > 0)
+          ? Math.max(1, Math.round(Math.max(writingMin + votingMin, activeFloorMin) / 60))
+          : 0;
+
+        const topSubs = Array.from(subCounts.entries())
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .slice(0, 10)
+          .map(([k, cnt]) => ['r/' + (subDisplay.get(k) || k), cnt]);
+
+        // Merge subscribed_subreddits.csv + participated subCounts
+        const mergedSubs = new Map();
+        for (const row of (rawTables['subscribed_subreddits.csv'] || [])) {
+          const cols = Object.keys(row);
+          const rawSub = row.subreddit ?? (cols.length >= 1 ? row[cols[0]] : '');
+          const disp = normalizeSubName(rawSub);
+          if (!disp) continue;
+          const key = disp.toLowerCase();
+          mergedSubs.set(key, {
+            name: disp,
+            subscribed: true,
+            contributions: subCounts.get(key) || 0
+          });
+        }
+        for (const [key, cnt] of subCounts.entries()) {
+          if (!mergedSubs.has(key)) {
+            mergedSubs.set(key, {
+              name: subDisplay.get(key) || key,
+              subscribed: false,
+              contributions: cnt
+            });
+          }
+        }
+        const subreddits = Array.from(mergedSubs.values()).map((it) => ({
+          ...it,
+          status: it.subscribed && it.contributions > 0 ? 'both' : (it.subscribed ? 'subscribed' : 'participated'),
+          category: categorizeSubreddit(it.name)
+        })).sort((a, b) => b.contributions - a.contributions || a.name.localeCompare(b.name));
+
+        const totalDated = tod.vampire + tod.morning + tod.afternoon + tod.evening;
+        const inferredAgeVals = [
+          ...collectTableValues(rawTables['inferred_age.csv']),
+          ...collectTableValues(rawTables['inferred_age_ads.csv'])
+        ];
+        const genderVals = collectTableValues(rawTables['account_gender.csv']);
+        const birthdateVals = collectTableValues(rawTables['birthdate.csv']);
+
+        const exposure = {
+          inferredAge: Array.from(new Set(inferredAgeVals)).join(', ') || null,
+          gender: genderVals.length ? genderVals.join(', ') : (state.filesLoaded.has('account_gender.csv') ? 'Present (empty)' : null),
+          birthdate: birthdateVals.length ? birthdateVals.join(', ') : (state.filesLoaded.has('birthdate.csv') ? 'Present (empty)' : null),
+          draftsCount: countNonEmptyRows(rawTables['drafts.csv']),
+          hiddenPostsCount: countNonEmptyRows(rawTables['hidden_posts.csv']),
+          pollVotesCount: countNonEmptyRows(rawTables['poll_votes.csv']),
+          friendsCount: countNonEmptyRows(rawTables['friends.csv']),
+          blockedCount: countNonEmptyRows(rawTables['blocked_users.csv']),
+          gildedCount: countNonEmptyRows(rawTables['gilded_content.csv']),
+          ipRange,
+          vampirePct: totalDated > 0 ? ((tod.vampire / Math.max(1, totalDated)) * 100).toFixed(1) : '0.0'
+        };
+
         state.stats = {
+          username, regDate, maskedEmail,
           commentsCount: comments.length,
           postsCount: posts.length,
-          totalContribs: comments.length + posts.length,
+          totalContribs,
           totalVotes, voteTotals, upvotePct,
-          totalWords: commentWords + postWords,
+          totalWords,
           avgCommentWords: comments.length ? (commentWords / comments.length).toFixed(1) : '0.0',
           maxWords, oneLiners, essays,
+          writingMin, votingMin, activeFloorMin, estHoursLost,
           uniqueSubs: subCounts.size,
           oneTimeSubs,
           subscribedSubs: (rawTables['subscribed_subreddits.csv'] || []).length,
@@ -1924,38 +2532,61 @@
           maxStreak,
           busiestDay, busiestCount,
           tod, dow, dowNames,
+          topSubs,
+          subreddits,
+          exposure,
           months: Array.from(monthMap.entries()).sort((a, b) => a[0].localeCompare(b[0]))
         };
       }
 
       function renderAudit() {
         const wrap = document.getElementById('loadedFilesWrap');
-        const results = document.getElementById('auditResults');
         const landingIntro = document.getElementById('landingIntro');
-        const oobeResults = document.getElementById('oobeAuditResults');
-        const oobeNext2Btn = document.getElementById('oobeNext2Btn');
-        const oobeSkip2Btn = document.getElementById('oobeSkip2Btn');
-        const oobeLurkerNotice = document.getElementById('oobeLurkerNotice');
+        const advAuditFooter = document.getElementById('advAuditFooter');
         const chips = document.getElementById('fileChips');
         chips.textContent = '';
 
         if (landingIntro) landingIntro.classList.toggle('hidden', state.filesLoaded.size > 0);
-        if (oobeNext2Btn) oobeNext2Btn.disabled = state.filesLoaded.size === 0;
-        if (oobeSkip2Btn) oobeSkip2Btn.classList.toggle('hidden', state.filesLoaded.size > 0);
+        if (advAuditFooter) advAuditFooter.classList.toggle('hidden', state.filesLoaded.size === 0);
+        oobeShell.classList.toggle('oobe-wide', uiMode === 'easy' && oobeStep === 2 && state.filesLoaded.size > 0);
 
         if (!state.filesLoaded.size) {
           wrap.classList.add('hidden');
-          results.classList.add('hidden');
-          if (oobeResults) oobeResults.classList.add('hidden');
+          auditWidget.classList.add('hidden');
           return;
         }
 
         wrap.classList.remove('hidden');
-        results.classList.remove('hidden');
-        if (oobeResults) oobeResults.classList.remove('hidden');
-        const summaryMsg = `Loaded ${state.filesLoaded.size} Reddit export file(s) locally.`;
+        auditWidget.classList.remove('hidden');
+        const s = state.stats;
+        const summaryMsg = `Loaded ${state.filesLoaded.size} Reddit export file(s) locally${state.loadedZipName ? ` from ${state.loadedZipName}` : ''}.`;
         document.getElementById('loadedSummaryText').textContent = summaryMsg;
-        document.getElementById('oobeLoadedSummary').textContent = summaryMsg;
+        document.getElementById('dossierFileSummary').textContent = summaryMsg;
+        document.getElementById('parsedFilesSummary').textContent = `Parsed Export Files (${state.filesLoaded.size})`;
+
+        // Identity Header Bar
+        const userPill = document.getElementById('dossierUserPill');
+        const regPill = document.getElementById('dossierRegPill');
+        const emailPill = document.getElementById('dossierEmailPill');
+        if (s.username) {
+          userPill.textContent = 'u/' + s.username;
+          userPill.classList.remove('hidden');
+        } else {
+          userPill.classList.add('hidden');
+        }
+        if (s.regDate) {
+          const cleanDate = String(s.regDate).trim().split(/[ T]/)[0];
+          regPill.textContent = cleanDate ? ('Joined ' + cleanDate) : '';
+          regPill.classList.toggle('hidden', !cleanDate);
+        } else {
+          regPill.classList.add('hidden');
+        }
+        if (s.maskedEmail) {
+          emailPill.textContent = s.maskedEmail;
+          emailPill.classList.remove('hidden');
+        } else {
+          emailPill.classList.add('hidden');
+        }
 
         for (const [fn, cnt] of Array.from(state.filesLoaded.entries()).sort((a, b) => b[1] - a[1])) {
           const el = document.createElement('span');
@@ -1964,20 +2595,90 @@
           chips.appendChild(el);
         }
 
-        const s = state.stats;
-        const gatsbyRatio = (s.totalWords / 47000).toFixed(2);
-        const votesPerDay = s.spanDays >= 7 ? ` · ~${Math.round(s.totalVotes / s.spanDays)}/day` : '';
-
-        const kpis = [
+        // Act I: Personal Exposure Cards
+        const exp = s.exposure;
+        const demoParts = [];
+        if (exp.inferredAge) demoParts.push(`Age: ${exp.inferredAge}`);
+        if (exp.gender) demoParts.push(`Gender: ${exp.gender}`);
+        if (exp.birthdate) demoParts.push(`Birthdate: ${exp.birthdate}`);
+        const linkedTotal = s.linkedPhone + s.linkedIds;
+        const exposureCards = [
           {
-            label: 'Total Contributions',
-            val: s.totalContribs.toLocaleString(),
-            sub: `${s.commentsCount.toLocaleString()} comments · ${s.postsCount.toLocaleString()} posts`
+            label: 'IP Footprint',
+            val: `${s.uniqueIps.toLocaleString()} unique IP${s.uniqueIps === 1 ? '' : 's'}`,
+            sub: exp.ipRange ? `Logged: ${exp.ipRange}` : 'No IP dates logged in export',
+            threat: s.uniqueIps >= 10
           },
           {
-            label: 'Total Votes Cast',
-            val: s.totalVotes.toLocaleString(),
-            sub: s.totalVotes ? `${s.upvotePct}% upvotes${votesPerDay}` : 'Load vote CSVs to see'
+            label: 'Ad & Demographic Profile',
+            val: demoParts.length ? `${demoParts.length} field${demoParts.length === 1 ? '' : 's'} profiled` : 'Not present in export',
+            sub: demoParts.length ? demoParts.join(' · ') : 'No age/gender/birthdate CSV rows',
+            threat: demoParts.length > 0
+          },
+          {
+            label: 'Linked Identity Traps',
+            val: linkedTotal > 0 ? `${linkedTotal} linked trap${linkedTotal === 1 ? '' : 's'}` : '0 linked traps',
+            sub: linkedTotal > 0
+              ? `Phone (${s.linkedPhone}) · External IDs (${s.linkedIds}) — unlink before delete`
+              : 'No phone or OAuth link detected',
+            threat: linkedTotal > 0
+          },
+          {
+            label: 'Sleep-Schedule Fingerprint',
+            val: `${s.tod.vampire.toLocaleString()} late-night`,
+            sub: `${exp.vampirePct}% of dated activity between 00:00–05:59`,
+            threat: s.tod.vampire > 0 && Number(exp.vampirePct) >= 15
+          }
+        ];
+        const expGrid = document.getElementById('exposureGrid');
+        expGrid.textContent = '';
+        for (const c of exposureCards) {
+          const box = document.createElement('div');
+          box.className = 'exposure-card' + (c.threat ? ' threat' : '');
+          const l = document.createElement('div'); l.className = 'kpi-label'; l.textContent = c.label;
+          const v = document.createElement('div'); v.className = 'exposure-val'; v.textContent = c.val;
+          const sub = document.createElement('div'); sub.className = 'kpi-sub'; sub.textContent = c.sub;
+          box.append(l, v, sub);
+          expGrid.appendChild(box);
+        }
+
+        // Secondary Trace Chips
+        const traceWrap = document.getElementById('traceChipsWrap');
+        traceWrap.textContent = '';
+        const traceDefs = [
+          ['drafts', exp.draftsCount],
+          ['hidden_posts', exp.hiddenPostsCount],
+          ['poll_votes', exp.pollVotesCount],
+          ['friends', exp.friendsCount],
+          ['blocked_users', exp.blockedCount],
+          ['gilded_content', exp.gildedCount]
+        ].filter(([, cnt]) => cnt > 0);
+        traceWrap.classList.toggle('hidden', traceDefs.length === 0);
+        for (const [label, cnt] of traceDefs) {
+          const ch = document.createElement('span');
+          ch.className = 'chip';
+          ch.textContent = `${label}: ${cnt.toLocaleString()}`;
+          traceWrap.appendChild(ch);
+        }
+
+        // Manual Reddit Chat Banner counts
+        const dossierChatStats = document.getElementById('dossierChatStats');
+        const hasChatFiles = state.filesLoaded.has('chat_history.csv') || state.filesLoaded.has('messages_archive.csv');
+        dossierChatStats.textContent = hasChatFiles
+          ? `Found ${s.chatRows.toLocaleString()} row(s) in chat_history.csv and ${s.pmRows.toLocaleString()} row(s) in messages_archive.csv.`
+          : 'chat_history.csv / messages_archive.csv were not in this drop — check Reddit Chat manually if you ever sent DMs.';
+
+        // Act II: Hero KPIs
+        const gatsbyRatio = (s.totalWords / 47000).toFixed(2);
+        const votesPerDay = s.spanDays >= 7 ? ` · ~${Math.round(s.totalVotes / s.spanDays)}/day` : '';
+        const kpis = [
+          {
+            label: 'Est. Hours Lost',
+            val: s.estHoursLost > 0 ? `~${s.estHoursLost.toLocaleString()}h` : '0h',
+            sub: s.estHoursLost > 0
+              ? 'Conservative lower bound: writing @ 35 WPM + votes × 8s'
+              : 'No dated/written activity loaded',
+            accent: true
           },
           {
             label: 'Words Donated',
@@ -1985,27 +2686,31 @@
             sub: `~${gatsbyRatio}× The Great Gatsby${s.commentsCount > 0 ? ` · ${s.avgCommentWords}w/comment avg` : (s.postsCount > 0 ? ` · ${(s.totalWords / s.postsCount).toFixed(1)}w/post avg` : '')}`
           },
           {
-            label: 'Active Days',
+            label: 'Total Votes Cast',
+            val: s.totalVotes.toLocaleString(),
+            sub: s.totalVotes ? `${s.upvotePct}% upvotes${votesPerDay}` : 'Load vote CSVs to see'
+          },
+          {
+            label: 'Active Days & Streak',
             val: s.activeDays.toLocaleString(),
-            sub: s.spanDays ? `${s.activePct}% of ${s.spanDays}d span · ${s.maxStreak}d streak` : 'No dated activity'
+            sub: s.spanDays ? `${s.activePct}% of ${s.spanDays}d span · ${s.maxStreak}d max streak` : 'No dated activity'
           }
         ];
 
-        function populateKpis(container) {
-          container.textContent = '';
-          for (const k of kpis) {
-            const box = document.createElement('div'); box.className = 'kpi';
-            const l = document.createElement('div'); l.className = 'kpi-label'; l.textContent = k.label;
-            const v = document.createElement('div'); v.className = 'kpi-val'; v.textContent = k.val;
-            const sub = document.createElement('div'); sub.className = 'kpi-sub'; sub.textContent = k.sub;
-            box.append(l, v, sub);
-            container.appendChild(box);
-          }
+        const kpiGrid = document.getElementById('kpiGrid');
+        kpiGrid.textContent = '';
+        for (const k of kpis) {
+          const box = document.createElement('div');
+          box.className = 'kpi' + (k.accent ? ' accent-kpi' : '');
+          const l = document.createElement('div'); l.className = 'kpi-label'; l.textContent = k.label;
+          const v = document.createElement('div'); v.className = 'kpi-val'; v.textContent = k.val;
+          const sub = document.createElement('div'); sub.className = 'kpi-sub'; sub.textContent = k.sub;
+          box.append(l, v, sub);
+          kpiGrid.appendChild(box);
         }
-        populateKpis(document.getElementById('kpiGrid'));
-        populateKpis(document.getElementById('oobeKpiGrid'));
 
         const habits = [
+          ['Comments · Posts', `${s.commentsCount.toLocaleString()} comments · ${s.postsCount.toLocaleString()} posts`],
           ['Subscribed subreddits', s.subscribedSubs.toLocaleString()],
           ['Subreddits participated in', `${s.uniqueSubs.toLocaleString()} (${s.oneTimeSubs.toLocaleString()} drive-by 1-item)`],
           ['Saved-post graveyard', `${s.savedPosts.toLocaleString()} posts · ${s.savedComments.toLocaleString()} comments`],
@@ -2037,8 +2742,9 @@
         if (s.totalContribs > 1000) {
           addAlertTo(alerts, 'warn', `1,000-item cap bypassed: Found ${s.totalContribs.toLocaleString()} total items. Standard profile scrubbers silently stop around 1,000 — using your export here ensures nothing gets left behind.`);
         } else if (s.totalContribs > 0) {
-          addAlertTo(alerts, 'ok', `${s.totalContribs.toLocaleString()} comments & posts extracted from your export — ready for Step 2.`);
+          addAlertTo(alerts, 'ok', `${s.totalContribs.toLocaleString()} comments & posts extracted locally — ready to scrub.`);
         }
+        addAlertTo(alerts, 'info', 'Temporary ban check: If your account has an active suspension, wait until it expires before scrubbing or deleting — Reddit blocks edits & deletes while suspended.');
         if (s.chatRows > 0 || s.pmRows > 0) {
           addAlertTo(alerts, 'warn', `DMs survive deletion: Found ${s.chatRows.toLocaleString()} chat rows and ${s.pmRows.toLocaleString()} legacy inbox rows. Hiding a chat does not delete it—delete sent messages one by one in Reddit Chat; Modmail cannot be deleted.`);
         }
@@ -2046,36 +2752,18 @@
           addAlertTo(alerts, 'danger', `Linked logins detected: linked_phone_number (${s.linkedPhone}) / linked_identities (${s.linkedIds}). Disconnect Google/Apple sign-in and phone numbers in Reddit Settings before deleting.`);
         }
         if (s.tod.vampire > 0) {
-          addAlertTo(alerts, 'warn', `Late-night drain: ${s.tod.vampire.toLocaleString()} contributions were posted between 00:00 and 05:59 local time.`);
-        }
-        if (!alerts.children.length) {
-          addAlertTo(alerts, 'ok', 'No extra account-link traps detected in the loaded export.');
+          addAlertTo(alerts, 'warn', `Late-night drain: ${s.tod.vampire.toLocaleString()} contributions (${exp.vampirePct}%) were posted between 00:00 and 05:59 local time.`);
         }
 
-        const oobeAlerts = document.getElementById('oobeAlertsWrap');
-        oobeAlerts.textContent = '';
-        if (s.totalContribs > 1000) {
-          addAlertTo(oobeAlerts, 'warn', `1,000-item cap bypassed: Found ${s.totalContribs.toLocaleString()} items — standard profile scrubbers miss anything older than ~1,000.`);
-        } else if (s.totalContribs > 0) {
-          addAlertTo(oobeAlerts, 'ok', `${s.totalContribs.toLocaleString()} comments & posts extracted locally and ready for Pass 1.`);
-        }
-        addAlertTo(oobeAlerts, 'info', 'Temporary ban check: If your account has an active suspension, wait until it expires before running Pass 1 or Pass 2 — Reddit blocks edits & deletes while suspended.');
-        if (s.linkedPhone > 0 || s.linkedIds > 0) {
-          addAlertTo(oobeAlerts, 'danger', `Linked logins detected: linked_phone_number (${s.linkedPhone}) / linked_identities (${s.linkedIds}). Disconnect Google/Apple sign-in and phone numbers in Reddit Settings before deleting.`);
-        }
-        if (s.chatRows > 0 || s.pmRows > 0) {
-          addAlertTo(oobeAlerts, 'warn', `Private chats & DMs: Found ${s.chatRows.toLocaleString()} chat rows and ${s.pmRows.toLocaleString()} legacy inbox rows. Hiding a chat does not delete it—delete sent messages one by one in Reddit Chat; Modmail cannot be deleted.`);
-        }
-
-        const totalQueueIds = state.commentIds.length + state.textPostIds.length + state.mediaPostIds.length;
-        oobeLurkerNotice.classList.toggle('hidden', totalQueueIds > 0);
+        // Mode-aware Lurker Notice
+        renderLurkerActions();
 
         function renderBars(container, pairs) {
           container.textContent = '';
           const maxVal = Math.max(1, ...pairs.map((p) => p[1]));
           for (const [lbl, cnt] of pairs) {
             const row = document.createElement('div'); row.className = 'bar-row';
-            const l = document.createElement('div'); l.textContent = lbl;
+            const l = document.createElement('div'); l.textContent = lbl; l.title = lbl;
             const tr = document.createElement('div'); tr.className = 'bar-track';
             const fl = document.createElement('div'); fl.className = 'bar-fill';
             fl.style.width = ((cnt / maxVal) * 100).toFixed(1) + '%';
@@ -2086,6 +2774,7 @@
           }
         }
 
+        renderBars(document.getElementById('topSubsChart'), s.topSubs.length ? s.topSubs : [['No subreddit activity', 0]]);
         renderBars(document.getElementById('todChart'), [
           ['00–05 Vampire', s.tod.vampire],
           ['06–11 Morning', s.tod.morning],
@@ -2095,6 +2784,98 @@
         const dowPairs = s.dowNames.map((n, idx) => [n, s.dow[idx]]).sort((a, b) => b[1] - a[1]);
         renderBars(document.getElementById('dowChart'), dowPairs);
         renderBars(document.getElementById('monthlyChart'), s.months.length ? s.months : [['No dates', 0]]);
+
+        // Act III: Subreddit Breakdown & Backup
+        const subWrap = document.getElementById('subCategoriesWrap');
+        const subSummary = document.getElementById('subSummaryText');
+        const subs = s.subreddits;
+        const hasSubs = subs.length > 0;
+        document.getElementById('exportSubsMdBtn').disabled = !hasSubs;
+        document.getElementById('exportSubsCsvBtn').disabled = !hasSubs;
+        document.getElementById('copySubsListBtn').disabled = !hasSubs;
+        subWrap.textContent = '';
+
+        if (!hasSubs) {
+          subSummary.textContent = '0 subreddits found in loaded CSVs.';
+          const empty = document.createElement('p');
+          empty.className = 'muted small';
+          empty.style.margin = '8px 0 0';
+          empty.textContent = 'Load subscribed_subreddits.csv, comments.csv, or posts.csv to generate your categorized subreddit backup.';
+          subWrap.appendChild(empty);
+          return;
+        }
+
+        const byCat = new Map();
+        for (const item of subs) {
+          if (!byCat.has(item.category)) byCat.set(item.category, []);
+          byCat.get(item.category).push(item);
+        }
+        const sortedCats = Array.from(byCat.entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+        subSummary.textContent = `${subs.length.toLocaleString()} unique subreddits across ${sortedCats.length} categories.`;
+
+        const grid = document.createElement('div');
+        grid.className = 'sub-cat-grid';
+        for (const [cat, items] of sortedCats) {
+          const card = document.createElement('div');
+          card.className = 'sub-cat-card';
+          const hdr = document.createElement('div');
+          hdr.className = 'row-between';
+          const title = document.createElement('strong');
+          title.style.fontSize = '0.84rem';
+          title.textContent = cat;
+          const cntPill = document.createElement('span');
+          cntPill.className = 'pill neutral';
+          cntPill.textContent = String(items.length);
+          hdr.append(title, cntPill);
+
+          const chipsDiv = document.createElement('div');
+          chipsDiv.className = 'sub-cat-chips';
+          for (const it of items) {
+            const chip = document.createElement('span');
+            chip.className = 'sub-chip';
+            chip.title = `r/${it.name} (${it.status}${it.contributions ? `, ${it.contributions} items` : ''})`;
+            const nSpan = document.createElement('span');
+            nSpan.textContent = 'r/' + it.name;
+            const mSpan = document.createElement('span');
+            mSpan.className = 'sub-chip-meta';
+            mSpan.textContent = it.status === 'both'
+              ? `sub · ${it.contributions}`
+              : (it.status === 'subscribed' ? 'sub' : `${it.contributions}`);
+            chip.append(nSpan, mSpan);
+            chipsDiv.appendChild(chip);
+          }
+          card.append(hdr, chipsDiv);
+          grid.appendChild(card);
+        }
+        subWrap.appendChild(grid);
+      }
+
+      function renderLurkerActions() {
+        const totalQueueIds = state.commentIds.length + state.textPostIds.length + state.mediaPostIds.length;
+        const lurkerBox = document.getElementById('dossierLurkerNotice');
+        const lurkerActions = document.getElementById('dossierLurkerActions');
+        if (!lurkerBox || !lurkerActions) return;
+        lurkerBox.classList.toggle('hidden', totalQueueIds > 0);
+        lurkerActions.textContent = '';
+        if (totalQueueIds === 0 && state.filesLoaded.size > 0) {
+          const bChats = document.createElement('button');
+          bChats.type = 'button'; bChats.className = 'sm tonal';
+          bChats.textContent = 'Jump to Step 4: Chats →';
+          bChats.onclick = () => { unlockOobeStep('s3'); setOobeStep(4, { force: true }); };
+          const bExit = document.createElement('button');
+          bExit.type = 'button'; bExit.className = 'sm primary';
+          bExit.textContent = uiMode === 'easy' ? 'Jump to Step 6: Exit →' : 'Open Exit Checklist →';
+          bExit.onclick = () => {
+            if (uiMode === 'easy') {
+              unlockOobeStep('s5');
+              setOobeStep(6, { force: true });
+            } else {
+              switchTab('checklist');
+            }
+          };
+          if (uiMode === 'easy') lurkerActions.append(bChats, bExit);
+          else lurkerActions.append(bExit);
+        }
       }
 
       function clearLoadedExport() {
@@ -2104,13 +2885,83 @@
         updateGenerator();
       }
       document.getElementById('clearDataBtn').addEventListener('click', clearLoadedExport);
-      document.getElementById('oobeClearDataBtn').addEventListener('click', clearLoadedExport);
+      document.getElementById('dossierClearBtn').addEventListener('click', clearLoadedExport);
+
+      function triggerBlobDownload(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      document.getElementById('exportSubsMdBtn').addEventListener('click', () => {
+        if (!state.stats || !state.stats.subreddits.length) return;
+        const subs = state.stats.subreddits;
+        const byCat = new Map();
+        for (const it of subs) {
+          if (!byCat.has(it.category)) byCat.set(it.category, []);
+          byCat.get(it.category).push(it);
+        }
+        const sortedCats = Array.from(byCat.entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+        const lines = [
+          '# Subreddit Backup',
+          '',
+          `Exported locally by de-reddit (${subs.length} subreddits).`,
+          '> Note: Category grouping is a local offline keyword estimate.',
+          ''
+        ];
+        for (const [cat, items] of sortedCats) {
+          lines.push(`## ${cat} (${items.length})`);
+          for (const it of items) {
+            const meta = [
+              it.subscribed ? 'subscribed' : null,
+              it.contributions > 0 ? `${it.contributions} contribution${it.contributions === 1 ? '' : 's'}` : null
+            ].filter(Boolean).join(', ');
+            lines.push(`- [r/${it.name}](https://www.reddit.com/r/${encodeURIComponent(it.name)}) (${meta})`);
+          }
+          lines.push('');
+        }
+        triggerBlobDownload(lines.join('\n'), 'de-reddit-subreddits.md', 'text/markdown;charset=utf-8');
+      });
+
+      document.getElementById('exportSubsCsvBtn').addEventListener('click', () => {
+        if (!state.stats || !state.stats.subreddits.length) return;
+        const rows = ['subreddit,category,subscribed,contributions,url'];
+        for (const it of state.stats.subreddits) {
+          const url = `https://www.reddit.com/r/${encodeURIComponent(it.name)}`;
+          rows.push([
+            csvCell('r/' + it.name),
+            csvCell(it.category),
+            csvCell(it.subscribed ? 'yes' : 'no'),
+            csvCell(it.contributions),
+            csvCell(url)
+          ].join(','));
+        }
+        triggerBlobDownload(rows.join('\n'), 'de-reddit-subreddits.csv', 'text/csv;charset=utf-8');
+      });
+
+      document.getElementById('copySubsListBtn').addEventListener('click', async () => {
+        if (!state.stats || !state.stats.subreddits.length) return;
+        const subs = state.stats.subreddits;
+        const lines = subs.map((it) => 'r/' + it.name);
+        if (document.getElementById('chkMultiReddit').checked) {
+          lines.push('', '# Chunked Multireddit URLs (50 per link)');
+          for (let i = 0; i < subs.length; i += 50) {
+            const chunk = subs.slice(i, i + 50).map((it) => encodeURIComponent(it.name)).join('+');
+            lines.push(`https://www.reddit.com/r/${chunk}`);
+          }
+        }
+        await copyText(lines.join('\n'), document.getElementById('copySubsListBtn'), 'Copied List!');
+      });
 
       document.getElementById('copyStatsBtn').addEventListener('click', async () => {
         if (!state.stats) return;
         const s = state.stats;
         const summary = [
-          'de-reddit Privacy-Safe Audit (Zero text / subs / IPs)',
+          'de-reddit Privacy-Safe Audit (Zero username / text / subs / IPs)',
+          `Est. hours lost: ~${s.estHoursLost}h (conservative lower bound)`,
           `Contributions: ${s.totalContribs} (${s.commentsCount} comments, ${s.postsCount} posts)`,
           `Votes: ${s.totalVotes} (${s.upvotePct}% upvotes, ${s.voteTotals.none} none)`,
           `Words donated: ${s.totalWords} (~${(s.totalWords / 47000).toFixed(2)}x The Great Gatsby)`,
@@ -2147,10 +2998,10 @@
       const oobePeekBtn5 = document.getElementById('oobePeekBtn5');
 
       function setOobeDryState(step, isDry) {
-        sharedDryRun = isDry;
-        chkDryRun.checked = isDry;
         if (step === 5) step5DryRun = isDry;
         else step3DryRun = isDry;
+        const dp = document.getElementById(step === 5 ? 'oobeDryPrompt5' : 'oobeDryPrompt3');
+        if (dp && !isDry) dp.classList.add('hidden');
         updateGenerator();
       }
 
@@ -2174,26 +3025,84 @@
 
       srcCsvBtn.addEventListener('click', () => { state.sourceMode = 'csv'; updateGenerator(); });
       srcQuickBtn.addEventListener('click', () => { state.sourceMode = 'quick'; updateGenerator(); });
-      chkDryRun.addEventListener('change', () => {
-        sharedDryRun = chkDryRun.checked;
-        if (oobeStep === 5) step5DryRun = sharedDryRun;
-        else step3DryRun = sharedDryRun;
-        updateGenerator();
-      });
+      chkDryRun.addEventListener('change', updateGenerator);
       [strategySel, delaySel, styleSel, chkComments, chkPosts].forEach((el) =>
-        el.addEventListener('change', updateGenerator)
+        el.addEventListener('change', () => {
+          if (el === strategySel) renderChecklist();
+          updateGenerator();
+        })
       );
       customText.addEventListener('input', updateGenerator);
 
+      // Advanced Mode quick presets (decoupled from Easy Mode; keeps Dry Run safely checked)
+      document.getElementById('advPresetTwoPass').addEventListener('click', () => {
+        strategySel.value = 'overwrite_only';
+        styleSel.value = 'gibberish';
+        chkDryRun.checked = true;
+        renderChecklist();
+        updateGenerator();
+      });
+      document.getElementById('advPresetSinglePass').addEventListener('click', () => {
+        strategySel.value = 'overwrite_and_delete';
+        styleSel.value = 'gibberish';
+        chkDryRun.checked = true;
+        renderChecklist();
+        updateGenerator();
+      });
+      document.getElementById('advPresetProtest').addEventListener('click', () => {
+        strategySel.value = 'overwrite_only';
+        styleSel.value = 'custom';
+        chkDryRun.checked = true;
+        renderChecklist();
+        updateGenerator();
+        customText.focus();
+      });
+
       function getEffectiveConfig() {
         if (uiMode === 'easy') {
+          if (oobeStep === 5) {
+            return {
+              sourceMode: 'csv',
+              mode: 'delete_only',
+              delayMs: 2200,
+              style: 'gibberish',
+              replaceText: '[purged]',
+              dryRun: step5DryRun,
+              incComments: true,
+              incPosts: true
+            };
+          }
+          if (exitPath === 'single_pass') {
+            return {
+              sourceMode: 'csv',
+              mode: 'overwrite_and_delete',
+              delayMs: 2200,
+              style: 'gibberish',
+              replaceText: '[purged]',
+              dryRun: step3DryRun,
+              incComments: true,
+              incPosts: true
+            };
+          }
+          if (exitPath === 'protest') {
+            return {
+              sourceMode: 'csv',
+              mode: 'overwrite_only',
+              delayMs: 2200,
+              style: easyProtestStyle === 'gibberish' ? 'gibberish' : 'custom',
+              replaceText: easyProtestText.trim() || '[purged]',
+              dryRun: step3DryRun,
+              incComments: true,
+              incPosts: true
+            };
+          }
           return {
             sourceMode: 'csv',
-            mode: oobeStep === 5 ? 'delete_only' : 'overwrite_only',
+            mode: 'overwrite_only',
             delayMs: 2200,
             style: 'gibberish',
             replaceText: '[purged]',
-            dryRun: sharedDryRun,
+            dryRun: step3DryRun,
             incComments: true,
             incPosts: true
           };
@@ -2204,7 +3113,7 @@
           delayMs: parseInt(delaySel.value, 10) || 2200,
           style: styleSel.value === 'gibberish' ? 'gibberish' : 'custom',
           replaceText: styleSel.value === 'generic' ? '[purged]' : (customText.value.trim() || '[purged]'),
-          dryRun: sharedDryRun,
+          dryRun: chkDryRun.checked,
           incComments: chkComments.checked,
           incPosts: chkPosts.checked
         };
@@ -2761,6 +3670,7 @@ ${queueBuilder}
 
       function renderOobePassUI(stepNum, prebuiltBytes) {
         const isPass1 = stepNum === 3;
+        const isDry = isPass1 ? step3DryRun : step5DryRun;
         const promptEl = document.getElementById(isPass1 ? 'oobePrompt3' : 'oobePrompt5');
         const etaEl = document.getElementById(isPass1 ? 'oobeEta3' : 'oobeEta5');
         const copyBtn = isPass1 ? oobeCopyBtn3 : oobeCopyBtn5;
@@ -2769,18 +3679,63 @@ ${queueBuilder}
         const badgeEl = document.getElementById(isPass1 ? 'oobeSafetyBadge3' : 'oobeSafetyBadge5');
         const sizeEl = document.getElementById(isPass1 ? 'oobeSizeBadge3' : 'oobeSizeBadge5');
 
-        dryBtn.classList.toggle('active', sharedDryRun);
-        liveBtn.classList.toggle('active', !sharedDryRun);
-        dryBtn.setAttribute('aria-pressed', String(sharedDryRun));
-        liveBtn.setAttribute('aria-pressed', String(!sharedDryRun));
-        badgeEl.className = sharedDryRun ? 'pill warn' : 'pill danger';
-        badgeEl.textContent = sharedDryRun ? 'DRY RUN · SAFE PREVIEW' : 'LIVE MODE · WILL MODIFY / DELETE';
+        dryBtn.classList.toggle('active', isDry);
+        liveBtn.classList.toggle('active', !isDry);
+        dryBtn.setAttribute('aria-pressed', String(isDry));
+        liveBtn.setAttribute('aria-pressed', String(!isDry));
+        badgeEl.className = isDry ? 'pill warn' : 'pill danger';
+        badgeEl.textContent = isDry ? 'DRY RUN · SAFE PREVIEW' : 'LIVE MODE · WILL MODIFY / DELETE';
+
+        if (isPass1) {
+          document.querySelectorAll('#oobeExitPathGrid .exit-path-card').forEach((card) => {
+            const active = card.dataset.path === exitPath;
+            card.classList.toggle('active', active);
+            card.setAttribute('aria-pressed', String(active));
+          });
+          const s3Title = document.getElementById('oobeStep3Title');
+          const s3Desc = document.getElementById('oobeStep3Desc');
+          const pBox = document.getElementById('oobeProtestBox');
+          const pCustomBtn = document.getElementById('oobeProtestCustomBtn');
+          const pGibBtn = document.getElementById('oobeProtestGibberishBtn');
+          const pTextWrap = document.getElementById('oobeProtestTextWrap');
+          const pText = document.getElementById('oobeProtestText');
+
+          pBox.classList.toggle('hidden', exitPath !== 'protest');
+          pCustomBtn.classList.toggle('active', easyProtestStyle === 'custom');
+          pGibBtn.classList.toggle('active', easyProtestStyle === 'gibberish');
+          pCustomBtn.setAttribute('aria-pressed', String(easyProtestStyle === 'custom'));
+          pGibBtn.setAttribute('aria-pressed', String(easyProtestStyle === 'gibberish'));
+          pTextWrap.classList.toggle('hidden', easyProtestStyle !== 'custom');
+          if (pText.value !== easyProtestText) pText.value = easyProtestText;
+
+          if (exitPath === 'single_pass') {
+            s3Title.textContent = 'Do It Now: Overwrite & Delete';
+            s3Desc.textContent = 'Overwrites editable items with random gibberish and deletes everything (including images, links & post titles) in one pass (2.2s delay/action).';
+          } else if (exitPath === 'protest') {
+            s3Title.textContent = 'Protest Mode: Overwrite & Leave';
+            s3Desc.textContent = 'Replaces editable comments & text posts with your chosen text or random gibberish (2.2s delay) and skips deletion.';
+          } else {
+            s3Title.textContent = 'Pass 1: Overwrite Everything';
+            s3Desc.textContent = 'Replaces editable comments & text posts with random gibberish (2.2s delay) and leaves media/links for Pass 2.';
+          }
+
+          if (!copyBtn._copyTimer) {
+            const wantLbl = exitPath === 'single_pass'
+              ? 'Copy Single-Pass Wipe Script'
+              : (exitPath === 'protest' ? 'Copy Protest Overwrite Script' : 'Copy Pass 1 Script');
+            copyBtn.textContent = wantLbl;
+            copyBtn.dataset.origLabel = wantLbl;
+          }
+        }
 
         const cCnt = state.commentIds.length;
         const tpCnt = state.textPostIds.length;
         const mpCnt = state.mediaPostIds.length;
         const totalLoaded = cCnt + tpCnt + mpCnt;
-        const ops = isPass1 ? (cCnt + tpCnt) : totalLoaded;
+        let ops = totalLoaded;
+        if (isPass1) {
+          ops = exitPath === 'single_pass' ? ((cCnt + tpCnt) * 2 + mpCnt) : (cCnt + tpCnt);
+        }
 
         promptEl.textContent = '';
         let canCopy = true;
@@ -2811,38 +3766,53 @@ ${queueBuilder}
           promptEl.className = 'alert-box ok';
           const msg = document.createElement('span');
           msg.textContent = isPass1
-            ? 'Export loaded with 0 comments and 0 posts — nothing to overwrite! '
+            ? 'Export loaded with 0 comments and 0 posts — nothing to scrub! '
             : 'Export loaded with 0 comments and 0 posts — nothing to delete! ';
           promptEl.appendChild(msg);
           if (isPass1) {
             const bChats = document.createElement('button');
             bChats.type = 'button'; bChats.className = 'sm tonal'; bChats.style.marginLeft = '6px';
             bChats.textContent = 'Step 4: Check Chats →';
-            bChats.onclick = () => setOobeStep(4);
+            bChats.onclick = () => { unlockOobeStep('s3'); setOobeStep(4); };
             promptEl.appendChild(bChats);
           }
           const bExit = document.createElement('button');
           bExit.type = 'button'; bExit.className = 'sm primary'; bExit.style.marginLeft = '6px';
           bExit.textContent = 'Jump to Step 6: Exit →';
-          bExit.onclick = () => setOobeStep(6);
+          bExit.onclick = () => { unlockOobeStep('s5'); setOobeStep(6); };
           promptEl.appendChild(bExit);
           etaEl.classList.add('hidden');
         } else if (ops === 0 && isPass1) {
           canCopy = false;
           promptEl.className = 'alert-box ok';
           const msg = document.createElement('span');
-          msg.textContent = `0 editable comments or text posts found — your ${mpCnt.toLocaleString()} media/link post(s) will be deleted in Pass 2. `;
-          const bP2 = document.createElement('button');
-          bP2.type = 'button'; bP2.className = 'sm primary'; bP2.style.marginLeft = '6px';
-          bP2.textContent = 'Skip to Step 5: Pass 2 Delete →';
-          bP2.onclick = () => setOobeStep(5);
-          promptEl.append(msg, bP2);
+          if (exitPath === 'protest') {
+            msg.textContent = `0 editable comments or text posts found — your ${mpCnt.toLocaleString()} media/link post(s) cannot be edited in Protest Mode. `;
+            const bChats = document.createElement('button');
+            bChats.type = 'button'; bChats.className = 'sm tonal'; bChats.style.marginLeft = '6px';
+            bChats.textContent = 'Step 4: Delete Chats →';
+            bChats.onclick = () => { unlockOobeStep('s3'); setOobeStep(4); };
+            promptEl.append(msg, bChats);
+          } else {
+            msg.textContent = `0 editable comments or text posts found — your ${mpCnt.toLocaleString()} media/link post(s) will be deleted in Pass 2. `;
+            const bP2 = document.createElement('button');
+            bP2.type = 'button'; bP2.className = 'sm primary'; bP2.style.marginLeft = '6px';
+            bP2.textContent = 'Skip to Step 5: Pass 2 Delete →';
+            bP2.onclick = () => { unlockOobeStep('s4'); setOobeStep(5); };
+            promptEl.append(msg, bP2);
+          }
           etaEl.classList.add('hidden');
         } else {
           promptEl.className = 'alert-box ok';
-          promptEl.textContent = isPass1
-            ? `Loaded ${cCnt.toLocaleString()} comments and ${tpCnt.toLocaleString()} editable text posts.${mpCnt > 0 ? ` (${mpCnt.toLocaleString()} media/link posts skipped until Pass 2.)` : ''}`
-            : `Ready to delete ${cCnt.toLocaleString()} comments, ${tpCnt.toLocaleString()} text posts, and ${mpCnt.toLocaleString()} media/link posts.`;
+          if (!isPass1) {
+            promptEl.textContent = `Ready to delete ${cCnt.toLocaleString()} comments, ${tpCnt.toLocaleString()} text posts, and ${mpCnt.toLocaleString()} media/link posts.`;
+          } else if (exitPath === 'single_pass') {
+            promptEl.textContent = `Single-Pass ready: ${cCnt.toLocaleString()} comments + ${tpCnt.toLocaleString()} text posts (overwrite + delete) and ${mpCnt.toLocaleString()} media/link posts (delete).`;
+          } else if (exitPath === 'protest') {
+            promptEl.textContent = `Protest Mode ready: ${cCnt.toLocaleString()} comments and ${tpCnt.toLocaleString()} editable text posts.${mpCnt > 0 ? ` (${mpCnt.toLocaleString()} media/link posts cannot be edited and stay untouched.)` : ''}`;
+          } else {
+            promptEl.textContent = `Loaded ${cCnt.toLocaleString()} comments and ${tpCnt.toLocaleString()} editable text posts.${mpCnt > 0 ? ` (${mpCnt.toLocaleString()} media/link posts skipped until Pass 2.)` : ''}`;
+          }
           const mins = Math.max(1, Math.round((ops * (2.2 + 0.4)) / 60));
           etaEl.className = 'alert-box ok';
           etaEl.textContent = `Live ETA: ${ops.toLocaleString()} actions (~${mins} min at 2.2s/action). Keep www.reddit.com in its own un-minimized window.`;
@@ -2857,6 +3827,20 @@ ${queueBuilder}
 
       function renderOobeChatNotice() {
         const el = document.getElementById('oobeChatStatsText');
+        const badge = document.getElementById('oobeStep4Badge');
+        const title = document.getElementById('oobeStep4Title');
+        const desc = document.getElementById('oobeStep4Desc');
+        if (badge && title && desc) {
+          if (exitPath === 'two_pass') {
+            badge.textContent = 'Overnight Pause · Progress Saved';
+            title.textContent = 'Wait 6–24 hours & clear private chats';
+            desc.textContent = "Pause here until tomorrow so Reddit's caches and third-party scrapers absorb your overwritten text before deletion. Your progress (Step 4 of 6) is auto-saved on this device—reopening tomorrow lands right here.";
+          } else {
+            badge.textContent = 'Manual Chat Cleanup · Progress Saved';
+            title.textContent = 'Delete your private Reddit Chats manually';
+            desc.textContent = 'Before moving to your final exit checklist, review and manually clear any private Reddit Chats and legacy DMs you want erased.';
+          }
+        }
         if (!el) return;
         if (state.stats) {
           el.textContent = `Loaded export counts: ${state.stats.chatRows.toLocaleString()} row(s) in chat_history.csv and ${state.stats.pmRows.toLocaleString()} row(s) in messages_archive.csv.`;
@@ -2867,7 +3851,6 @@ ${queueBuilder}
 
       function updateGenerator() {
         const cfg = getEffectiveConfig();
-        chkDryRun.checked = sharedDryRun;
 
         srcCsvBtn.classList.toggle('active', state.sourceMode === 'csv');
         srcQuickBtn.classList.toggle('active', state.sourceMode === 'quick');
@@ -2935,8 +3918,9 @@ ${queueBuilder}
         copyScriptBtn.disabled = !canCopy;
         downloadScriptBtn.disabled = !canCopy;
 
+        const advIsDry = chkDryRun.checked;
         const badge = document.getElementById('safetyBadge');
-        if (cfg.dryRun) {
+        if (advIsDry) {
           badge.className = 'pill warn';
           badge.textContent = 'DRY RUN · SAFE PREVIEW';
         } else {
@@ -2994,7 +3978,7 @@ ${queueBuilder}
             btn.textContent = btn.dataset.origLabel;
             btn._copyTimer = null;
           }, 1800);
-          return;
+          return true;
         }
         if (revealEl === scriptOut) {
           oobePeekScript = true;
@@ -3007,26 +3991,40 @@ ${queueBuilder}
         } else {
           window.prompt('Clipboard blocked by browser — press Ctrl+C (or Cmd+C) to copy:', str);
         }
+        return false;
       }
 
       copyScriptBtn.addEventListener('click', () => {
         if (!copyScriptBtn.disabled) copyText(scriptOut.value, copyScriptBtn, 'Copied Script!', scriptOut);
       });
       oobeCopyBtn3.addEventListener('click', () => {
-        if (!oobeCopyBtn3.disabled) copyText(scriptOut.value, oobeCopyBtn3, 'Copied Script!', scriptOut);
+        if (oobeCopyBtn3.disabled) return;
+        copyText(scriptOut.value, oobeCopyBtn3, 'Copied Script!', scriptOut);
+        const dp3 = document.getElementById('oobeDryPrompt3');
+        if (!step3DryRun) {
+          unlockOobeStep('s3');
+          if (dp3) dp3.classList.add('hidden');
+        } else if (dp3) {
+          dp3.textContent = 'Dry Run script copied! Test on Reddit first, then switch to Run Live and copy again to unlock Next.';
+          dp3.classList.remove('hidden');
+        }
       });
       oobeCopyBtn5.addEventListener('click', () => {
-        if (!oobeCopyBtn5.disabled) copyText(scriptOut.value, oobeCopyBtn5, 'Copied Script!', scriptOut);
+        if (oobeCopyBtn5.disabled) return;
+        copyText(scriptOut.value, oobeCopyBtn5, 'Copied Script!', scriptOut);
+        const dp5 = document.getElementById('oobeDryPrompt5');
+        if (!step5DryRun) {
+          unlockOobeStep('s5');
+          if (dp5) dp5.classList.add('hidden');
+        } else if (dp5) {
+          dp5.textContent = 'Dry Run script copied! Test on Reddit first, then switch to Run Live and copy again to unlock Next.';
+          dp5.classList.remove('hidden');
+        }
       });
       downloadScriptBtn.addEventListener('click', () => {
         if (downloadScriptBtn.disabled) return;
         const cfg = getEffectiveConfig();
-        const blob = new Blob([scriptOut.value], { type: 'application/javascript' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `de-reddit-${cfg.mode}.js`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        triggerBlobDownload(scriptOut.value, `de-reddit-${cfg.mode}.js`, 'application/javascript');
       });
       copyResetBtn.addEventListener('click', () => {
         const oneLiner = "Object.keys(localStorage).filter(k=>k.startsWith('dereddit_')).forEach(k=>localStorage.removeItem(k));console.log('de-reddit checkpoints cleared');";
@@ -3041,29 +4039,36 @@ ${queueBuilder}
         {
           group: '1. Prepare & Scrub History',
           items: [
-            { id: 'c1', title: 'Download your Reddit Data Export .zip', sub: 'Request at reddit.com/settings/data-request (Other + Full date range) so you bypass the 1,000-item cap.' },
-            { id: 'c2', title: 'Confirm no temporary ban is active', sub: 'Log in on desktop and confirm the suspension banner is gone — edits & deletes are blocked during bans.' },
-            { id: 'c3', title: 'Run Pass 1 (Overwrite Only) on www.reddit.com', sub: 'Run Dry Run first, then run live overwrite across all editable comments and text posts.' },
-            { id: 'c4', title: 'Wait 6–24 hours, then run Pass 2 (Delete Only)', sub: 'Giving Reddit caches time to settle helps overwritten text stick before final deletion.' },
-            { id: 'c5', title: 'Check chat_history.csv for private DMs', sub: 'DMs and Reddit Chats survive account deletion under [deleted]. Hiding a chat does not delete it—delete sent messages one by one in Reddit Chat; Modmail cannot be deleted.' }
+            { id: 'c1', weight: 5, title: 'Download your Reddit Data Export .zip', sub: 'Request at reddit.com/settings/data-request (Other + Full date range) so you bypass the 1,000-item cap.' },
+            { id: 'c2', weight: 5, title: 'Confirm no temporary ban is active', sub: 'Log in on desktop and confirm the suspension banner is gone — edits & deletes are blocked during bans.' },
+            { id: 'c3', weight: 15, title: 'Run Pass 1 (Overwrite Only) on www.reddit.com', sub: 'Run Dry Run first, then run live overwrite across all editable comments and text posts.' },
+            { id: 'c4', weight: 15, title: 'Wait 6–24 hours, then run Pass 2 (Delete Only)', sub: 'Giving Reddit caches time to settle helps overwritten text stick before final deletion.' },
+            {
+              id: 'c5',
+              weight: 10,
+              title: 'Manually delete sent Reddit Chat messages (NO bulk delete exists)',
+              sub: 'Reddit has no bulk delete for Chats—hiding a chat does NOT delete it, and sent messages survive account deletion under [deleted]. Start deleting sent messages manually one by one right away even if it takes a long time; Modmail cannot be deleted.',
+              linkBtn: { label: 'Open Reddit Chat ↗', href: 'https://chat.reddit.com' }
+            }
           ]
         },
         {
           group: '2. Disconnect & Delete Account',
           items: [
-            { id: 'c6', title: 'Disconnect Google / Apple Sign-In & linked phone number', sub: 'Reddit Settings → Account. Set a standalone password if prompted so deletion succeeds.' },
-            { id: 'c7', title: 'Disable 2FA in Reddit Settings', sub: 'Safety & Privacy → Two-factor authentication (keep your Authenticator code open until deletion completes).' },
-            { id: 'c8', title: 'Permanently delete your Reddit account', sub: 'Settings → Account → Delete Account.' }
+            { id: 'c6', weight: 5, title: 'Disconnect Google / Apple Sign-In & linked phone number', sub: 'Reddit Settings → Account. Set a standalone password if prompted so deletion succeeds.' },
+            { id: 'c7', weight: 5, title: 'Disable 2FA in Reddit Settings', sub: 'Safety & Privacy → Two-factor authentication (keep your Authenticator code open until deletion completes).' },
+            { id: 'c8', weight: 20, major: true, title: 'Permanently delete your Reddit account', sub: 'Settings → Account → Delete Account.' }
           ]
         },
         {
           group: '3. Security, Recovery Keys & Inbox',
           items: [
-            { id: 'c9', title: 'Remove the old Reddit entry from your Authenticator app', sub: 'Delete it only after confirming account deletion succeeded.' },
-            { id: 'c10', title: 'Delete saved Reddit 2FA recovery / backup codes from cloud storage', sub: 'Search Google Drive, OneDrive, iCloud, or local notes for Reddit backup codes, delete them, and empty Trash.' },
-            { id: 'c11', title: 'Remove saved Reddit logins from password managers', sub: 'Check your browser password manager, Google Password Manager, Bitwarden, or Apple Passwords.' },
+            { id: 'c9', weight: 3, title: 'Remove the old Reddit entry from your Authenticator app', sub: 'Delete it only after confirming account deletion succeeded.' },
+            { id: 'c10', weight: 3, title: 'Delete saved Reddit 2FA recovery / backup codes from cloud storage', sub: 'Search Google Drive, OneDrive, iCloud, or local notes for Reddit backup codes, delete them, and empty Trash.' },
+            { id: 'c11', weight: 3, title: 'Remove saved Reddit logins from password managers', sub: 'Check your browser password manager, Google Password Manager, Bitwarden, or Apple Passwords.' },
             {
               id: 'c12',
+              weight: 5,
               title: 'Bulk-delete all Reddit emails in Gmail (Desktop)',
               sub: 'Search from:(reddit.com OR redditmail.com) → switch sort to Most recent → Select All → Select all matching → Trash → Empty Trash now.',
               copyBtn: { label: 'Copy query', value: 'from:(reddit.com OR redditmail.com)', okLabel: 'Copied!' }
@@ -3075,11 +4080,13 @@ ${queueBuilder}
           items: [
             {
               id: 'c13',
+              weight: 3,
               title: 'Clear Reddit site data & history in your desktop browser(s)',
               sub: 'Search for both reddit and redd.it. Chromium (Chrome / Edge / Brave / Vivaldi): Site Data & History · Firefox / Zen: Ctrl+Shift+H → Forget About This Site · Safari: Settings → Privacy → Manage Website Data.'
             },
             {
               id: 'c14',
+              weight: 3,
               title: 'Clear mobile browser data & uninstall the Reddit app (if used)',
               sub: 'Clear reddit & redd.it in your phone browser site settings. If the Reddit mobile app is installed, go to App Info → Clear storage before uninstalling.'
             }
@@ -3090,6 +4097,8 @@ ${queueBuilder}
           items: [
             {
               id: 'c15',
+              weight: 0,
+              optional: true,
               title: 'If you ever create a minimal account later',
               sub: 'Wait until any prior suspension ended, clear cookies, avoid commercial VPN IPs at signup, register with Email + Password (not Google Sign-In), and disable all email notifications under Settings → Emails.'
             }
@@ -3115,7 +4124,11 @@ ${queueBuilder}
       function renderChecklist() {
         const root = document.getElementById('checklistRoot');
         root.textContent = '';
-        let total = 0, done = 0;
+        const skipPass2 = uiMode === 'easy'
+          ? (exitPath === 'protest' || exitPath === 'single_pass')
+          : (strategySel.value === 'overwrite_and_delete');
+
+        let totalWeight = 0, doneWeight = 0, coreCount = 0, coreDone = 0;
 
         for (const sec of CHECKLIST_DATA) {
           const g = document.createElement('div'); g.className = 'cl-group';
@@ -3123,17 +4136,33 @@ ${queueBuilder}
           g.appendChild(h);
 
           for (const it of sec.items) {
-            total++;
-            const isDone = Boolean(checkedMap[it.id]);
-            if (isDone) done++;
+            const isSkipped = skipPass2 && it.id === 'c4';
+            let effWeight = it.weight || 0;
+            if (skipPass2) {
+              if (it.id === 'c4') effWeight = 0;
+              else if (it.id === 'c3') effWeight += 10;
+              else if (it.id === 'c8') effWeight += 5;
+            }
+
+            const isDone = !isSkipped && Boolean(checkedMap[it.id]);
+            if (!it.optional && !isSkipped) {
+              coreCount++;
+              totalWeight += effWeight;
+              if (isDone) {
+                coreDone++;
+                doneWeight += effWeight;
+              }
+            }
 
             const row = document.createElement('div');
-            row.className = 'cl-item' + (isDone ? ' done' : '');
+            row.className = 'cl-item' + (isDone ? ' done' : '') + (isSkipped ? ' cl-skipped' : '');
 
             const lbl = document.createElement('label');
             lbl.className = 'cl-label';
             const cb = document.createElement('input');
-            cb.type = 'checkbox'; cb.checked = isDone;
+            cb.type = 'checkbox';
+            cb.checked = isDone;
+            cb.disabled = isSkipped;
             cb.addEventListener('change', () => {
               checkedMap[it.id] = cb.checked;
               saveChecklist();
@@ -3141,7 +4170,33 @@ ${queueBuilder}
             });
 
             const body = document.createElement('div'); body.className = 'cl-body';
-            const t = document.createElement('div'); t.className = 'cl-title'; t.textContent = it.title;
+            const t = document.createElement('div'); t.className = 'cl-title';
+            let itemTitle = it.title;
+            if (skipPass2 && it.id === 'c3') {
+              itemTitle = (uiMode === 'easy' && exitPath === 'protest')
+                ? 'Run Protest Overwrite on www.reddit.com'
+                : 'Run Single-Pass Wipe (Overwrite + Delete) on www.reddit.com';
+            }
+            const tSpan = document.createElement('span'); tSpan.textContent = itemTitle;
+            t.appendChild(tSpan);
+
+            if (isSkipped) {
+              const skPill = document.createElement('span');
+              skPill.className = 'pill neutral';
+              skPill.textContent = 'N/A · Skipped';
+              t.appendChild(skPill);
+            } else if (it.major) {
+              const mPill = document.createElement('span');
+              mPill.className = 'pill danger';
+              mPill.textContent = `${effWeight}% · Major`;
+              t.appendChild(mPill);
+            } else if (it.optional) {
+              const oPill = document.createElement('span');
+              oPill.className = 'pill neutral';
+              oPill.textContent = 'Optional · 0%';
+              t.appendChild(oPill);
+            }
+
             const s = document.createElement('div'); s.className = 'cl-sub'; s.textContent = it.sub;
             body.append(t, s);
             lbl.append(cb, body);
@@ -3156,6 +4211,14 @@ ${queueBuilder}
                 copyText(it.copyBtn.value, btn, it.copyBtn.okLabel);
               });
               row.appendChild(btn);
+            } else if (it.linkBtn) {
+              const a = document.createElement('a');
+              a.href = it.linkBtn.href;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.className = 'btn xs tonal cl-action';
+              a.textContent = it.linkBtn.label;
+              row.appendChild(a);
             }
 
             g.appendChild(row);
@@ -3163,10 +4226,16 @@ ${queueBuilder}
           root.appendChild(g);
         }
 
-        const pct = total ? Math.round((done / total) * 100) : 0;
-        document.getElementById('clProgressFill').style.width = pct + '%';
-        document.getElementById('clProgressText').textContent = `${done} / ${total} (${pct}%)`;
-        document.getElementById('clCompleteBanner').classList.toggle('hidden', !(total > 0 && done === total));
+        const weightedPct = totalWeight > 0 ? Math.round((doneWeight / totalWeight) * 100) : 0;
+        document.getElementById('clProgressFill').style.width = weightedPct + '%';
+        document.getElementById('clProgressText').textContent = `${weightedPct}% (${coreDone}/${coreCount})`;
+        document.getElementById('clCompleteBanner').classList.toggle('hidden', weightedPct !== 100);
+
+        const oobePctPill = document.getElementById('oobeWeightedPct');
+        if (oobePctPill) {
+          oobePctPill.textContent = `${weightedPct}% Exit`;
+          oobePctPill.className = 'pill ' + (weightedPct === 100 ? '' : (weightedPct > 0 ? 'accent' : 'neutral'));
+        }
       }
 
       document.getElementById('resetChecklistBtn').addEventListener('click', () => {
@@ -3175,9 +4244,85 @@ ${queueBuilder}
         renderChecklist();
       });
 
+      // ==================== HEADER RESET (2-CLICK INLINE CONFIRM) ====================
+      const resetAppBtn = document.getElementById('resetAppBtn');
+      let resetConfirmTimer = null;
+
+      function clearResetConfirm() {
+        if (resetConfirmTimer) {
+          clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = null;
+        }
+        resetAppBtn.classList.remove('danger-confirm');
+        resetAppBtn.textContent = 'Reset';
+      }
+
+      function performFullReset() {
+        clearResetConfirm();
+        resetLoadedData();
+        setZipStatus(null, '');
+        checkedMap = { ...DEFAULT_CHECKED };
+        oobeUnlocked = { s1: false, s2: false, s3: false, s4: false, s5: false };
+        exitPath = 'two_pass';
+        easyProtestStyle = 'custom';
+        easyProtestText = '[purged]';
+        step3DryRun = true;
+        step5DryRun = true;
+        oobePeekScript = false;
+
+        state.sourceMode = 'csv';
+        strategySel.value = 'overwrite_only';
+        delaySel.value = '2200';
+        styleSel.value = 'gibberish';
+        customText.value = '[purged]';
+        chkComments.checked = true;
+        chkPosts.checked = true;
+        chkDryRun.checked = true;
+        document.getElementById('oobeProtestText').value = '[purged]';
+
+        const dp3 = document.getElementById('oobeDryPrompt3');
+        const dp5 = document.getElementById('oobeDryPrompt5');
+        if (dp3) dp3.classList.add('hidden');
+        if (dp5) dp5.classList.add('hidden');
+
+        safeRemove(OOBE_STEP_KEY);
+        safeRemove(OOBE_UNLOCKED_KEY);
+        safeRemove(EXIT_PATH_KEY);
+        safeRemove(CL_KEY);
+
+        renderAudit();
+        renderChecklist();
+        if (uiMode === 'easy') {
+          setOobeStep(1, { scroll: false, force: true });
+        } else {
+          switchTab('audit');
+          updateGenerator();
+        }
+      }
+
+      resetAppBtn.addEventListener('click', () => {
+        if (resetAppBtn.classList.contains('danger-confirm')) {
+          performFullReset();
+          return;
+        }
+        resetAppBtn.classList.add('danger-confirm');
+        resetAppBtn.textContent = 'Confirm Reset?';
+        resetConfirmTimer = setTimeout(clearResetConfirm, 4000);
+      });
+
+      // Migrate returning v4.0 Easy Mode users who had oobeStep > 1 before gating existed
+      if (oobeStep > 1 && safeGet(OOBE_UNLOCKED_KEY, null) === null) {
+        if (oobeStep >= 2) oobeUnlocked.s1 = true;
+        if (oobeStep >= 3) oobeUnlocked.s2 = true;
+        if (oobeStep >= 4) oobeUnlocked.s3 = true;
+        if (oobeStep >= 5) oobeUnlocked.s4 = true;
+        if (oobeStep >= 6) oobeUnlocked.s5 = true;
+        saveOobeUnlocked();
+      }
+
       // Initial render
       renderChecklist();
-      setOobeStep(oobeStep, { scroll: false });
+      setOobeStep(oobeStep, { scroll: false, force: true });
       applyUiMode(uiMode);
     })();
   </script>
