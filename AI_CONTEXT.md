@@ -6,9 +6,9 @@
 
 ## Key Files
 
-- `index.html` — Main app: `file.slice()` ZIP/folder/CSV parser, AMOLED Material 3 Expressive UI, `Easy` 6-screen OOBE wizard (`dereddit_oobe_step`) & `Advanced` 3-tab workbench (`dereddit_ui_mode`, normalizing legacy `'guided'`/`'nerd'`), script generator with polished HUD, interactive exit checklist (`dereddit_checklist_v2`), and SW registration.
+- `index.html` — Main app: `file.slice()` ZIP/folder/CSV parser, AMOLED Material 3 Expressive UI, unified `#auditWidget` Exposure Dossier (identity, IP/ad/sleep exposure, subreddit categorizer & `.md`/`.csv` backup), `Easy` 6-screen gated OOBE wizard (`dereddit_oobe_step`, `dereddit_oobe_unlocked`, `dereddit_exit_path`) & `Advanced` 3-tab workbench (`dereddit_ui_mode`, normalizing legacy `'guided'`/`'nerd'`), decoupled presets, weighted checklist (`dereddit_checklist_v2`), header `Reset`, and SW registration.
 - `quick-nuke.js` — Standalone console script for accounts under ~1,000 items (`DRY_RUN = true` default, `localStorage` checkpoints, 1:1 HUD/retry/ETA parity with `buildPayloadScript()`).
-- `sw.js` — Service worker (`CACHE_NAME = 'de-reddit-v4.0'`); network-first navigations and stale-while-revalidate local asset caching with top-level `waitUntil`.
+- `sw.js` — Service worker (`CACHE_NAME = 'de-reddit-v5.0'`); network-first navigations and stale-while-revalidate local asset caching with top-level `waitUntil`.
 - `manifest.webmanifest` — PWA configuration (`#000000` AMOLED dark theme/background) referencing `./icons/*`.
 - `icons/` — App SVG favicon and PNG/maskable PWA icons (`192`, `512`).
 - `README.md` / `LICENSE` — Plain-English field guide, exit checklist, and MIT license.
@@ -17,12 +17,18 @@
 
 None
 
+## Core Engine Lock — Do Not Modify
+
+Permanently frozen (battle-tested on a live purge; no live Reddit test account remains). All future edits must remain strictly additive UI/audit/UX wrappers:
+- `quick-nuke.js` (entire file)
+- `index.html`: `buildPayloadScript(cfg)`, `extractIds()`, `cleanId()`, `extractRelevantCsvsFromZip()`, `parseCSV()`
+
 ## Current State & Quirks
 
-- **HEAD / Version:** `v4.0` on `main`.
+- **HEAD / Version:** `v5.0` on `main`.
 - **Deploy Trigger:** Static hosting (no CI/build step); pushing to `main` updates static Pages output directly.
-- **PWA Cache:** Must bump `CACHE_NAME` in `sw.js` (`de-reddit-v4.0`) whenever `index.html`, `quick-nuke.js`, `manifest.webmanifest`, or `icons/` change.
-- **Runtime Scope:** Generated scripts & `quick-nuke.js` run in a desktop browser DevTools Console on `www.reddit.com` (and `old.reddit.com`) using legacy session endpoints (`/api/editusertext`, `/api/del`) with `X-Modhash`, `403`/`429`/non-JSON guards, CSS-proof AMOLED HUD with 1s `sleepCountdown()` cooldowns, dynamic ETA + elapsed timer, and preserved `dereddit_done_*` / `dereddit_quick_done_*` checkpoint keys; Reddit Chat (Matrix) & Modmail redaction is out of scope.
+- **PWA Cache:** Must bump `CACHE_NAME` in `sw.js` (`de-reddit-v5.0`) whenever `index.html`, `quick-nuke.js`, `manifest.webmanifest`, or `icons/` change.
+- **Runtime Scope:** Generated scripts & `quick-nuke.js` run in a desktop browser DevTools Console on `www.reddit.com` (and `old.reddit.com`) using legacy session endpoints (`/api/editusertext`, `/api/del`) with `X-Modhash`, `403`/`429`/non-JSON guards, CSS-proof AMOLED HUD with 1s `sleepCountdown()` cooldowns, dynamic ETA + elapsed timer, and preserved `dereddit_done_*` / `dereddit_quick_done_*` checkpoint keys; Reddit Chat (Matrix) & Modmail redaction is out of scope (manual deletion warnings prominently surfaced).
 - **SW Registration:** `sw.js` only registers on `https:`, `localhost`, or `127.0.0.1`; `file://` offline usage still works without SW.
 
 ## Next Up (Queue)
