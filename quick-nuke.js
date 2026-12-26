@@ -1,5 +1,5 @@
 /*
- * de-reddit v4.0 | quick-nuke.js (Standalone Mode — No Data Export Required)
+ * de-reddit v5.1 | quick-nuke.js (Standalone Mode — No Data Export Required)
  * ------------------------------------------------------------------------
  * Best for accounts with under ~1,000 comments and ~1,000 posts.
  * If you have MORE than 1,000 items, use index.html with your Reddit Data Export .zip
@@ -37,7 +37,7 @@
     Object.assign(box.style, {
       position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
       width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '16px 18px', borderRadius: '18px',
-      background: '#0b0c10', color: '#f8fafc', border: '1px solid #262936', borderTop: '3px solid #ef4444',
+      background: '#101215', color: '#F2F4F8', border: '1px solid #22262E', borderTop: '3px solid #ef4444',
       boxShadow: '0 16px 40px rgba(0,0,0,0.62)', boxSizing: 'border-box', textAlign: 'left',
       fontVariantNumeric: 'tabular-nums',
       fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', fontSize: '13px', lineHeight: '1.45'
@@ -53,12 +53,12 @@
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
       boxSizing: 'border-box', margin: '0', lineHeight: '1', textDecoration: 'none',
       width: '28px', height: '28px', borderRadius: '999px', padding: '0',
-      background: 'transparent', border: 'none', color: '#9aa3b5', fontSize: '16px', cursor: 'pointer'
+      background: 'transparent', border: 'none', color: '#868E9B', fontSize: '16px', cursor: 'pointer'
     });
     xBtn.onclick = () => box.remove();
     hdr.append(tEl, xBtn);
     const msg = document.createElement('div');
-    Object.assign(msg.style, { color: '#cbd5e1', fontSize: '12px' });
+    Object.assign(msg.style, { color: '#DFE3EA', fontSize: '12px' });
     msg.textContent = detail;
     box.append(hdr, msg);
     if (linkUrl && linkLabel) {
@@ -67,7 +67,7 @@
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       a.textContent = linkLabel;
-      Object.assign(a.style, { display: 'inline-block', marginTop: '8px', color: '#ff5722', fontWeight: '600', fontSize: '12px', textDecoration: 'underline' });
+      Object.assign(a.style, { display: 'inline-block', marginTop: '8px', color: '#FF6B3D', fontWeight: '600', fontSize: '12px', textDecoration: 'underline' });
       box.appendChild(a);
     }
     (document.body || document.documentElement).appendChild(box);
@@ -193,7 +193,7 @@
   Object.assign(hud.style, {
     position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
     width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '16px 18px', borderRadius: '18px',
-    background: '#0b0c10', color: '#f8fafc', border: '1px solid #262936',
+    background: '#101215', color: '#F2F4F8', border: '1px solid #22262E',
     boxShadow: '0 16px 40px rgba(0,0,0,0.62)', boxSizing: 'border-box', textAlign: 'left',
     fontVariantNumeric: 'tabular-nums',
     fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', fontSize: '13px', lineHeight: '1.45'
@@ -214,7 +214,7 @@
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
     boxSizing: 'border-box', margin: '0', lineHeight: '1', textDecoration: 'none',
     width: '28px', height: '28px', borderRadius: '999px', padding: '0',
-    background: 'transparent', border: 'none', color: '#9aa3b5', fontSize: '16px', cursor: 'pointer'
+    background: 'transparent', border: 'none', color: '#868E9B', fontSize: '16px', cursor: 'pointer'
   });
   closeBtn.onclick = () => {
     runToken.abort();
@@ -224,23 +224,23 @@
   hudTitle.append(titleSpan, rightMeta);
 
   const barWrap = document.createElement('div');
-  Object.assign(barWrap.style, { width: '100%', height: '6px', background: '#191b22', borderRadius: '99px', overflow: 'hidden', marginBottom: '9px' });
+  Object.assign(barWrap.style, { width: '100%', height: '6px', background: '#1E2228', borderRadius: '99px', overflow: 'hidden', marginBottom: '9px' });
   const bFill = document.createElement('div');
   Object.assign(bFill.style, { width: '0%', height: '100%', transition: 'width 0.2s ease' });
   const setAccent = (color) => { bFill.style.background = color; pSpan.style.color = color; };
-  setAccent(DRY_RUN ? '#f59e0b' : '#ff5722');
+  setAccent(DRY_RUN ? '#f59e0b' : '#FF6B3D');
   barWrap.appendChild(bFill);
 
   const hudStatus = document.createElement('div');
   Object.assign(hudStatus.style, {
-    color: '#cbd5e1', fontSize: '12px', marginBottom: '5px',
+    color: '#DFE3EA', fontSize: '12px', marginBottom: '5px',
     display: '-webkit-box', WebkitLineClamp: '2', WebkitBoxOrient: 'vertical', overflow: 'hidden'
   });
   const setStatus = (txt) => { hudStatus.textContent = txt; hudStatus.title = txt; };
   setStatus('Collecting profile listings for u/' + username + '...');
 
   const sleepCountdown = async (totalMs, prefix) => {
-    const prevColor = DRY_RUN ? '#f59e0b' : '#ff5722';
+    const prevColor = DRY_RUN ? '#f59e0b' : '#FF6B3D';
     setAccent('#f59e0b');
     const end = Date.now() + totalMs;
     while (!stopped) {
@@ -253,7 +253,7 @@
   };
 
   const hudStats = document.createElement('div');
-  Object.assign(hudStats.style, { color: '#9aa3b5', fontSize: '11.5px', marginBottom: '12px' });
+  Object.assign(hudStats.style, { color: '#868E9B', fontSize: '11.5px', marginBottom: '12px' });
   hudStats.textContent = 'OK: 0 · Skipped: 0 · Resumed: 0';
 
   const btnRow = document.createElement('div');
@@ -270,7 +270,7 @@
     });
     return b;
   };
-  const pauseBtn = makeBtn('Pause', '#272b38');
+  const pauseBtn = makeBtn('Pause', '#262B33');
   const stopBtn = makeBtn('Stop', '#b91c1c');
   pauseBtn.onclick = () => {
     paused = !paused;
@@ -281,7 +281,7 @@
       setStatus('Paused — click Resume anytime.');
     } else {
       if (pauseBegan) { pausedMs += Date.now() - pauseBegan; pauseBegan = 0; }
-      setAccent(DRY_RUN ? '#f59e0b' : '#ff5722');
+      setAccent(DRY_RUN ? '#f59e0b' : '#FF6B3D');
       setStatus('Resuming...');
     }
   };
@@ -296,7 +296,7 @@
 
   if (doneSet.size > 0 && !DRY_RUN) {
     const cpRow = document.createElement('div');
-    Object.assign(cpRow.style, { marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#9aa3b5' });
+    Object.assign(cpRow.style, { marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#868E9B' });
     const cpTxt = document.createElement('span');
     cpTxt.textContent = 'Saved checkpoint: ' + doneSet.size + ' item(s)';
     const cpClr = document.createElement('button');

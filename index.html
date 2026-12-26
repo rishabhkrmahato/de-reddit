@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#000000" id="metaTheme" />
+  <meta name="theme-color" content="#090A0C" />
   <meta name="description" content="100% local, zero-subscription tool to audit your Reddit Data Export, overwrite and delete your full history past the 1,000-item cap, and clean up traces." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://drrkm.pages.dev/dereddit" />
@@ -18,70 +18,89 @@
   <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <script>
-    try {
-      const t = localStorage.getItem('dereddit_theme') || 'system';
-      const dark = t === 'dark' || (t === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    } catch {}
-  </script>
   <style>
     :root {
-      --bg: #f6f7fb;
-      --surface: #ffffff;
-      --surface-2: #f1f3f9;
-      --surface-3: #e4e8f2;
-      --border: #dfe4f0;
-      --text: #11131a;
-      --muted: #555e72;
-      --accent: #e53e00;
-      --accent-btn: #d93800;
-      --accent-soft: rgba(229, 62, 0, 0.10);
-      --ok: #15803d;
-      --ok-soft: rgba(21, 128, 61, 0.11);
-      --warn: #b45309;
-      --warn-soft: rgba(180, 83, 9, 0.12);
-      --danger: #b91c1c;
-      --danger-soft: rgba(185, 28, 28, 0.11);
-      --code-bg: #11131a;
-      --code-text: #e2e8f0;
-      --pill-active: #ffffff;
-      --shadow: 0 2px 12px rgba(15, 16, 22, 0.05);
-      --hero-shadow: 0 10px 30px rgba(15, 16, 22, 0.08);
+      color-scheme: dark;
+      --bg: #090A0C;
+      --surface: #101215;
+      --surface-2: #171A1F;
+      --surface-3: #1E2228;
+      --border: #22262E;
+      --border-strong: #323844;
+      --text: #DFE3EA;
+      --text-strong: #F2F4F8;
+      --muted: #868E9B;
+      --accent: #FF6B3D;
+      --accent-btn: #E04A1F;
+      --accent-soft: rgba(255, 107, 61, 0.11);
+      --ok: #67C587;
+      --ok-soft: rgba(103, 197, 135, 0.10);
+      --warn: #E5B567;
+      --warn-soft: rgba(229, 181, 103, 0.10);
+      --danger: #F07178;
+      --danger-soft: rgba(240, 113, 120, 0.10);
+      --inline-code-bg: #1B212E;
+      --inline-code-border: #2B3447;
+      --inline-code-ink: #C6D8F6;
+      --code-bg: #15181C;
+      --code-header-bg: #1B1F25;
+      --code-text: #DFE3EA;
+      --hl-comment: #6C7482;
+      --hl-keyword: #C49BF5;
+      --hl-fn: #7AA8F8;
+      --hl-string: #8BD494;
+      --hl-num: #F09878;
+      --pill-active: #1E2228;
+      --sticky-bg: rgba(9, 10, 12, 0.88);
+      --sticky-card-bg: rgba(16, 18, 21, 0.90);
+      --scroll-thumb: rgba(134, 142, 155, 0.26);
+      --scroll-thumb-hover: rgba(255, 107, 61, 0.50);
+      --gutter-bg: radial-gradient(900px 380px at 50% -80px, rgba(255, 107, 61, 0.12) 0%, transparent 72%), linear-gradient(180deg, #0D0F12 0%, #090A0C 240px, #07080A 100%);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.50);
+      --hero-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 16px 46px rgba(0, 0, 0, 0.62);
       --radius: 22px;
       --ease-m3: cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    [data-theme="dark"] {
-      --bg: #000000;
-      --surface: #111216;
-      --surface-2: #191b22;
-      --surface-3: #222530;
-      --border: #262936;
-      --text: #f8fafc;
-      --muted: #9aa3b5;
-      --accent: #ff5722;
-      --accent-btn: #e03e00;
-      --accent-soft: rgba(255, 87, 34, 0.14);
-      --ok: #4ade80;
-      --ok-soft: rgba(74, 222, 128, 0.13);
-      --warn: #fbbf24;
-      --warn-soft: rgba(251, 191, 36, 0.13);
-      --danger: #f87171;
-      --danger-soft: rgba(248, 113, 113, 0.14);
-      --code-bg: #08090c;
-      --code-text: #e2e8f0;
-      --pill-active: #222530;
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
-      --hero-shadow: 0 14px 38px rgba(0, 0, 0, 0.72);
     }
 
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
-      background: var(--bg); color: var(--text);
+      background-color: var(--bg); color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+    }
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: var(--gutter-bg);
+      background-attachment: fixed;
+    }
+    html::-webkit-scrollbar,
+    pre.code-out::-webkit-scrollbar,
+    .timeline::-webkit-scrollbar { width: 6px; height: 6px; }
+    html::-webkit-scrollbar-track,
+    pre.code-out::-webkit-scrollbar-track,
+    .timeline::-webkit-scrollbar-track { background: transparent; }
+    html::-webkit-scrollbar-button,
+    pre.code-out::-webkit-scrollbar-button,
+    .timeline::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+    html::-webkit-scrollbar-thumb,
+    pre.code-out::-webkit-scrollbar-thumb,
+    .timeline::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border-radius: 999px;
+    }
+    html::-webkit-scrollbar-thumb:hover,
+    pre.code-out::-webkit-scrollbar-thumb:hover,
+    .timeline::-webkit-scrollbar-thumb:hover {
+      background: var(--scroll-thumb-hover);
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      html, pre.code-out, .timeline {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scroll-thumb) transparent;
+      }
     }
     h1, h2, h3, h4 { text-wrap: balance; }
     p, li { text-wrap: pretty; }
@@ -90,7 +109,7 @@
     a.muted-link { color: var(--muted); font-weight: inherit; }
     a.muted-link:hover { color: var(--text); text-decoration: underline; }
 
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, pre:focus-visible, summary:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -121,40 +140,6 @@
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* Sliding Theme Toggle Switch (Light / Dark) */
-    .theme-switch {
-      position: relative;
-      width: 54px; height: 30px; padding: 0 2px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      display: inline-flex; align-items: center; justify-content: space-between; gap: 0;
-      flex-shrink: 0; cursor: pointer;
-    }
-    .theme-switch:hover { background: var(--surface-3); }
-    .theme-thumb {
-      position: absolute; top: 2px; left: 2px;
-      width: 24px; height: 24px; border-radius: 999px;
-      background: #ffffff;
-      box-shadow: 0 1px 4px rgba(15, 16, 22, 0.18);
-      transition: transform 220ms var(--ease-m3), background 220ms var(--ease-m3), box-shadow 220ms var(--ease-m3);
-      pointer-events: none; z-index: 1;
-    }
-    .theme-switch.is-dark .theme-thumb {
-      transform: translateX(24px);
-      background: var(--surface-3);
-      box-shadow: 0 0 0 1px rgba(255, 87, 34, 0.35), 0 2px 6px rgba(0, 0, 0, 0.55);
-    }
-    .theme-icon {
-      position: relative; z-index: 2;
-      width: 24px; height: 24px;
-      display: inline-flex; align-items: center; justify-content: center;
-      color: var(--muted); pointer-events: none;
-      transition: color 220ms var(--ease-m3);
-    }
-    .theme-switch:not(.is-dark) .theme-icon-sun { color: #d97706; }
-    .theme-switch.is-dark .theme-icon-moon { color: #ff8a65; }
-
     /* Segmented mode toggle (Easy / Advanced) */
     .seg-toggle {
       display: inline-flex; align-items: center;
@@ -184,7 +169,7 @@
     button:active, a.btn:active { transform: scale(0.985); }
     button.primary, a.btn.primary {
       background: var(--accent-btn); color: #ffffff; border-color: transparent;
-      box-shadow: 0 4px 14px rgba(224, 62, 0, 0.28);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
     }
     button.primary:hover, a.btn.primary:hover { filter: brightness(1.08); background: var(--accent-btn); }
     button.tonal, a.btn.tonal {
@@ -233,10 +218,9 @@
       position: sticky; top: 0; z-index: 40;
       padding: 10px 0 12px; margin-bottom: 18px;
       backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      background: rgba(246, 247, 251, 0.92);
+      background: var(--sticky-bg);
       border-bottom: 1px solid var(--border);
     }
-    [data-theme="dark"] .oobe-stepper { background: rgba(0, 0, 0, 0.88); }
     .oobe-stepper-head {
       display: flex; justify-content: space-between; align-items: center;
       gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
@@ -264,8 +248,7 @@
       height: 5px; border-radius: 999px; background: var(--surface-3);
       transition: background 220ms var(--ease-m3), transform 220ms var(--ease-m3);
     }
-    .oobe-step-btn.done .oobe-seg-bar { background: rgba(229, 62, 0, 0.45); }
-    [data-theme="dark"] .oobe-step-btn.done .oobe-seg-bar { background: rgba(255, 87, 34, 0.45); }
+    .oobe-step-btn.done .oobe-seg-bar { background: rgba(255, 107, 61, 0.42); }
     .oobe-step-btn.active { color: var(--text); font-weight: 700; }
     .oobe-step-btn.active .oobe-seg-bar { background: var(--accent); transform: scaleY(1.2); }
     .oobe-seg-num { display: none; font-variant-numeric: tabular-nums; }
@@ -346,9 +329,12 @@
       border-radius: var(--radius); padding: 20px 22px;
       box-shadow: var(--shadow); margin-bottom: 16px;
     }
+    .card:not(.hero-card) {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), var(--shadow);
+    }
     .hero-card {
       padding: 24px 26px;
-      border-top: 2px solid var(--accent);
+      border-top: 2px solid rgba(255, 107, 61, 0.55);
       box-shadow: var(--hero-shadow);
       margin-bottom: 22px;
     }
@@ -479,12 +465,35 @@
       border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
       font-family: inherit; font-size: 0.88rem;
     }
-    textarea.code-out {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem; line-height: 1.45; min-height: 230px; resize: vertical;
-      background: var(--code-bg); color: var(--code-text); border-color: var(--border);
+    .code-frame {
+      border: 1px solid var(--border);
       border-radius: 16px;
+      overflow: hidden;
+      background: var(--code-bg);
     }
+    .code-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 14px;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.73rem; color: var(--muted);
+    }
+    .code-filename { font-weight: 600; color: var(--text); }
+    .code-meta { font-variant-numeric: tabular-nums; }
+    pre.code-out {
+      margin: 0; padding: 14px 16px;
+      min-height: 230px; max-height: 420px; overflow: auto;
+      background: var(--code-bg); color: var(--code-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem; line-height: 1.5; white-space: pre; tab-size: 2;
+    }
+    pre.code-out code { font-family: inherit; }
+    .tok-cmt { color: var(--hl-comment); font-style: italic; }
+    .tok-kw  { color: var(--hl-keyword); }
+    .tok-fn  { color: var(--hl-fn); }
+    .tok-str { color: var(--hl-string); }
+    .tok-num { color: var(--hl-num); }
     .checks { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 6px; }
     .check-label { display: inline-flex; align-items: center; gap: 7px; font-size: 0.86rem; cursor: pointer; user-select: none; }
     .check-label input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
@@ -502,11 +511,8 @@
       position: sticky; top: 0; z-index: 35;
       padding: 8px 0 6px; margin: 6px 0 12px;
       backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      background: rgba(255, 255, 255, 0.92);
+      background: var(--sticky-card-bg);
       border-bottom: 1px solid var(--border);
-    }
-    [data-theme="dark"] #advChecklistHost #clProgressSticky {
-      background: rgba(17, 18, 22, 0.90);
     }
     .progress-wrap { display: flex; align-items: center; gap: 12px; margin: 6px 0; }
     .progress-bar { flex: 1; height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
@@ -553,9 +559,8 @@
       border-radius: 18px; padding: 14px 16px;
     }
     .exposure-card.threat {
-      background: var(--danger-soft); border-color: rgba(185, 28, 28, 0.38);
+      background: var(--danger-soft); border-color: rgba(248, 113, 113, 0.36);
     }
-    [data-theme="dark"] .exposure-card.threat { border-color: rgba(248, 113, 113, 0.36); }
     .exposure-val {
       font-size: 1.24rem; font-weight: 800; letter-spacing: -0.02em;
       margin: 5px 0 3px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
@@ -564,10 +569,9 @@
     .kpi.accent-kpi .kpi-val { color: var(--accent); }
     .chat-danger-banner {
       padding: 16px 18px; border-radius: 18px;
-      background: var(--danger-soft); border: 1px solid rgba(185, 28, 28, 0.34);
+      background: var(--danger-soft); border: 1px solid rgba(248, 113, 113, 0.34);
       color: var(--text); margin: 14px 0;
     }
-    [data-theme="dark"] .chat-danger-banner { border-color: rgba(248, 113, 113, 0.34); }
     .chat-danger-banner h3 { margin: 0 0 6px; font-size: 0.96rem; color: var(--danger); }
     .sub-cat-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -606,7 +610,8 @@
     code.inline {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.78rem; padding: 1px 6px; border-radius: 6px;
-      background: var(--surface-3); border: 1px solid var(--border);
+      background: var(--inline-code-bg); border: 1px solid var(--inline-code-border);
+      color: var(--inline-code-ink);
     }
 
     details { border: 1px solid var(--border); border-radius: 18px; padding: 12px 16px; background: var(--surface); }
@@ -656,16 +661,6 @@
           <button type="button" id="uiEasyBtn" class="active" aria-pressed="true" title="Clean 6-step setup wizard with safest recommended defaults">Easy</button>
           <button type="button" id="uiAdvancedBtn" aria-pressed="false" title="Unlock all knobs, full charts, Quick Mode, custom text &amp; live code">Advanced</button>
         </div>
-        <button type="button" id="installBtn" class="sm hidden" title="Install as an offline desktop/mobile app">Install App</button>
-        <button type="button" id="themeBtn" class="theme-switch" role="switch" aria-checked="false" aria-label="Toggle dark mode" title="Switch Light / Dark theme">
-          <span class="theme-thumb" aria-hidden="true"></span>
-          <span class="theme-icon theme-icon-sun" aria-hidden="true">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          </span>
-          <span class="theme-icon theme-icon-moon" aria-hidden="true">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          </span>
-        </button>
         <button type="button" id="resetAppBtn" class="sm ghost" title="Clear loaded data &amp; reset progress">Reset</button>
       </div>
     </header>
@@ -1256,7 +1251,13 @@
 
           <div id="advCodeHost" style="margin-top:10px;">
             <div id="codeWrap">
-              <textarea id="scriptOut" class="code-out" readonly spellcheck="false"></textarea>
+              <div class="code-frame">
+                <div class="code-header">
+                  <span class="code-filename">generated-wipe.js</span>
+                  <span class="code-meta" id="codeMeta">0 lines · 0.0 KB</span>
+                </div>
+                <pre id="scriptPre" class="code-out" tabindex="0"><code id="scriptCode"></code></pre>
+              </div>
             </div>
           </div>
         </div>
@@ -1402,52 +1403,12 @@
         try { localStorage.removeItem(key); } catch {}
       }
 
-      // ==================== THEME & PWA ====================
-      const THEME_KEY = 'dereddit_theme';
-      const themeBtn = document.getElementById('themeBtn');
-      const metaTheme = document.getElementById('metaTheme');
-      const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
-
-      function applyTheme(mode) {
-        const effective = mode === 'system' ? (mqDark.matches ? 'dark' : 'light') : mode;
-        const isDark = effective === 'dark';
-        document.documentElement.setAttribute('data-theme', effective);
-        metaTheme.setAttribute('content', isDark ? '#000000' : '#f6f7fb');
-        themeBtn.classList.toggle('is-dark', isDark);
-        themeBtn.setAttribute('aria-checked', String(isDark));
-      }
-
-      applyTheme(safeGet(THEME_KEY, 'system'));
-      mqDark.addEventListener('change', () => {
-        if (safeGet(THEME_KEY, 'system') === 'system') applyTheme('system');
-      });
-      themeBtn.addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-theme');
-        const next = cur === 'dark' ? 'light' : 'dark';
-        safeSet(THEME_KEY, next);
-        applyTheme(next);
-      });
-
+      // ==================== PWA (SERVICE WORKER) ====================
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
       }
-
-      let deferredPrompt = null;
-      const installBtn = document.getElementById('installBtn');
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        installBtn.classList.remove('hidden');
-      });
-      installBtn.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        installBtn.classList.add('hidden');
-      });
 
       // ==================== DEVICE DETECTION (MOBILE VS PC) ====================
       const mobileNotice = document.getElementById('mobileNotice');
@@ -2985,8 +2946,54 @@
       const chkComments = document.getElementById('chkComments');
       const chkPosts = document.getElementById('chkPosts');
       const chkDryRun = document.getElementById('chkDryRun');
-      const scriptOut = document.getElementById('scriptOut');
+      const scriptPre = document.getElementById('scriptPre');
+      const scriptCode = document.getElementById('scriptCode');
+      const codeMeta = document.getElementById('codeMeta');
       const copyScriptBtn = document.getElementById('copyScriptBtn');
+      let currentScriptCode = '';
+      let lastHighlightedCode = '';
+
+      const HL_TOKEN_RE = /(\/\/.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(async|await|const|let|var|function|return|if|else|for|while|of|in|new|try|catch|break|continue|true|false|null|undefined|typeof|switch|case|default|throw)\b|\b(0x[\da-fA-F]+|\d+(?:\.\d+)?)\b|\b([A-Za-z_$][\w$]*)(?=\s*\()/g;
+
+      function renderHighlightedCode(code, codeEl) {
+        if (!codeEl) return;
+        const frag = document.createDocumentFragment();
+        const lines = code.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+          if (i > 0) frag.appendChild(document.createTextNode('\n'));
+          const line = lines[i];
+          if (!line) continue;
+          if (line.length > 1200) {
+            const span = document.createElement('span');
+            span.className = 'tok-str';
+            span.textContent = line;
+            frag.appendChild(span);
+            continue;
+          }
+          HL_TOKEN_RE.lastIndex = 0;
+          let last = 0;
+          let m;
+          while ((m = HL_TOKEN_RE.exec(line)) !== null) {
+            if (m.index > last) {
+              frag.appendChild(document.createTextNode(line.slice(last, m.index)));
+            }
+            const span = document.createElement('span');
+            if (m[1]) span.className = 'tok-cmt';
+            else if (m[2]) span.className = 'tok-str';
+            else if (m[3]) span.className = 'tok-kw';
+            else if (m[4]) span.className = 'tok-num';
+            else if (m[5]) span.className = 'tok-fn';
+            span.textContent = m[0];
+            frag.appendChild(span);
+            last = HL_TOKEN_RE.lastIndex;
+          }
+          if (last < line.length) {
+            frag.appendChild(document.createTextNode(line.slice(last)));
+          }
+        }
+        codeEl.textContent = '';
+        codeEl.appendChild(frag);
+      }
 
       const oobeDryBtn3 = document.getElementById('oobeDryBtn3');
       const oobeLiveBtn3 = document.getElementById('oobeLiveBtn3');
@@ -3130,8 +3137,8 @@
         const skippedMediaCount = (incPosts && mode === 'overwrite_only') ? state.mediaPostIds.length : 0;
 
         const headerNote = isCsv
-          ? `// de-reddit v4.0 | Data Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (mode === 'overwrite_only' ? state.textPostIds.length : (state.textPostIds.length + state.mediaPostIds.length)) : 0} posts)`
-          : `// de-reddit v4.0 | Quick Profile Mode (<1,000 items, no export required)`;
+          ? `// de-reddit v5.1 | Data Export Mode (${incComments ? state.commentIds.length : 0} comments, ${incPosts ? (mode === 'overwrite_only' ? state.textPostIds.length : (state.textPostIds.length + state.mediaPostIds.length)) : 0} posts)`
+          : `// de-reddit v5.1 | Quick Profile Mode (<1,000 items, no export required)`;
 
         const queueBuilder = isCsv
           ? `  const splitIds = (s) => (s ? s.split(',').filter(Boolean) : []);
@@ -3216,7 +3223,7 @@
     Object.assign(box.style, {
       position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
       width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '16px 18px', borderRadius: '18px',
-      background: '#0b0c10', color: '#f8fafc', border: '1px solid #262936', borderTop: '3px solid #ef4444',
+      background: '#101215', color: '#F2F4F8', border: '1px solid #22262E', borderTop: '3px solid #ef4444',
       boxShadow: '0 16px 40px rgba(0,0,0,0.62)', boxSizing: 'border-box', textAlign: 'left',
       fontVariantNumeric: 'tabular-nums',
       fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', fontSize: '13px', lineHeight: '1.45'
@@ -3232,12 +3239,12 @@
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
       boxSizing: 'border-box', margin: '0', lineHeight: '1', textDecoration: 'none',
       width: '28px', height: '28px', borderRadius: '999px', padding: '0',
-      background: 'transparent', border: 'none', color: '#9aa3b5', fontSize: '16px', cursor: 'pointer'
+      background: 'transparent', border: 'none', color: '#868E9B', fontSize: '16px', cursor: 'pointer'
     });
     xBtn.onclick = () => box.remove();
     hdr.append(tEl, xBtn);
     const msg = document.createElement('div');
-    Object.assign(msg.style, { color: '#cbd5e1', fontSize: '12px' });
+    Object.assign(msg.style, { color: '#DFE3EA', fontSize: '12px' });
     msg.textContent = detail;
     box.append(hdr, msg);
     if (linkUrl && linkLabel) {
@@ -3246,7 +3253,7 @@
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       a.textContent = linkLabel;
-      Object.assign(a.style, { display: 'inline-block', marginTop: '8px', color: '#ff5722', fontWeight: '600', fontSize: '12px', textDecoration: 'underline' });
+      Object.assign(a.style, { display: 'inline-block', marginTop: '8px', color: '#FF6B3D', fontWeight: '600', fontSize: '12px', textDecoration: 'underline' });
       box.appendChild(a);
     }
     (document.body || document.documentElement).appendChild(box);
@@ -3334,7 +3341,7 @@
   Object.assign(hud.style, {
     position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
     width: '340px', maxWidth: 'calc(100vw - 24px)', padding: '16px 18px', borderRadius: '18px',
-    background: '#0b0c10', color: '#f8fafc', border: '1px solid #262936',
+    background: '#101215', color: '#F2F4F8', border: '1px solid #22262E',
     boxShadow: '0 16px 40px rgba(0,0,0,0.62)', boxSizing: 'border-box', textAlign: 'left',
     fontVariantNumeric: 'tabular-nums',
     fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', fontSize: '13px', lineHeight: '1.45'
@@ -3354,30 +3361,30 @@
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
     boxSizing: 'border-box', margin: '0', lineHeight: '1', textDecoration: 'none',
     width: '28px', height: '28px', borderRadius: '999px', padding: '0',
-    background: 'transparent', border: 'none', color: '#9aa3b5', fontSize: '16px', cursor: 'pointer'
+    background: 'transparent', border: 'none', color: '#868E9B', fontSize: '16px', cursor: 'pointer'
   });
   closeBtn.onclick = () => { runToken.abort(); hud.remove(); };
   rightMeta.append(pSpan, closeBtn);
   topRow.append(tSpan, rightMeta);
 
   const bWrap = document.createElement('div');
-  Object.assign(bWrap.style, { width: '100%', height: '6px', background: '#191b22', borderRadius: '99px', overflow: 'hidden', marginBottom: '9px' });
+  Object.assign(bWrap.style, { width: '100%', height: '6px', background: '#1E2228', borderRadius: '99px', overflow: 'hidden', marginBottom: '9px' });
   const bFill = document.createElement('div');
   Object.assign(bFill.style, { width: '0%', height: '100%', transition: 'width 0.2s ease' });
   const setAccent = (color) => { bFill.style.background = color; pSpan.style.color = color; };
-  setAccent(DRY_RUN ? '#f59e0b' : '#ff5722');
+  setAccent(DRY_RUN ? '#f59e0b' : '#FF6B3D');
   bWrap.appendChild(bFill);
 
   const hudStatus = document.createElement('div');
   Object.assign(hudStatus.style, {
-    color: '#cbd5e1', fontSize: '12px', marginBottom: '5px',
+    color: '#DFE3EA', fontSize: '12px', marginBottom: '5px',
     display: '-webkit-box', WebkitLineClamp: '2', WebkitBoxOrient: 'vertical', overflow: 'hidden'
   });
   const setStatus = (txt) => { hudStatus.textContent = txt; hudStatus.title = txt; };
   setStatus('Preparing queue for u/' + username + '...');
 
   const sleepCountdown = async (totalMs, prefix) => {
-    const prevColor = DRY_RUN ? '#f59e0b' : '#ff5722';
+    const prevColor = DRY_RUN ? '#f59e0b' : '#FF6B3D';
     setAccent('#f59e0b');
     const end = Date.now() + totalMs;
     while (!stopped) {
@@ -3390,7 +3397,7 @@
   };
 
   const hudStats = document.createElement('div');
-  Object.assign(hudStats.style, { color: '#9aa3b5', fontSize: '11.5px', marginBottom: '12px' });
+  Object.assign(hudStats.style, { color: '#868E9B', fontSize: '11.5px', marginBottom: '12px' });
   hudStats.textContent = 'OK: 0 · Skipped: 0 · Resumed: 0';
 
   const btnRow = document.createElement('div');
@@ -3406,7 +3413,7 @@
     });
     return b;
   };
-  const pauseBtn = mkBtn('Pause', '#272b38');
+  const pauseBtn = mkBtn('Pause', '#262B33');
   const stopBtn = mkBtn('Stop', '#b91c1c');
   pauseBtn.onclick = () => {
     paused = !paused;
@@ -3417,7 +3424,7 @@
       setStatus('Paused — click Resume anytime.');
     } else {
       if (pauseBegan) { pausedMs += Date.now() - pauseBegan; pauseBegan = 0; }
-      setAccent(DRY_RUN ? '#f59e0b' : '#ff5722');
+      setAccent(DRY_RUN ? '#f59e0b' : '#FF6B3D');
       setStatus('Resuming...');
     }
   };
@@ -3428,7 +3435,7 @@
 
   if (doneSet.size > 0 && !DRY_RUN) {
     const cpRow = document.createElement('div');
-    Object.assign(cpRow.style, { marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#9aa3b5' });
+    Object.assign(cpRow.style, { marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#868E9B' });
     const cpTxt = document.createElement('span'); cpTxt.textContent = 'Saved checkpoint: ' + doneSet.size + ' item(s)';
     const cpClr = document.createElement('button'); cpClr.textContent = 'Clear checkpoints';
     Object.assign(cpClr.style, {
@@ -3930,7 +3937,15 @@ ${queueBuilder}
 
         const code = buildPayloadScript(cfg);
         const codeBytes = new Blob([code]).size;
-        scriptOut.value = code;
+        currentScriptCode = code;
+        if (code !== lastHighlightedCode) {
+          lastHighlightedCode = code;
+          renderHighlightedCode(code, scriptCode);
+        }
+        if (codeMeta) {
+          const lineCount = code ? code.split('\n').length : 0;
+          codeMeta.textContent = `${lineCount.toLocaleString()} lines · ${(codeBytes / 1024).toFixed(1)} KB`;
+        }
         document.getElementById('scriptSizeBadge').textContent = canCopy
           ? `${(codeBytes / 1024).toFixed(1)} KB`
           : (isLurker ? 'Nothing to scrub' : 'Load export to enable');
@@ -3980,13 +3995,20 @@ ${queueBuilder}
           }, 1800);
           return true;
         }
-        if (revealEl === scriptOut) {
+        if (revealEl === scriptPre) {
           oobePeekScript = true;
           mountSharedWidgets();
           updatePeekButtons();
           codeWrap.classList.remove('hidden');
-          scriptOut.focus();
-          scriptOut.select();
+          scriptPre.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          scriptPre.focus();
+          try {
+            const range = document.createRange();
+            range.selectNodeContents(scriptCode);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          } catch {}
           alert('Clipboard blocked by browser — script is selected below; press Ctrl+C (or Cmd+C) to copy.');
         } else {
           window.prompt('Clipboard blocked by browser — press Ctrl+C (or Cmd+C) to copy:', str);
@@ -3995,11 +4017,11 @@ ${queueBuilder}
       }
 
       copyScriptBtn.addEventListener('click', () => {
-        if (!copyScriptBtn.disabled) copyText(scriptOut.value, copyScriptBtn, 'Copied Script!', scriptOut);
+        if (!copyScriptBtn.disabled) copyText(currentScriptCode, copyScriptBtn, 'Copied Script!', scriptPre);
       });
       oobeCopyBtn3.addEventListener('click', () => {
         if (oobeCopyBtn3.disabled) return;
-        copyText(scriptOut.value, oobeCopyBtn3, 'Copied Script!', scriptOut);
+        copyText(currentScriptCode, oobeCopyBtn3, 'Copied Script!', scriptPre);
         const dp3 = document.getElementById('oobeDryPrompt3');
         if (!step3DryRun) {
           unlockOobeStep('s3');
@@ -4011,7 +4033,7 @@ ${queueBuilder}
       });
       oobeCopyBtn5.addEventListener('click', () => {
         if (oobeCopyBtn5.disabled) return;
-        copyText(scriptOut.value, oobeCopyBtn5, 'Copied Script!', scriptOut);
+        copyText(currentScriptCode, oobeCopyBtn5, 'Copied Script!', scriptPre);
         const dp5 = document.getElementById('oobeDryPrompt5');
         if (!step5DryRun) {
           unlockOobeStep('s5');
@@ -4024,7 +4046,7 @@ ${queueBuilder}
       downloadScriptBtn.addEventListener('click', () => {
         if (downloadScriptBtn.disabled) return;
         const cfg = getEffectiveConfig();
-        triggerBlobDownload(scriptOut.value, `de-reddit-${cfg.mode}.js`, 'application/javascript');
+        triggerBlobDownload(currentScriptCode, `de-reddit-${cfg.mode}.js`, 'application/javascript');
       });
       copyResetBtn.addEventListener('click', () => {
         const oneLiner = "Object.keys(localStorage).filter(k=>k.startsWith('dereddit_')).forEach(k=>localStorage.removeItem(k));console.log('de-reddit checkpoints cleared');";
