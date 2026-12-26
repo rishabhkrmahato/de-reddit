@@ -1,6 +1,6 @@
 # Project: de-reddit
 
-**Goal:** 100% client-side Reddit Data Export auditor and full-history overwrite/delete script generator that bypasses Reddit's 1,000-item listing cap with zero API keys. Runs offline from `index.html`, as an installable PWA, on GitHub Pages (`rishabhkrmahato.github.io/de-reddit/`), or via `drrkm.pages.dev/dereddit`.
+**Goal:** 100% client-side Reddit Data Export auditor and full-history overwrite/delete script generator that bypasses Reddit's 1,000-item listing cap with zero API keys. Runs offline from `index.html`, on GitHub Pages (`rishabhkrmahato.github.io/de-reddit/`), or via `drrkm.pages.dev/dereddit`.
 
 **Stack & Build:** Zero-build single-file vanilla HTML/CSS/JS (`index.html`), native `DecompressionStream` ZIP unpacker, standalone DevTools console script (`quick-nuke.js`), Service Worker (`sw.js`), Web App Manifest (`manifest.webmanifest`). No GitHub Actions workflows.
 
@@ -11,7 +11,7 @@
 - `sw.js` — Service worker (`CACHE_NAME = 'de-reddit-v5.1'`); network-first navigations and stale-while-revalidate local asset caching with top-level `waitUntil`.
 - `manifest.webmanifest` — PWA configuration (`#090A0C` Dark theme/background) referencing `./icons/*`.
 - `icons/` — App SVG favicon and PNG/maskable PWA icons (`192`, `512`).
-- `README.md` / `LICENSE` / `.gitignore` — Plain-English field guide, exit checklist, `v5.0` Release-hosted screenshots + sample demo `.zip`, MIT license, and local `DEMO_de-reddit-alternativeto/` ignore.
+- `README.md` / `LICENSE` / `.gitignore` — Plain-English field guide, exit checklist, `v5.1` Release-hosted screenshots + sample demo `.zip`, MIT license, and local `DEMO_de-reddit-alternativeto/` ignore.
 
 ## Env / Secrets (Names Only)
 

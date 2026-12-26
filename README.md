@@ -6,18 +6,18 @@
 
 **Audit your Reddit Data Export, overwrite & delete your entire history past the 1,000-item cap, and walk away cleanly.**
 
-100% client-side · Zero API keys · Zero subscriptions · Works live, offline, or as a PWA
+100% client-side · Zero API keys · Zero subscriptions · Works in browser or offline
 
 <br />
 
-![Client-Side Only](https://img.shields.io/badge/Privacy-100%25%20Local-16a34a?style=flat-square)
-![Zero API Keys](https://img.shields.io/badge/Reddit%20API%20Keys-None%20Needed-ff4500?style=flat-square)
-![PWA & Offline Ready](https://img.shields.io/badge/Runs-Pages%20%7C%20PWA%20%7C%20Offline-2563eb?style=flat-square)
-![License: MIT](https://img.shields.io/badge/License-MIT-64748b?style=flat-square)
+![Client-Side Only](https://img.shields.io/badge/Privacy-100%25%20Local-1f7a45?style=flat-square&labelColor=171A1F)
+![Zero API Keys](https://img.shields.io/badge/Reddit%20API%20Keys-None%20Needed-E04A1F?style=flat-square&labelColor=171A1F)
+![Browser & Offline Ready](https://img.shields.io/badge/Runs-Browser%20%7C%20Offline-262B33?style=flat-square&labelColor=171A1F)
+![License: MIT](https://img.shields.io/badge/License-MIT-323844?style=flat-square&labelColor=171A1F)
 
 <br />
 
-[**Launch Live App (PWA)**](https://drrkm.pages.dev/dereddit) &nbsp;·&nbsp; [**GitHub Pages Mirror**](https://rishabhkrmahato.github.io/de-reddit/) &nbsp;·&nbsp; [**Quick Script (<1,000 items)**](./quick-nuke.js) &nbsp;·&nbsp; [**Try Sample Export (.zip)**](https://github.com/rishabhkrmahato/de-reddit/releases/download/v5.0/export_demo_redditor_20261215.zip)
+[**Launch Live App**](https://drrkm.pages.dev/dereddit) &nbsp;·&nbsp; [**GitHub Pages Mirror**](https://rishabhkrmahato.github.io/de-reddit/) &nbsp;·&nbsp; [**Quick Script (<1,000 items)**](./quick-nuke.js) &nbsp;·&nbsp; [**Try Sample Export (.zip)**](https://github.com/rishabhkrmahato/de-reddit/releases/download/v5.1/export_demo_redditor_20261215.zip)
 
 </div>
 
@@ -26,51 +26,51 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <img alt="Exposure Dossier — Act I" src="https://github.com/user-attachments/assets/bca3a195-e720-4e98-bd27-5a01ec9e3d4c" /><br />
-      <sub><b>Full-Page Exposure Dossier (AMOLED Dark)</b></sub>
+      <img alt="Exposure Dossier — Act I" src="https://github.com/user-attachments/assets/b6b02088-b77a-4e76-84fb-21389c120533" /><br />
+      <sub><b>Full-Page Exposure Dossier (IPs, Ad Profiling &amp; Chat Warnings)</b></sub>
     </td>
     <td align="center" width="50%">
-      <img alt="3 Exit Paths &amp; Script Generator" src="https://github.com/user-attachments/assets/86b3dc89-f4ea-49e5-b9bb-4b46cdd56b0d" /><br />
-      <sub><b>3 Exit Paths: Two-Pass, Do It Now &amp; Protest Mode</b></sub>
+      <img alt="3 Exit Paths &amp; Syntax-Highlighted Script Preview" src="https://github.com/user-attachments/assets/9116a82e-160e-42ba-b40b-1c2793b11f1b" /><br />
+      <sub><b>3 Exit Paths &amp; Syntax-Highlighted Script Preview</b></sub>
     </td>
   </tr>
 </table>
 
 <p align="center">
   <em>Want to explore the Exposure Dossier before requesting your Reddit export?</em><br />
-  <a href="https://github.com/rishabhkrmahato/de-reddit/releases/download/v5.0/export_demo_redditor_20261215.zip"><strong>Download the 174 KB synthetic demo export (.zip)</strong></a> and drop it straight into the app.
+  <a href="https://github.com/rishabhkrmahato/de-reddit/releases/download/v5.1/export_demo_redditor_20261215.zip"><strong>Download the 175 KB synthetic demo export (.zip)</strong></a> and drop it straight into the app.
 </p>
 
 <details>
-<summary><strong>More screenshots (Welcome, Time-Lost Charts, Light Mode Backup, Checklist &amp; Live HUD)</strong></summary>
+<summary><strong>More screenshots (Welcome, Time-Lost Charts, Subreddit Backup, Checklist &amp; Live HUD)</strong></summary>
 
 <br />
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <img alt="Easy Mode Welcome" src="https://github.com/user-attachments/assets/f43bc413-455c-4242-96fd-b3986fac19d0" /><br />
-      <sub><b>Guided Start &amp; Sliding Theme Toggle</b></sub>
+      <img alt="Easy Mode Welcome" src="https://github.com/user-attachments/assets/be9a7b6b-1a83-4925-a592-abf02d5c40e3" /><br />
+      <sub><b>Guided 6-Step Wizard (Dark + Reddit Orange)</b></sub>
     </td>
     <td align="center" width="50%">
-      <img alt="Time Lost &amp; Activity Charts" src="https://github.com/user-attachments/assets/b8f47443-dffd-4046-8976-34b2bc31cad3" /><br />
-      <sub><b>Time Lost, Alerts &amp; Top Subreddits</b></sub>
+      <img alt="Time Lost &amp; Activity Charts" src="https://github.com/user-attachments/assets/6d0887eb-678b-4dec-b201-282631ab79b6" /><br />
+      <sub><b>Time Lost, Pre-Delete Alerts &amp; Top Subreddits</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img alt="Subreddit Breakdown &amp; Backup (Light Mode)" src="https://github.com/user-attachments/assets/ac0dc242-ec93-4f09-aa0b-826763ca3377" /><br />
-      <sub><b>Offline Subreddit Categorizer &amp; Backup (Light Mode)</b></sub>
+      <img alt="Offline Subreddit Categorizer &amp; Backup" src="https://github.com/user-attachments/assets/65700cc4-ee09-4c53-91f6-b5f09e549b3a" /><br />
+      <sub><b>Offline Subreddit Categorizer &amp; .md / .csv Backup</b></sub>
     </td>
     <td align="center" width="50%">
-      <img alt="Weighted Exit Checklist" src="https://github.com/user-attachments/assets/67a7c6fb-c0ad-41b7-b2ee-55fd3a4b9fbd" /><br />
-      <sub><b>Impact-Weighted Exit Checklist</b></sub>
+      <img alt="Weighted Exit Checklist" src="https://github.com/user-attachments/assets/b66ce47d-36da-45a1-a867-6a440af93d3a" /><br />
+      <sub><b>Impact-Weighted Exit Checklist &amp; Trace Cleanup</b></sub>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <img width="880" alt="Live Reddit Console HUD" src="https://github.com/user-attachments/assets/30d89f38-d14f-4c41-ae08-17de6103cce3" /><br />
+  <img width="880" alt="Live Reddit Console HUD" src="https://github.com/user-attachments/assets/00657609-2105-4bd0-a92d-c0bd131d33a4" /><br />
   <sub><b>Live Reddit Console HUD (Pause, Stop, Cooldowns &amp; Checkpoints)</b></sub>
 </p>
 
@@ -114,7 +114,7 @@ Go to **`https://www.reddit.com/settings/data-request`**, select **Other** + **F
 
 ### 2. Drop the `.zip` straight into `de-reddit`
 
-Open the [live app](https://drrkm.pages.dev/dereddit) (or local `index.html`) and drop Reddit's original `.zip` onto Step 2 — no manual unzipping needed. Folder and CSV drops work as fallback too.
+Open the [live app](https://drrkm.pages.dev/dereddit) (or local `index.html`) and drop Reddit's original `.zip` onto Step 2 — no manual unzipping needed. Folder and CSV drops work as fallback too, all inside a clean **Dark** interface with a built-in syntax-highlighted script previewer.
 
 * **Easy Mode (Default OOBE Wizard):** Clean 6-step setup flow (`1. Start` → `2. Export` → `3. Pass 1` → `4. Wait & Chats` → `5. Pass 2` → `6. Exit`) opening into a full-page **Exposure Dossier** (identity, IP/ad/sleep exposure, subreddit breakdown & `.md`/`.csv` backup export), plus 3 **Exit Paths** (**Two-Pass Recommended**, **Do It Now** single-pass, and **Protest Mode** overwrite-and-leave) and strict step gating saved locally across next-day returns.
 * **Advanced Mode:** Unlocks the full 3-tab workbench with the same Exposure Dossier, one-click Exit Path presets, delay tuning, custom overwrite text, Quick Mode, live code inspection, `.js` download, and checkpoint controls.
@@ -228,7 +228,7 @@ Log into **`https://www.reddit.com`** *(or `old.reddit.com` if your account has 
 
 ## Zero-Maintenance Note
 
-This repository is intentionally built with **zero dependencies, zero backend servers, and zero Developer API keys**, running directly on `www.reddit.com` (and `old.reddit.com`) against Reddit's long-standing legacy session endpoints (`/api/editusertext` and `/api/del`). The core Reddit API wipe engine (`quick-nuke.js` and the generated script builder) is **locked and frozen** from live-tested `v4.0`. It is published as a finished, self-contained tool — not an actively maintained SaaS product. If Reddit changes an endpoint down the road or you want to add new features, feel free to **fork it under the [MIT License](./LICENSE)** and make it yours.
+This repository is intentionally built with **zero dependencies, zero backend servers, and zero Developer API keys**, running directly on `www.reddit.com` (and `old.reddit.com`) against Reddit's long-standing legacy session endpoints (`/api/editusertext` and `/api/del`). The core Reddit API wipe engine (`quick-nuke.js` and the generated script builder) remains **locked and frozen** from live-tested `v4.0` (only HUD paint was refreshed in `v5.1`). It is published as a finished, self-contained tool — not an actively maintained SaaS product. If Reddit changes an endpoint down the road or you want to add new features, feel free to **fork it under the [MIT License](./LICENSE)** and make it yours.
 
 <br />
 
