@@ -1,4 +1,6 @@
-const CACHE_NAME = 'de-reddit-v5.1';
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Rishabh Kumar Mahato (rishabhkrm) | https://github.com/rishabhkrmahato/de-reddit
+const CACHE_NAME = 'de-reddit-v5.2';
 const ASSETS = [
   './',
   './index.html',

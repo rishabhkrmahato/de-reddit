@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Rishabh Kumar Mahato (rishabhkrm) | https://github.com/rishabhkrmahato/de-reddit
 /*
  * de-reddit v5.1 | quick-nuke.js (Standalone Mode — No Data Export Required)
  * ------------------------------------------------------------------------
