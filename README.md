@@ -114,7 +114,7 @@ Go to **`https://www.reddit.com/settings/data-request`**, select **Other** + **F
 
 ### 2. Drop the `.zip` straight into `de-reddit`
 
-Open the [live app](https://drrkm.pages.dev/dereddit) (or local `index.html`) and drop Reddit's original `.zip` onto Step 2 — no manual unzipping needed. Folder and CSV drops work as fallback too, all inside a clean **Dark** interface with a built-in syntax-highlighted script previewer.
+Open the [live app](https://drrkm.pages.dev/dereddit) (or local `index.html`) and drop Reddit's original `.zip` onto Step 2 — no manual unzipping needed. Folder and CSV drops work as fallback too, all inside a clean **dark** interface with a built-in syntax-highlighted script previewer.
 
 * **Easy Mode (Default OOBE Wizard):** Clean 6-step setup flow (`1. Start` → `2. Export` → `3. Pass 1` → `4. Wait & Chats` → `5. Pass 2` → `6. Exit`) opening into a full-page **Exposure Dossier** (identity, IP/ad/sleep exposure, subreddit breakdown & `.md`/`.csv` backup export), plus 3 **Exit Paths** (**Two-Pass Recommended**, **Do It Now** single-pass, and **Protest Mode** overwrite-and-leave) and strict step gating saved locally across next-day returns.
 * **Advanced Mode:** Unlocks the full 3-tab workbench with the same Exposure Dossier, one-click Exit Path presets, delay tuning, custom overwrite text, Quick Mode, live code inspection, `.js` download, and checkpoint controls.

@@ -6,9 +6,9 @@
 
 ## Key Files
 
-- `index.html` — Main app: `file.slice()` ZIP/folder/CSV parser, single Dark + Reddit Orange UI (`color-scheme: dark`, light mode, theme switch, View Transitions & `Install App` header button removed) with clean top-horizon ambient depth, slim `6px` scrollbars, DOM-safe syntax-highlighted script viewer (`#codeWrap` / `#scriptPre` / `#scriptCode`), unified `#auditWidget` Exposure Dossier (identity, IP/ad/sleep exposure, subreddit categorizer & `.md`/`.csv` backup), `Easy` 6-screen gated OOBE wizard (`dereddit_oobe_step`, `dereddit_oobe_unlocked`, `dereddit_exit_path`) & `Advanced` 3-tab workbench (`dereddit_ui_mode`, normalizing legacy `'guided'`/`'nerd'`), decoupled presets, weighted checklist (`dereddit_checklist_v2`), header `Reset`, and silent SW registration.
+- `index.html` — Main app: `file.slice()` ZIP/folder/CSV parser, single Dark + Reddit Orange UI (`color-scheme: dark`, light mode, theme switch, View Transitions & `Install App` header button removed) with clean top-horizon ambient depth, non-sticky rounded `.oobe-stepper`, slim `6px` scrollbars, DOM-safe syntax-highlighted script viewer (`#codeWrap` / `#scriptPre` / `#scriptCode`), unified `#auditWidget` Exposure Dossier (identity, IP/ad/sleep exposure, subreddit categorizer & `.md`/`.csv` backup), `Easy` 6-screen gated OOBE wizard (`dereddit_oobe_step`, `dereddit_oobe_unlocked`, `dereddit_exit_path`) & `Advanced` 3-tab workbench (`dereddit_ui_mode`, normalizing legacy `'guided'`/`'nerd'`), decoupled presets, weighted checklist (`dereddit_checklist_v2`), header `Reset`, and silent SW registration.
 - `quick-nuke.js` — Standalone console script for accounts under ~1,000 items (`DRY_RUN = true` default, `localStorage` checkpoints, 1:1 Dark HUD paint/retry/ETA parity with `buildPayloadScript()`).
-- `sw.js` — Service worker (`CACHE_NAME = 'de-reddit-v5.4'`, scoped `de-reddit-*` cache cleanup & lookups); network-first navigations and stale-while-revalidate local asset caching with top-level `waitUntil`.
+- `sw.js` — Service worker (`CACHE_NAME = 'de-reddit-v5.5'`, scoped `de-reddit-*` cache cleanup & lookups); network-first navigations and stale-while-revalidate local asset caching with top-level `waitUntil`.
 - `manifest.webmanifest` — PWA configuration (`"id": "/de-reddit/"`, `#090A0C` Dark theme/background) referencing `./icons/*`.
 - `icons/` — App SVG favicon and PNG/maskable PWA icons (`192`, `512`).
 - `README.md` / `LICENSE` / `.gitignore` — Plain-English field guide, exit checklist, `v5.1` Release-hosted screenshots + sample demo `.zip`, MIT license, and local `DEMO_de-reddit-alternativeto/` ignore.
@@ -25,9 +25,9 @@ Permanently frozen from `v4.0` (battle-tested on a live purge; no live Reddit te
 
 ## Current State & Quirks
 
-- **HEAD / Version:** `v5.1` on `main` (Dark + Reddit Orange only; light mode, theme switch, and `Install App` header button removed; silent `sw.js` `de-reddit-v5.4` kept for cache updates).
+- **HEAD / Version:** `v5.1` on `main` (Dark + Reddit Orange only; light mode, theme switch, and `Install App` header button removed; silent `sw.js` `de-reddit-v5.5` kept for cache updates).
 - **Deploy Trigger:** Static hosting (no CI/build step); pushing to `main` updates static Pages output directly.
-- **PWA Cache:** Must bump `CACHE_NAME` in `sw.js` (`de-reddit-v5.4`) whenever `index.html`, `quick-nuke.js`, `manifest.webmanifest`, or `icons/` change.
+- **PWA Cache:** Must bump `CACHE_NAME` in `sw.js` (`de-reddit-v5.5`) whenever `index.html`, `quick-nuke.js`, `manifest.webmanifest`, or `icons/` change.
 - **Runtime Scope:** Generated scripts & `quick-nuke.js` run in a desktop browser DevTools Console on `www.reddit.com` (and `old.reddit.com`) using legacy session endpoints (`/api/editusertext`, `/api/del`) with `X-Modhash`, `403`/`429`/non-JSON guards, CSS-proof Dark HUD with 1s `sleepCountdown()` cooldowns, dynamic ETA + elapsed timer, and preserved `dereddit_done_*` / `dereddit_quick_done_*` checkpoint keys; Reddit Chat (Matrix) & Modmail redaction is out of scope (manual deletion warnings prominently surfaced).
 - **SW Registration:** `sw.js` only registers on `https:`, `localhost`, or `127.0.0.1`; `file://` offline usage still works without SW.
 
