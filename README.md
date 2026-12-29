@@ -17,7 +17,7 @@
 
 <br />
 
-[**Launch Live App**](https://drrkm.pages.dev/dereddit) &nbsp;·&nbsp; [**GitHub Pages Mirror**](https://rishabhkrmahato.github.io/de-reddit/) &nbsp;·&nbsp; [**Quick Script (<1,000 items)**](./quick-nuke.js) &nbsp;·&nbsp; [**Try Sample Export (.zip)**](https://github.com/rishabhkrmahato/de-reddit/releases/download/v5.1/export_demo_redditor_20261215.zip)
+[**Launch Live App**](https://drrkm.pages.dev/dereddit) &nbsp;·&nbsp; [**GitHub Pages Mirror**](https://rishabhkrmahato.github.io/de-reddit/) &nbsp;·&nbsp; [**Quick Script (<1,000 items)**](./quick-nuke.js) &nbsp;·&nbsp; [**Try Sample Export (.zip)**](https://github.com/rishabhkrmahato/de-reddit/releases/latest/download/export_demo_redditor_20261215.zip)
 
 </div>
 
@@ -26,11 +26,11 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <img alt="Exposure Dossier — Act I" src="https://github.com/user-attachments/assets/b6b02088-b77a-4e76-84fb-21389c120533" /><br />
+      <img alt="Exposure Dossier — Act I" src="https://github.com/user-attachments/assets/a70388c4-dfc8-4502-86cd-578113968a5a" /><br />
       <sub><b>Full-Page Exposure Dossier (IPs, Ad Profiling &amp; Chat Warnings)</b></sub>
     </td>
     <td align="center" width="50%">
-      <img alt="3 Exit Paths &amp; Syntax-Highlighted Script Preview" src="https://github.com/user-attachments/assets/9116a82e-160e-42ba-b40b-1c2793b11f1b" /><br />
+      <img alt="3 Exit Paths &amp; Syntax-Highlighted Script Preview" src="https://github.com/user-attachments/assets/98afc58c-cfed-4705-ab01-879309e533e6" /><br />
       <sub><b>3 Exit Paths &amp; Syntax-Highlighted Script Preview</b></sub>
     </td>
   </tr>
@@ -38,7 +38,7 @@
 
 <p align="center">
   <em>Want to explore the Exposure Dossier before requesting your Reddit export?</em><br />
-  <a href="https://github.com/rishabhkrmahato/de-reddit/releases/download/v5.1/export_demo_redditor_20261215.zip"><strong>Download the 175 KB synthetic demo export (.zip)</strong></a> and drop it straight into the app.
+  <a href="https://github.com/rishabhkrmahato/de-reddit/releases/latest/download/export_demo_redditor_20261215.zip"><strong>Download the 175 KB synthetic demo export (.zip)</strong></a> and drop it straight into the app.
 </p>
 
 <details>
@@ -49,21 +49,21 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <img alt="Easy Mode Welcome" src="https://github.com/user-attachments/assets/be9a7b6b-1a83-4925-a592-abf02d5c40e3" /><br />
+      <img alt="Easy Mode Welcome" src="https://github.com/user-attachments/assets/ecb23c9c-8ac1-4635-9aa7-973c5f8862b8" /><br />
       <sub><b>Guided 6-Step Wizard (Dark + Reddit Orange)</b></sub>
     </td>
     <td align="center" width="50%">
-      <img alt="Time Lost &amp; Activity Charts" src="https://github.com/user-attachments/assets/6d0887eb-678b-4dec-b201-282631ab79b6" /><br />
+      <img alt="Time Lost &amp; Activity Charts" src="https://github.com/user-attachments/assets/78e8ecc1-c99c-421f-ad08-dc9806a3b92e" /><br />
       <sub><b>Time Lost, Pre-Delete Alerts &amp; Top Subreddits</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img alt="Offline Subreddit Categorizer &amp; Backup" src="https://github.com/user-attachments/assets/65700cc4-ee09-4c53-91f6-b5f09e549b3a" /><br />
+      <img alt="Offline Subreddit Categorizer &amp; Backup" src="https://github.com/user-attachments/assets/96a62fdd-8da4-4f59-9187-ef726d3300a5" /><br />
       <sub><b>Offline Subreddit Categorizer &amp; .md / .csv Backup</b></sub>
     </td>
     <td align="center" width="50%">
-      <img alt="Weighted Exit Checklist" src="https://github.com/user-attachments/assets/b66ce47d-36da-45a1-a867-6a440af93d3a" /><br />
+      <img alt="Weighted Exit Checklist" src="https://github.com/user-attachments/assets/84ded974-ac1f-41de-b9e2-ac96fa62d0a6" /><br />
       <sub><b>Impact-Weighted Exit Checklist &amp; Trace Cleanup</b></sub>
     </td>
   </tr>

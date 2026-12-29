@@ -11,7 +11,7 @@
 - `sw.js` — Service worker (`CACHE_NAME = 'de-reddit-v5.5'`, scoped `de-reddit-*` cache cleanup & lookups); network-first navigations and stale-while-revalidate local asset caching with top-level `waitUntil`.
 - `manifest.webmanifest` — PWA configuration (`"id": "/de-reddit/"`, `#090A0C` Dark theme/background) referencing `./icons/*`.
 - `icons/` — App SVG favicon and PNG/maskable PWA icons (`192`, `512`).
-- `README.md` / `LICENSE` / `.gitignore` — Plain-English field guide, exit checklist, `v5.1` Release-hosted screenshots + sample demo `.zip`, MIT license, and local `DEMO_de-reddit-alternativeto/` ignore.
+- `README.md` / `LICENSE` / `.gitignore` — Plain-English field guide, exit checklist, `v5.2` Release-hosted screenshots + sample demo `.zip`, MIT license, and local `DEMO_de-reddit-alternativeto/` ignore.
 
 ## Env / Secrets (Names Only)
 
@@ -25,7 +25,7 @@ Permanently frozen from `v4.0` (battle-tested on a live purge; no live Reddit te
 
 ## Current State & Quirks
 
-- **HEAD / Version:** `v5.1` on `main` (Dark + Reddit Orange only; light mode, theme switch, and `Install App` header button removed; silent `sw.js` `de-reddit-v5.5` kept for cache updates).
+- **HEAD / Version:** `v5.2` on `main` (Dark + Reddit Orange only; light mode, theme switch, and `Install App` header button removed; silent `sw.js` `de-reddit-v5.5` kept for cache updates).
 - **Deploy Trigger:** Static hosting (no CI/build step); pushing to `main` updates static Pages output directly.
 - **PWA Cache:** Must bump `CACHE_NAME` in `sw.js` (`de-reddit-v5.5`) whenever `index.html`, `quick-nuke.js`, `manifest.webmanifest`, or `icons/` change.
 - **Runtime Scope:** Generated scripts & `quick-nuke.js` run in a desktop browser DevTools Console on `www.reddit.com` (and `old.reddit.com`) using legacy session endpoints (`/api/editusertext`, `/api/del`) with `X-Modhash`, `403`/`429`/non-JSON guards, CSS-proof Dark HUD with 1s `sleepCountdown()` cooldowns, dynamic ETA + elapsed timer, and preserved `dereddit_done_*` / `dereddit_quick_done_*` checkpoint keys; Reddit Chat (Matrix) & Modmail redaction is out of scope (manual deletion warnings prominently surfaced).
