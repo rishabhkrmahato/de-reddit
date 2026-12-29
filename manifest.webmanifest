@@ -1,6 +1,7 @@
 {
   "name": "de-reddit \u2014 Audit, Scrub & Exit Reddit",
   "short_name": "de-reddit",
+  "id": "/de-reddit/",
   "description": "100% client-side, zero-subscription tool to audit your Reddit Data Export, overwrite & delete your entire history past the 1,000-item cap, and wipe traces cleanly.",
   "start_url": "./",
   "scope": "./",
