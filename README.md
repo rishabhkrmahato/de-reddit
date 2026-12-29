@@ -123,7 +123,7 @@ Open the [live app](https://drrkm.pages.dev/dereddit) (or local `index.html`) an
 
 ### 3. Paste into `www.reddit.com` DevTools Console
 
-Log into **`https://www.reddit.com`** *(or `old.reddit.com` if your account has access)* in your desktop browser → press **`F12`** *(or `Cmd+Option+J` on Mac)* → open **Console** *(type `allow pasting` if prompted)* → paste the copied script and press Enter.
+Log into **`https://www.reddit.com`** *(or `old.reddit.com` if your account has access)* in your desktop browser → press **`F12`** *(Mac: `Cmd+Option+J` Chrome/Edge, `Cmd+Option+K` Firefox, or right-click → Inspect)* → open **Console** *(type `allow pasting` if prompted)* → paste the copied script and press Enter.
 
 * **Running in the background:** For large histories (30–90 min), keep `www.reddit.com` in its **own separate, un-minimized window** and temporarily set PC sleep to **Never** so browser tab sleeping doesn't throttle timers.
 * **Pause & resume anytime:** A floating HUD tracks progress, live ETA, and checkpoints every finished item locally in `localStorage`. You can stop, close the tab, and paste again later right where you left off.
@@ -214,7 +214,7 @@ Log into **`https://www.reddit.com`** *(or `old.reddit.com` if your account has 
 - [ ] **Bulk-delete Reddit emails in Gmail (Desktop):** Search `from:(reddit.com OR redditmail.com)` → switch sort from **Most relevant** to **Most recent** → tick **Select All** → click **"Select all conversations that match this search"** → Trash → **Empty Trash now**.
 
 ### 3. Wipe Browser & Mobile Traces
-- [ ] **Desktop browser(s):** Clear site data/cookies and browsing history for both `reddit` and `redd.it`. *(Chromium — Chrome/Edge/Brave/Vivaldi: Site Data & History · Firefox/Zen: `Ctrl+Shift+H` → Forget About This Site · Safari: Settings → Privacy → Manage Website Data).*
+- [ ] **Desktop browser(s):** Clear site data/cookies and browsing history for both `reddit` and `redd.it`. *(Chromium — Chrome/Edge/Brave/Vivaldi: Site Data & History · Firefox/Zen: `Ctrl/Cmd+Shift+H` → Forget About This Site · Safari: Settings → Privacy → Manage Website Data).*
 - [ ] **Mobile browser & Reddit app (if used):** Clear `reddit` & `redd.it` in your phone browser's site data settings; if the Reddit app is installed, clear app storage before uninstalling.
 
 ### 4. Optional Clean Restart Rules

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Rishabh Kumar Mahato (rishabhkrm) | https://github.com/rishabhkrmahato/de-reddit
-const CACHE_NAME = 'de-reddit-v5.3';
+const CACHE_NAME = 'de-reddit-v5.4';
 const ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('de-reddit-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -47,7 +47,9 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() =>
-        caches.match('./index.html', { ignoreSearch: true }).then((cached) => cached || Response.error())
+        caches.open(CACHE_NAME)
+          .then((c) => c.match('./index.html', { ignoreSearch: true }))
+          .then((cached) => cached || Response.error())
       );
 
     event.respondWith(responsePromise);
@@ -71,9 +73,11 @@ self.addEventListener('fetch', (event) => {
 
   event.waitUntil(networkFetch);
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-      if (cached) return cached;
-      return networkFetch.then((res) => res || Response.error());
-    })
+    caches.open(CACHE_NAME)
+      .then((c) => c.match(event.request, { ignoreSearch: true }))
+      .then((cached) => {
+        if (cached) return cached;
+        return networkFetch.then((res) => res || Response.error());
+      })
   );
 });
